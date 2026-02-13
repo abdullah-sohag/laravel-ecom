@@ -1,0 +1,51 @@
+.brand_carosel{
+    height: 100vh;
+    max-height: 500px;
+    min-height: 300px;
+}
+
+/* banar */
+.baner_img{
+    max-height: 225px;
+    min-height: 70px;
+}
+/* -/ banar */
+
+/* card */
+.product_card{
+    max-width: 295px;
+   
+}
+.card_img{
+    height: 250px;
+}
+.heart_iocn{
+    width: 25px;
+    height: 25px;
+    right: 0;
+}
+.Product_colors{
+    width: 15px;
+    height: 15px;
+    background-color: blueviolet;
+}
+/* -/ card */
+
+/* new arival */
+.aribal_categorys{
+    display: flex;
+    flex-flow: nowrap;
+    overflow-x: scroll;
+    gap: 10px;
+    justify-content: center;
+    align-items: center;
+    
+}
+/* -/ new arival */
+
+/* collections */
+.collection_content{
+   
+    transform: translateY(-30px);
+}
+/* -/ collections */

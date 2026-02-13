@@ -1,0 +1,9 @@
+/* login page style */
+
+.login-side-img div{
+    background-image: url('../assets/undraw_posting_photo.svg');
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: cover;
+}
+/* -/ login page style */

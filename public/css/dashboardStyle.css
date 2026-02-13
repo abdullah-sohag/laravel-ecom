@@ -1,0 +1,142 @@
+/* sid bar */
+.sidebar-img{
+    width: 80%;
+    max-width: 100px;
+    max-height: 100px;
+    
+}
+hr.hr-line:not([size]) {
+  height: 2px;
+}
+
+.component-items{
+  left: 100%;
+  width: 200px;
+}
+.component-links a:not(:last-child){
+  border-bottom: 1px solid var(--extra-color)
+}
+
+.menu-items{
+  display: none;
+}
+.menu-container:hover .menu-items{
+  display: block;
+}
+
+
+/* @media screen and (min-width: 576px){
+  .component-items{
+  left: 100%;
+  }
+} */
+
+@media screen and (min-width: 769px){
+  .page-icon .sidebar-img{
+    max-width: 50px;
+    max-height: 50px;
+    
+  }
+
+
+
+  .menu-items{
+  display: block;
+  overflow: hidden;
+  height: 0;
+  padding: 0 !important;
+  background-color: var(--primary-color) !important;
+  }
+
+  .menu-container:hover .menu-items{
+    height: max-content;
+  }
+
+}
+/* sid bar */
+
+/* header */
+.d-search-form .form-area{
+  top: 125%;
+  left: -285%;
+  width: 250px;
+  /* display: none; */
+}
+@media screen and (min-width: 769px){
+  .d-search-form .form-area{
+    width: 350px;
+    left: -228px;
+  }
+}
+/* .d-search-form:hover .form-area{
+  display: flex;
+} */
+
+.nodify-icon,.message-icon{
+  position: relative;
+}
+.nodify-icon span,.message-icon span{
+  background-color: var(--extra-color);
+  color: white;
+  padding: 3px 5px;
+  border-radius: 7px;
+  position: absolute;
+  top: -9px;
+  right: -12px;
+}
+
+#profileOptions{
+  width: max-content;
+  top: 31px;
+  right: -21%;
+}
+.user-area:hover .user-options{
+  display: block;
+}
+.notefication-icon{
+  width: 50px;
+  height: 50px;
+}
+.notefy-content{
+  width: 288px;
+  right: -40px;
+}
+ @media screen and (min-width: 769px){
+  .notefy-content{
+  right: -18px;
+  }
+}
+
+.sender-img{
+  width: 50px;
+  height: 50px;
+  position: relative;
+}
+
+.active-user::after{
+  content: '';
+  position: absolute;
+  width: 13px;
+  height: 13px;
+  background-color: green;
+  bottom: 0;
+  right: 3px;
+  border-radius: 50%;
+}
+
+.offline-user::after{
+  content: '';
+  position: absolute;
+  width: 13px;
+  height: 13px;
+  background-color: grey;
+  bottom: 0;
+  right: 3px;
+  border-radius: 50%;
+}
+.messages-content{
+  width: 288px;
+  right: -30%;
+}
+
+/* -/ header */
