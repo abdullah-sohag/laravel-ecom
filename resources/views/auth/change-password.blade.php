@@ -86,9 +86,9 @@
                     <hr class=" text-info w-75">
 
                     <div>
-                        <div class=" text-center"><a href="#" class=" un-link kodchasan-regular fs-14">Forget
+                        <div class=" text-center"><a href="{{route('password.request')}}" wire:navigate class=" un-link kodchasan-regular fs-14">Forget
                                 Password?</a></div>
-                        <div class=" text-center"><a href="#" class=" un-link kodchasan-regular fs-14">Create
+                        <div class=" text-center"><a href="{{route('register')}}" wire:navigate class=" un-link kodchasan-regular fs-14">Create
                                 Acount!</a></div>
                     </div>
 

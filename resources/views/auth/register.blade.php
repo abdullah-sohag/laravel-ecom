@@ -101,7 +101,7 @@
     
     
     
-                    <a href="#" class=" center-flex gap-2 bg-warning px-5 py-2 shadow-sm rounded-pill un-link">
+                    <a href="{{ route('google.redirect') }}" class=" center-flex gap-2 bg-warning px-5 py-2 shadow-sm rounded-pill un-link">
                         <svg style="fill:var(--primary-color);" xmlns="http://www.w3.org/2000/svg" width="15" height="15"
                             viewBox="0 0 488 512">
                             <path
@@ -114,9 +114,9 @@
                     <hr class=" text-info w-75">
     
                     <div>
-                        <div class=" text-center"><a href="{{route('password.request')}}" class=" un-link kodchasan-regular fs-14">Forget Password?</a>
+                        <div class=" text-center"><a href="{{route('password.request')}}" wire:navigate class=" un-link kodchasan-regular fs-14">Forget Password?</a>
                         </div>
-                        <div class=" text-center"><a href="{{route('login')}}" class=" un-link kodchasan-regular fs-14">Log in Acount!</a>
+                        <div class=" text-center"><a href="{{route('login')}}" wire:navigate class=" un-link kodchasan-regular fs-14">Log in Acount!</a>
                         </div>
                     </div>
     

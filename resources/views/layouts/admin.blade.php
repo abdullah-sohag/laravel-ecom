@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{{ $title ?? config('app.name') }}</title>
+    <link rel="stylesheet" href="/css/bootstrap.min.css">
+    <link rel="stylesheet" href="/css/sweetalert2.min.css" />
+    <link rel="stylesheet" href="/css/splide.min.css" />
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/dashboardStyle.css">
+
+    <script src="/js/splide.min.js"></script>
+    <script src="/js/typed.umd.js"></script>
+
+    @livewireStyles
+</head>
+
+<body class="theme container-fluid">
+    <!-- up layer -->
+    <livewire:utility.up_layer />
+    <!-- -/ up layer -->
+
+    <!-- focus layer -->
+    <div id="focusLayer" onclick="uplayerEvent(this)" class="position-absolute pointer d-hide"></div>
+    <!-- -/ focus layer -->
+
+
+    <main class=" row secondary-bg">
+
+        <!-- sidebar -->
+        <livewire:section.admin.sidbar />
+        <!-- -/ sidebar -->
+
+        <!-- content -->
+        <div id="contents" class="col-9 col-md-8 col-lg-9">
+        
+            <!-- header -->
+            <livewire:section.admin.header />
+            <!-- -/ header -->
+        
+            {{ $slot }}
+        
+        </div>
+        <!-- -/ content -->
+
+    </main>
+
+
+
+
+    <script src="/js/header.js"></script>
+    <script src="/js/bootstrap.min.js"></script>
+    <script src="/js/sweetalert2.all.min.js"></script>
+    <script src="/js/main.js"></script>
+    @livewireScripts
+</body>
+
+</html>

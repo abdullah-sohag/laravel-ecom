@@ -1,3 +1,7 @@
+main{
+  min-height: 100vh;
+}
+
 /* sid bar */
 .sidebar-img{
     width: 80%;

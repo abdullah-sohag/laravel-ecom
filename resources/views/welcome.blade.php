@@ -6,8 +6,8 @@
     <main>
         @guest
         <div>
-            <a href="{{route('login')}}">login</a>
-            <a href="{{route('register')}}">Register</a>
+            <a href="{{route('login')}}" wire:navigate>login</a>
+            <a href="{{route('register')}}" wire:navigate>Register</a>
         </div>
         @else
         <form action="{{route('logout')}}" method="POST">

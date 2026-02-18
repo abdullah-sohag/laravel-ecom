@@ -27,15 +27,16 @@
 
     <script src="/js/splide.min.js"></script>
     <script src="/js/typed.umd.js"></script>
-
+@livewireStyles
 </head>
 
-<body class="theme container-fluid bg-primary">
+<body class="theme container-fluid ">
 
+    
     
         @yield('content')
     
-    
+    @livewireScripts
     <script src="/js/bootstrap.min.js"></script>
     <script src="/js/sweetalert2.all.min.js"></script>
     <script src="/js/main.js"></script>

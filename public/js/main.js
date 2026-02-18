@@ -134,3 +134,15 @@ function showHide(e) {
 }
 
 // -/ dashboard
+
+// shop
+
+        function showItem(e) {
+                    e.parentElement.parentElement.children[1].classList.toggle(
+                      "filters_items_hide",
+                    );
+                    e.childNodes[1].classList.toggle("d-hide");
+                    e.childNodes[3].classList.toggle("d-hide");
+                  }
+
+// -/ shop

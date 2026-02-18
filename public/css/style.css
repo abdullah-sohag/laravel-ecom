@@ -856,6 +856,10 @@ footer {
     top: 0;
     bottom: 0;
   }
+
+  .aribal_categorys{
+    overflow: hidden !important;
+  }
 }
 
 /* xl */

@@ -2,9 +2,9 @@
 
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
-})->name('home');
+
+// shop
+require __DIR__.'/shop/basic.php';
 
 Route::get('/user', function () {
     return view('users.user');
@@ -16,6 +16,10 @@ require __DIR__.'/authentication/basic.php';
 require __DIR__.'/authentication/google.php';
 // mail
 require __DIR__.'/mails/mail.php';
+
+// user and admin
+Route::livewire('/admin', 'pages::admin.dashboard')->name('admin');
+Route::livewire('/admin/product-category', 'pages::admin.ecom.category')->name('category');
 
 Route::fallback(function () {
     return 'Request not found';
