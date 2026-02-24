@@ -349,6 +349,16 @@ a.nav-link {
 .menu-content a:not(:last-child) {
   border-bottom: 1px solid var(--extra-color);
 }
+
+ .navigat_menu {
+        z-index: 6;
+        top: 99%;
+        left: -60%;
+        display: none;
+    }
+    .navigat_menu_content:hover .navigat_menu{
+        display: block
+    }
 /* -/ profile menu */
 
 /* navigation menu design */
@@ -670,6 +680,31 @@ footer {
   height: 80px;
 }
 /* -/check out page */
+
+/*ecomarce product page */
+.up_img {
+        width: 100px;
+        height: 100px;
+    }
+
+    .set_selected_category span:last-child {
+        background-color: rgb(5, 100, 225);
+    }
+
+    .list_product_img {
+        width: 50px;
+        height: 50px;
+    }
+    .pagination svg{
+        display: inline-block;
+        width: 25px;
+        height: 25px;
+    }
+    [aria-current="page"] span {
+        background-color: var(--primary-color) !important;
+        color: var(--secondary-color) !important;
+    }
+/*ecomarce product page */
 
 /* sm */
 @media screen and (min-width: 576px) {

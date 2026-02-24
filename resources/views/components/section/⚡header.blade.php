@@ -463,13 +463,5 @@ new class extends Component
 </header>
 
 <style>
-    .navigat_menu {
-        z-index: 6;
-        top: 99%;
-        left: -60%;
-        display: none;
-    }
-    .navigat_menu_content:hover .navigat_menu{
-        display: block
-    }
+   
 </style>

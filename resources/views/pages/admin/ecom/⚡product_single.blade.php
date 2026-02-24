@@ -1,0 +1,802 @@
+<?php
+
+use App\Models\Product;
+use App\Models\Product_attribute;
+use App\Models\Product_attribute_sku;
+use App\Models\Product_photos;
+use App\Models\Sku;
+use Illuminate\Support\Facades\Validator;
+use Livewire\Attributes\Layout;
+use Livewire\Attributes\Validate;
+use Livewire\Attributes\Computed;
+use Livewire\Component;
+use Livewire\WithFileUploads;
+
+new
+#[Layout('layouts::admin')]
+class extends Component
+{
+    use WithFileUploads;
+    public Product $product;
+    
+    public function mount($id){
+        $this->product = Product::findOrFail($id);
+    }
+
+    // sku
+    public $skuPopup=false;
+    public $skuUpdate=false;
+    public $skuUpdateImg='';
+    public $skuUpdateId='';
+
+    #[Validate('required|unique:skus,id')]
+    public $SKU = '';
+    #[Validate('required',onUpdate:true)]
+    public $regular_price = '';
+    #[Validate('required',onUpdate:true)]
+    public $sales_price = '';
+    #[Validate('required',onUpdate:true)]
+    public $quantity = '';
+    #[Validate('image|max:1024')]
+    public $img = '';
+
+    
+
+    public function skuRefresh(){
+        $this->SKU='';
+        $this->regular_price='';
+        $this->sales_price='';
+        $this->quantity='';
+        $this->img='';
+        $this->skuUpdateImg = '';
+        $this->skuUpdateId = '';
+        $this->skuUpdate = false;
+        
+    }
+
+    public function skuAddBtn(){
+        $this->skuPopup = true;
+        $this->skuRefresh();
+        $this->attributePopup=false;
+        $this->sku_attr_popup = false;
+        $this->gelary_popup = false;
+    }
+
+    public function skuAdd(){
+        $this->validate();
+        // dd('ok');
+        if ($this->img) {
+            $imgName = 'Sku-'.time().'-'.$this->img->getClientOriginalName();
+            $imgPath = $this->img->storeAs('images',$imgName);
+
+            Sku::create([
+            'SKU'=>$this->SKU,
+            'regular_price'=>$this->regular_price,
+            'sales_price'=>$this->sales_price,
+            'quantity'=>$this->quantity,
+            'img'=>$imgName,
+            'product_id'=>$this->product->id,
+            ]);
+
+        } else {
+            Sku::create([
+            'SKU'=>$this->SKU,
+            'regular_price'=>$this->regular_price,
+            'sales_price'=>$this->sales_price,
+            'quantity'=>$this->quantity,
+            'product_id'=>$this->product->id,
+            ]);
+        }
+                
+
+        $this->skuRefresh();
+        $this->reset('SKU');
+        $this->skuPopup = false;
+        $this->js("alert('SKU is Added')");
+    }
+    #[Computed]
+    public function skuList(){
+        return Sku::where('product_id',$this->product->id)->get();
+    }
+
+    public function skuEdit($id){
+        $sku = SKU::where('id',$id)->first();
+        $this->skuUpdateId=$sku->id;
+        $this->SKU=$sku->SKU;
+        $this->regular_price=$sku->regular_price;
+        $this->sales_price=$sku->sales_price;
+        $this->quantity=$sku->quantity;
+        $this->skuUpdateImg=$sku->img;
+        $this->skuPopup = true;
+        $this->skuUpdate = true;
+    }
+
+    public function skuupdate(){
+        $this->validate();
+        $upSku = SKU::where('id',$this->skuUpdateId)->first();
+        $upSku->SKU = $this->SKU;
+        $upSku->regular_price = $this->regular_price;
+        $upSku->sales_price = $this->sales_price;
+        $upSku->quantity = $this->quantity;
+
+        if ($this->img) {
+            if ($upSku->img && Storage::exists("/images/".$upSku->img)) {
+            unlink(base_path("storage/app/private/images/".$upSku->img));
+            }
+        $imgNameU = 'Sku-'.time().'-'.$this->img->getClientOriginalName();
+        $imgPath = $this->img->storeAs('images',$imgNameU);
+        $upSku->img = $imgNameU;
+        }
+
+        $upSku->update();
+
+        $this->skuUpdate = false;
+        $this->skuPopup = false;
+        $this->skuRefresh();
+        $this->js("alert('SKU is Updated')");
+    }
+
+    public function skuDelete($id){
+        if ($sku = SKU::where('id',$id)->first()) {
+            if ($sku->img && Storage::exists("/images/".$sku->img)) {
+            unlink(base_path("storage/app/private/images/".$sku->img));
+            }
+            $sku->delete();
+            $this->js("alert('SKU is Deleted')");
+        }
+    }
+    // -/sku
+
+    // attribute
+    public $attributePopup = false;
+    public $attributeUpdate = false;
+
+    public $att_name = '';
+    public $att_up_id = '';
+
+    public function att_updateReset(){
+        $this->attributeUpdate = false;
+    }
+
+    public function att_validate(){
+        $validated = Validator::make(
+        ['att_name'=>$this->att_name],
+        ['att_name'=>'required'],
+        ['required'=>'The :attribute field is required']
+        )->validate();
+    }
+
+    public function att_add_btn(){
+        $this->attributePopup = true;
+        $this->att_name = '';
+        $this->skuPopup = false;
+        $this->sku_attr_popup = false;
+        $this->gelary_popup = false;
+        $this->att_updateReset();
+    }
+
+    public function att_add(){
+        $this->att_validate();
+        Product_attribute::create([
+        'name'=>$this->att_name,        
+        'product_id'=>$this->product->id,        
+        ]);
+
+         $this->att_name = '';
+         $this->attributePopup = false;
+         $this->js("alert('Attribute is Added')");
+    }
+
+    public function att_Edit($id){
+        $this->attributePopup = true;
+        $this->attributeUpdate = true;
+        $att = Product_attribute::where('id',$id)->first();
+        $this->att_name = $att->name;
+        $this->att_up_id = $att->id;
+        
+    }
+
+    public function att_update(){
+        $this->att_validate();
+        $upAtt = Product_attribute::where('id',$this->att_up_id)->first();
+        $upAtt->name = $this->att_name;
+        $upAtt->update();
+        $this->att_name = '';
+        $this->att_up_id = '';
+        $this->attributePopup = false;
+        $this->attributeUpdate = false;
+
+        $this->js("alert('Attribute is updated')");
+    }
+
+    public function att_del($id){
+        $upAtt = Product_attribute::where('id',$id)->first();
+        $upAtt->delete();
+        $this->js("alert('Attribute is deleted')");
+    }
+
+    #[Computed]
+    public function att_list(){
+        return Product_attribute::where('product_id',$this->product->id)->get();
+    }
+    // -/ attribute
+
+    // sku & attribute value
+    public $sku_attr_popup = false;
+    public $sku_attr_update = false;
+    public $sku_attr_update_id = '';
+
+    public $select_sku = '';
+    public $select_attr = '';
+    public $sku_attr_value = '';
+
+    public function sku_att_validate(){
+        $validated = Validator::make(
+        ['select_sku'=>$this->select_sku,'select_attr'=>$this->select_attr,'sku_attr_value'=>$this->sku_attr_value],
+        ['select_sku'=>'required','select_attr'=>'required','sku_attr_value'=>'required'],
+        ['required'=>'The :attribute field is required']
+        )->validate();
+    }
+
+    public function sku_attr_add_btn(){
+        $this->sku_attr_popup = true;
+        $this->skuPopup = false;
+        $this->attributePopup=false;
+        $this->sku_attr_update=false;
+        $this->gelary_popup=false;
+        $this->sku_attr_update_id='';
+
+        $this->sku_attr_value = '';
+        $this->select_sku = '';
+        $this->select_attr = '';
+    }
+
+    public function sku_att_add(){
+        $this->sku_att_validate();
+        Product_attribute_sku::create([
+            'value'=>$this->sku_attr_value,
+            'sku_id'=>$this->select_sku,
+            'product_id'=>$this->product->id,
+            'product_attributes_id'=>$this->select_attr,
+        ]);
+
+        $this->sku_attr_value = '';
+        $this->select_sku = '';
+        $this->select_attr = '';
+        $this->sku_attr_popup = false;
+        $this->js("alert('SKU Attribute is Added')");
+        
+    }
+
+    public function sku_att_Edit($id){
+        $this->sku_attr_popup = true;
+        $this->sku_attr_update = true;
+        $this->sku_attr_update_id = $id;
+        $this->skuPopup = false;
+        $this->attributePopup=false;
+
+        $skuAttr = Product_attribute_sku::where('id',$id)->first();
+        $this->select_sku = $skuAttr->sku_id;
+        $this->select_attr = $skuAttr->product_attributes_id;
+        $this->sku_attr_value = $skuAttr->value;
+        
+
+    }
+
+    public function sku_att_update(){
+        $skuAttr = Product_attribute_sku::where('id',$this->sku_attr_update_id)->first();
+        $this->sku_att_validate();
+        $skuAttr->sku_id = $this->select_sku;
+        $skuAttr->product_attributes_id = $this->select_attr;
+        $skuAttr->value = $this->sku_attr_value;
+        $skuAttr->update();
+
+        $this->sku_attr_value = '';
+        $this->select_sku = '';
+        $this->select_attr = '';
+        $this->sku_attr_popup = false;
+        $this->sku_attr_update_id = '';
+        $this->js("alert('SKU Attribute is Updated')");
+    }
+
+    public function sku_att_del($id){
+        Product_attribute_sku::where('id',$id)->first()->delete();
+        $this->js("alert('SKU Attribute is Delete')");
+    }
+
+    #[Computed]
+    public function sku_att_list(){
+        return Product_attribute_sku::where('product_id',$this->product->id)->with('sku')->with('product_attributes')->get();
+    }
+    // -/ sku & attribute value
+
+    // Product photos/gelary
+    public $gelary_popup = false;
+    public $gelary_img = '';
+
+    public function gelary_validate(){
+        $validated = Validator::make(
+        ['gelary_img'=>$this->gelary_img],
+        ['gelary_img'=>'required|image|max:1024'],
+         )->validate();
+    }
+
+    public function gelary_add_btn(){
+        $this->gelary_popup = true;
+        $this->sku_attr_popup = false;
+        $this->skuPopup = false;
+        $this->attributePopup=false;
+        $this->sku_attr_update=false;
+        $this->sku_attr_update_id='';
+        
+        $this->sku_attr_value = '';
+        $this->select_sku = '';
+        $this->select_attr = '';
+        $this->gelary_img = '';
+    }
+
+    public function gelary_img_add(){
+        $this->gelary_validate();
+        if ($this->gelary_img) {
+            $imgName = 'Gelary-'.time().'-'.$this->gelary_img->getClientOriginalName();
+            $imgPath = $this->gelary_img->storeAs('images',$imgName);
+
+            Product_photos::create([
+                'photo'=>$imgName,
+                'product_id'=>$this->product->id
+            ]);
+            $this->js("alert('Gelary Photo Added')");
+        }
+        $this->gelary_popup = false;
+        $this->gelary_img = '';
+    }
+
+    public function gelaryImgDelete($id){
+        if ($photo = Product_photos::where('id',$id)->first()) {
+        if ($photo->img && Storage::exists("/images/".$photo->img)) {
+        unlink(base_path("storage/app/private/images/".$photo->img));
+        }
+        $photo->delete();
+        $this->js("alert('Photo is Deleted')");
+        }
+    }
+
+    #[Computed]
+    public function gelary_list(){
+        return Product_photos::get();
+    }
+    // -/ Product photos/gelary
+};
+?>
+
+<section>
+
+    <!-- page title -->
+    <livewire:utility.admin.page_title name='Product - {{$product->name}}' />
+    <!-- -/page title -->
+
+
+    <!-- back button -->
+    <div class=" kodchasan-regular primary-color d-flex gap-2 align-items-center">
+        <button onclick="history.go(-1)" type="button" class="btn btn-primary"> Back
+        </button>
+
+    </div>
+    <!-- -/back button -->
+
+    <div class=" row mt-2">
+
+        <!-- sku -->
+        <div class=" col-6">
+            <p class=" h2">SKU <button wire:click='skuAddBtn' class="btn btn-primary">Add</button>
+            </p>
+
+            <!-- poppu form sku -->
+            <div class=" position-relative ">
+                <div wire:show='skuPopup' class=" position-absolute w-100 secondary-bg primary-color">
+                    <div class=" center-flex">
+                        <button wire:click='skuPopup = false;skuRefresh()' class="btn btn-danger">Close</button>
+                    </div>
+                    <div>
+
+                        <div class="form-group">
+                            <label class=" kodchasan-regular fs-18">Product SKU</label>
+                            <input type="text" class="form-control" wire:model.live.blur='SKU'
+                                placeholder="Product SKU">
+                            @error('SKU')
+                            <p class=" text-danger fs-16 kodchasan-bold"> {{$message}} </p>
+                            @enderror
+                        </div>
+
+                        <div class="form-group">
+                            <label class=" kodchasan-regular fs-18">Product Regular Price</label>
+                            <input type="number" class="form-control" wire:model.live.blur='regular_price'
+                                placeholder="Product Regular Price">
+                            @error('regular_price')
+                            <p class=" text-danger fs-16 kodchasan-bold"> {{$message}} </p>
+                            @enderror
+                        </div>
+
+                        <div class="form-group">
+                            <label class=" kodchasan-regular fs-18">Product Sales Price</label>
+                            <input type="number" class="form-control" wire:model.live.blur='sales_price'
+                                placeholder="Product Sales Price">
+                            @error('sales_price')
+                            <p class=" text-danger fs-16 kodchasan-bold"> {{$message}} </p>
+                            @enderror
+                        </div>
+
+                        <div class="form-group">
+                            <label class=" kodchasan-regular fs-18">Product Quantity</label>
+                            <input type="number" class="form-control" wire:model.live.blur='quantity'
+                                placeholder="Product Quantity">
+                            @error('quantity')
+                            <p class=" text-danger fs-16 kodchasan-bold"> {{$message}} </p>
+                            @enderror
+                        </div>
+
+                        <div class="form-group">
+                            <label class=" kodchasan-regular fs-18">Product Image</label>
+                            <div class="row">
+                                <div class=" col-7">
+                                    <input type="file" wire:model.live.blur='img' class="form-control"
+                                        placeholder="Select Image">
+                                </div>
+
+                                <div class=" col-5">
+                                    @if ($img)
+                                    <img class="up_img" src="{{$img->temporaryUrl()}}">
+                                    @else
+                                    <img class="up_img" src="{{route('img',$skuUpdateImg)}}">
+                                    @endif
+                                </div>
+
+
+
+                            </div>
+
+                            @error('img')
+                            <p class=" text-danger fs-16 kodchasan-bold"> {{$message}} </p>
+                            @enderror
+                        </div>
+
+                        <div class="form-group">
+                            <button
+                             @if ($this->skuUpdate)
+                                 wire:click='skuupdate'
+                             @else
+                             wire:click='skuAdd'
+                             @endif
+                              class="btn btn-primary form-control"> <span>Submit</span> <span
+                                    wire:loading>....</span></button>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+            <!-- -/ poppu form sku -->
+
+            <table class="table table-striped primary-color">
+                <thead>
+                    <tr>
+                        <th scope="col">#</th>
+                        <th scope="col">SKU</th>
+                        <th scope="col">Price</th>
+                        <th scope="col">sales price</th>
+                        <th scope="col">quantity</th>
+                        <th scope="col">img</th>
+                        <th scope="col">action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    @foreach ($this->skuList() as $item)
+                    <tr wire:key='{{$loop->index}}'>
+                        <th scope="row">{{$loop->index + 1}}</th>
+                        <td class=" primary-color"> {{$item->SKU}} </td>
+                        <td class=" primary-color"> {{$item->regular_price}} </td>
+                        <td class=" primary-color"> {{$item->sales_price}} </td>
+                        <td class=" primary-color"> {{$item->quantity}} </td>
+                        <td class=" primary-color"> 
+                            <div class="list_product_img">
+                                @if ($item->img)
+                                <img class=" img-full" src="{{route('img',$item->img)}}" alt="">
+                                @endif
+                            </div>
+                        </td>
+                        <td class=" primary-color">
+                            <button wire:click="skuEdit('{{$item->id}}')">Edit</button>
+                            <button wire:click="skuDelete('{{$item->id}}')" wire:confirm='Are you sure you want to delete this Product SKU?'>Delete</button>
+                        </td>
+                    </tr>
+                    @endforeach
+
+
+
+                </tbody>
+
+
+
+            </table>
+
+        </div>
+        <!-- -/sku -->
+
+        <!-- Attribute -->
+        <div class=" col-6">
+
+            <p class=" h2">Attributes <button 
+                wire:click="att_add_btn" 
+                class="btn btn-primary">Add</button>
+            </p>
+
+            <!-- poppu form Attributes -->
+            <div class=" position-relative ">
+                <div wire:show='attributePopup' class=" position-absolute w-100 secondary-bg primary-color">
+                    <div class=" center-flex">
+                        <button wire:click='attributePopup=false;' class="btn btn-danger">Close</button>
+                    </div>
+
+                    <div>
+            
+                        <div class="form-group">
+                            <label class=" kodchasan-regular fs-18">Product Attribute</label>
+                            <input type="text" class="form-control" wire:model.live.blur='att_name' placeholder="Product Attribute">
+                            @error('att_name')
+                            <p class=" text-danger fs-16 kodchasan-bold"> {{$message}} </p>
+                            @enderror
+                        </div><br>
+            
+                        <div class="form-group">
+                            <button @if ($this->attributeUpdate)
+                                wire:click='att_update'
+                                @else
+                                wire:click='att_add'
+                                @endif
+                                class="btn btn-primary form-control"> <span>Submit</span> <span wire:loading>....</span></button>
+                        </div>
+            
+                    </div>
+                </div>
+            </div>
+            <!-- -/ poppu form Attributes -->
+
+            <table class="table table-striped primary-color">
+                <thead>
+                    <tr>
+                        <th scope="col">#</th>
+                        <th scope="col">Attribute Name</th>
+                        <th scope="col">action</th>
+                    </tr>
+                </thead>
+            
+                <tbody>
+            
+                    @foreach ($this->att_list() as $item)
+                    <tr wire:key='{{$loop->index}}'>
+                        <th scope="row">{{$loop->index + 1}}</th>
+                        <td class=" primary-color"> {{$item->name}} </td>
+                        
+                        <td class=" primary-color">
+                            <button wire:click="att_Edit('{{$item->id}}')">Edit</button>
+                            <button wire:click="att_del('{{$item->id}}')" wire:confirm='Are you sure you want to delete this Product Attribute?'>Delete</button>
+                        </td>
+                    </tr>
+                    @endforeach
+            
+            
+            
+                </tbody>
+            
+            
+            
+            </table>
+
+
+        </div>
+        <!-- -/Attribute -->
+    </div>
+
+    <div class=" row my-2">
+        
+        @if (count($this->att_list())>0 && count($this->skuList())>0)
+        <div class=" col-6">
+
+            <p class=" h2">SKU Attribute
+                <button wire:click="sku_attr_add_btn" class="btn btn-primary">Add</button>
+            </p>
+            
+            <!-- poppu form Sku & Attributes -->
+            <div wire:show="sku_attr_popup && !attributePopup" class=" position-relative ">
+                <div class=" position-absolute w-100 secondary-bg primary-color">
+                    <div class=" center-flex">
+                        <button wire:click="sku_attr_popup = false" class="btn btn-danger">Close</button>
+                    </div>
+            
+                    <div>
+
+                        <div class="form-group">
+                            <label class=" kodchasan-regular fs-18">Select SKU</label>
+                            <select class="form-control" wire:model.live='select_sku'>
+                                <option>Select SKU</option>
+                                @foreach ($this->skuList() as $item)
+                                <option value="{{$item->id}}" wire:key='{{$loop->index}}'> {{$item->SKU}} </option>                                    
+                                @endforeach
+
+                            </select>
+
+                            @error('select_sku')
+                            <p class=" text-danger fs-16 kodchasan-bold"> {{$message}} </p>
+                            @enderror
+                        </div> <br>
+
+                        <div class="form-group">
+                            <label class=" kodchasan-regular fs-18">Select Attribute</label>
+                            <select class="form-control" wire:model.live='select_attr'>
+                                <option>Select Attribute</option>
+                                @foreach ($this->att_list() as $item)
+                                <option value="{{$item->id}}" wire:key='{{$loop->index}}'> {{$item->name}} </option>
+                                @endforeach
+                        
+                            </select>
+                        
+                            @error('select_attr')
+                            <p class=" text-danger fs-16 kodchasan-bold"> {{$message}} </p>
+                            @enderror
+                        </div> <br>
+            
+                        <div class="form-group">
+                            <label class=" kodchasan-regular fs-18">Product SKU Attribute Value</label>
+                            <input type="text" class="form-control" wire:model.live.blur='sku_attr_value' placeholder="Product SKU Attribute">
+                            @error('sku_attr_value')
+                            <p class=" text-danger fs-16 kodchasan-bold"> {{$message}} </p>
+                            @enderror
+                        </div>
+                        
+                        <br>
+            
+                        <div class="form-group">
+                            <button @if ($this->sku_attr_update)
+                                wire:click='sku_att_update'
+                                @else
+                                wire:click='sku_att_add'
+                                @endif
+                                class="btn btn-primary form-control"> <span>Submit</span> <span wire:loading>....</span></button>
+                        </div>
+            
+                    </div>
+                </div>
+            </div>
+            <!-- -/ poppu form Sku & Attributes -->
+
+            <table class="table table-striped primary-color">
+                <thead>
+                    <tr>
+                        <th scope="col">#</th>
+                        <th scope="col">Value</th>
+                        <th scope="col">SKU</th>
+                        <th scope="col">Attribute</th>
+                        <th scope="col">action</th>
+                    </tr>
+                </thead>
+            
+                <tbody>
+            
+                    @foreach ($this->sku_att_list() as $item)
+                    <tr wire:key='{{$loop->index}}'>
+                        <th scope="row">{{$loop->index + 1}}</th>
+                        <td class=" primary-color"> {{$item->value}} </td>
+                        <td class=" primary-color"> {{$item->sku->SKU}} </td>
+                        <td class=" primary-color"> {{$item->product_attributes->name}} </td>
+            
+                        <td class=" primary-color">
+                            <button wire:click="sku_att_Edit('{{$item->id}}')">Edit</button>
+                            <button wire:click="sku_att_del('{{$item->id}}')"
+                                wire:confirm='Are you sure you want to delete this Product Sku Attribute Value?'>Delete</button>
+                        </td>
+                    </tr>
+                    @endforeach
+            
+            
+            
+                </tbody>
+            
+            
+            
+            </table>
+
+        </div>
+        @endif
+
+        <div class="col-6"> {{$this->gelary_list()}}
+            <p class=" h2">Product gelary
+                <button wire:click="gelary_add_btn" class="btn btn-primary">Add</button>
+            </p>
+
+            <!-- poppu form Sku & Attributes -->
+            <div wire:show="gelary_popup && !sku_attr_popup && !attributePopup" class=" position-relative ">
+                <div class=" position-absolute w-100 secondary-bg primary-color">
+                    <div class=" center-flex">
+                        <button wire:click="gelary_popup = false" class="btn btn-danger">Close</button>
+                    </div>
+            
+                    <div>
+            
+                        
+                        <div class="form-group">
+                            <label class=" kodchasan-regular fs-18">Gelary Image</label>
+                            <div class="row">
+                                <div class=" col-7">
+                                    <input type="file" wire:model.live.blur='gelary_img' class="form-control" placeholder="Select Image">
+                                </div>
+                        
+                                <div class=" col-5">
+                                    @if ($gelary_img)
+                                    <img class="up_img" src="{{$gelary_img->temporaryUrl()}}">
+                                    @else
+                                    <img class="up_img" src="{{route('img',$skuUpdateImg)}}">
+                                    @endif
+                                </div>
+                        
+                        
+                        
+                            </div>
+                        
+                            @error('gelary_img')
+                            <p class=" text-danger fs-16 kodchasan-bold"> {{$message}} </p>
+                            @enderror
+                        </div>
+                        
+            
+                        <div class="form-group">
+                            <button 
+                                wire:click='gelary_img_add'
+                               
+                                class="btn btn-primary form-control"> <span>Submit</span> <span wire:loading>....</span></button>
+                        </div>
+            
+                    </div>
+                </div>
+            </div>
+            <!-- -/ poppu form Sku & Attributes -->
+
+            <table class="table table-striped primary-color">
+                <thead>
+                    <tr>
+                        <th scope="col">#</th>
+                        <th scope="col">Gelary Image</th>
+                        <th scope="col">action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                
+                    @foreach ($this->gelary_list() as $item)
+                    <tr wire:key='{{$loop->index}}'>
+                        <th scope="row">{{$loop->index + 1}}</th>
+                        <td class=" primary-color">
+                            <div class="list_product_img">
+                                @if ($item->photo)
+                                <img class=" img-full" src="{{route('img',$item->photo)}}" alt="">
+                                @endif
+                            </div>
+                        </td>
+                        <td class=" primary-color">
+                            <button wire:click="gelaryImgDelete('{{$item->id}}')"
+                                wire:confirm='Are you sure you want to delete this Product Photo?'>Delete</button>
+                        </td>
+                    </tr>
+                    @endforeach
+                
+                
+                
+                </tbody>
+
+            </table>
+        </div>
+
+    </div>
+    
+
+</section>

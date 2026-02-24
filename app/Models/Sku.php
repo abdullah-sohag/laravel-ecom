@@ -1,0 +1,14 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+
+class Sku extends Model
+{
+    protected $fillable = ['SKU','regular_price','sales_price','quantity','img','product_id'];
+
+    public function product_attribute_sku(){
+        return $this->hasMany(Product_attribute_sku::class);
+    }
+}

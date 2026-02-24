@@ -4,48 +4,88 @@ use Livewire\Attributes\Rule;
 use Livewire\Attributes\Computed;
 use Livewire\Component;
 use App\Models\Category;
+use Livewire\WithFileUploads;
 
 
 new
 #[Layout('layouts::admin')]
  class extends Component
 {
+    use WithFileUploads;
+
     public $modal =false;
     public $update = null;
+    public $up_img = '';
     public $parent_id = null;
     public $parentArray = [];
    
     #[Rule('required')]
     public $name = '';
+    #[Rule('image|max:1024')]
+    public $image = '';
+
+    public function is_add(){
+        $this->modal = true;
+        $this->name= '';
+        $this->image= '';
+        $this->up_img= '';
+    }
 
     public function add(){
         
         $this->validate();
         if ($this->update) {
             $this->update->name = $this->name;
+
+            if ($this->image) {
+                if ($this->update->image && Storage::exists("/images/".$this->update->image)) {
+                    unlink(base_path("storage/app/private/images/".$this->update->image));
+                }
+                $imgNameU = 'Category-'.time().'-'.$this->image->getClientOriginalName();
+                $imgPath = $this->image->storeAs('images',$imgNameU);
+                $this->update->image = $imgNameU;
+            }
+
             $this->update->update();
             $this->update = null;
             $this->js("alert('Category Update success')");
         } else {
             if ($this->parent_id) {
-                // dd(intval($this->parent_id));                
-                Category::create(['name'=>$this->name,'parent_id'=> intval($this->parent_id)]);
+
+                if ($this->image) {
+                    $imgName = 'Category-'.time().'-'.$this->image->getClientOriginalName();
+                    $imgPath = $this->image->storeAs('images',$imgName);
+
+                    Category::create(['name'=>$this->name,'parent_id'=> intval($this->parent_id),'image'=>$imgName]);
+                } else {
+                    Category::create(['name'=>$this->name,'parent_id'=> intval($this->parent_id)]);
+                }
+                                
             } else {
+                if ($this->image) {
+                    $imgName = 'Category-'.time().'-'.$this->image->getClientOriginalName();
+                    $imgPath = $this->image->storeAs('images',$imgName);
+
+                    Category::create(['name'=>$this->name,'image'=>$imgName]);
+                } else {
+                    Category::create($this->only(['name']));
+                }
                 
-                Category::create($this->only(['name']));
             }
             
             $this->js("alert('Category Add success')");        
-        }
+            }
         
         $this->name = '';
         $this->modal =false;
-        // $this->reset();
     }
 
     public function category_del($id){
-        $item_category = Category::where('id',$id)->first();
-        if ($item_category) {
+        
+        if ($item_category = Category::where('id',$id)->first()) {
+            if ($item_category->image && Storage::exists("/images/".$item_category->image)) {
+                unlink(base_path("storage/app/private/images/".$item_category->image));
+            }
             $item_category->delete();
         }
     
@@ -55,6 +95,8 @@ new
         $this->modal =true;
         $this->update = Category::where('id',$id)->first();
         $this->name = $this->update->name;
+        $this->up_img = $this->update->image;
+        $this->image= '';
         
     }
 
@@ -113,17 +155,18 @@ new
     <livewire:utility.admin.page_title name='Category' />
     <!-- -/page title -->
 
-    <!-- content indicator -->
+    <!-- contents -->
     <div class="row g-2 p-2">
 
         <div class=" position-relative h-100">
             {{-- pop up --}}
-            <div wire:show="modal" class=" position-absolute w-100 popup secondary-bg center-flex shadow-lg">
+            <div wire:show="modal" class=" position-absolute w-100 popup secondary-bg center-flex shadow-lg p-2">
 
-                <div class=" w-75">
+                <div class="w-75">
                     <button wire:click="modal = false; name= '' " class="btn btn-primary mx-auto d-block">Close</button>
 
                     <form wire:submit.prevent="add" class=" flex-column d-flex gap-2">
+                        
                         <div class="form-group">
                             <label for="formGroupExampleInput" class=" kodchasan-regular fs-18">Category Name</label>
                             <input type="text" wire:model.live.debounce.150ms='name' class="form-control"
@@ -131,6 +174,24 @@ new
                             @error('name')
                             <p class=" text-danger fs-16 kodchasan-bold"> {{$message}} </p>
                             @enderror
+                        </div>
+
+                        <div class="form-group">
+                            <label for="formGroupExampleInput" class=" kodchasan-regular fs-18">Category Image</label>
+                            <input type="file" wire:model.live='image' class="form-control" 
+                                placeholder="Category Image">
+                            @error('image')
+                            <p class=" text-danger fs-16 kodchasan-bold"> {{$message}} </p>
+                            @enderror
+
+                            <div>
+                                @if ($image)
+                                <img class="up_img" src="{{$image->temporaryUrl()}}">
+                                @else
+                                <img class="up_img" src="{{route('img',$up_img)}}">
+                                @endif
+                            </div>
+
                         </div>
 
                         <div class="form-group">
@@ -154,7 +215,7 @@ new
             </div>
 
             <div class=" kodchasan-regular primary-color d-flex gap-2 align-items-center">
-                <span>Add category</span> <button wire:click="modal = true" type="button" class="btn btn-primary"> Add
+                <span>Add category</span> <button wire:click="is_add" type="button" class="btn btn-primary"> Add
                 </button>
 
             </div>
@@ -164,6 +225,7 @@ new
                     <tr>
                         <th scope="col">#</th>
                         <th scope="col">Category</th>
+                        <th scope="col">Image</th>
                         <th scope="col">Slug</th>
                         <th scope="col">Handle</th>
                     </tr>
@@ -176,10 +238,17 @@ new
                         <th scope="row">{{$loop->index + 1}}</th>
                         <td> <button wire:click="callChild({id:{{$item->id}}})"
                                 class="btn primary-color">{{$item->name}}</button> </td>
+                        <td>
+                            <div class="list_product_img">
+                                @if ($item->image)
+                                <img class=" img-full" src="{{route('img',$item->image)}}" alt="">
+                                @endif
+                            </div>
+                        </td>
                         <td>{{$item->slug}}</td>
                         <td>
                             <button wire:click="category_del({id:{{$item->id}}})"
-                                wire:confirm='Are you sure you want to delete this post?'>Delete</button>
+                                wire:confirm='Are you sure you want to delete this Category?'>Delete</button>
                             <button wire:click="category_update({id:{{$item->id}}})">Up date</button>
                         </td>
                     </tr>
@@ -198,7 +267,7 @@ new
         </script>
 
     </div>
-    <!-- content indicator -->
+    <!-- contents -->
 
 </section>
 
