@@ -6,6 +6,7 @@ use App\Models\Product_attribute_sku;
 use App\Models\Product_photos;
 use App\Models\Sku;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Validate;
 use Livewire\Attributes\Computed;
@@ -29,7 +30,7 @@ class extends Component
     public $skuUpdateImg='';
     public $skuUpdateId='';
 
-    #[Validate('required|unique:skus,id')]
+    #[Validate('required|unique:skus')]
     public $SKU = '';
     #[Validate('required',onUpdate:true)]
     public $regular_price = '';
@@ -64,7 +65,7 @@ class extends Component
 
     public function skuAdd(){
         $this->validate();
-        // dd('ok');
+        
         if ($this->img) {
             $imgName = 'Sku-'.time().'-'.$this->img->getClientOriginalName();
             $imgPath = $this->img->storeAs('images',$imgName);
@@ -92,7 +93,7 @@ class extends Component
         $this->skuRefresh();
         $this->reset('SKU');
         $this->skuPopup = false;
-        $this->js("alert('SKU is Added')");
+        $this->dispatch("swal.alete", title: 'Success', message: "Sku is created successfuly", icon: 'sucess');
     }
     #[Computed]
     public function skuList(){
@@ -111,8 +112,15 @@ class extends Component
         $this->skuUpdate = true;
     }
 
+    public function sku_validate($id){
+        $validated = Validator::make(
+            ['SKU'=>$this->SKU,'regular_price'=>$this->regular_price,'sales_price'=>$this->sales_price,'quantity'=>$this->quantity,'img'=>$this->img,],
+            ['SKU'=>['required',Rule::unique('skus')->ignore($id)],'regular_price'=>'required','sales_price'=>'required','quantity'=>'required','img'=>'image|max:1024',],
+        )->validate();
+    }
+
     public function skuupdate(){
-        $this->validate();
+        $this->sku_validate($this->skuUpdateId);
         $upSku = SKU::where('id',$this->skuUpdateId)->first();
         $upSku->SKU = $this->SKU;
         $upSku->regular_price = $this->regular_price;
@@ -133,7 +141,7 @@ class extends Component
         $this->skuUpdate = false;
         $this->skuPopup = false;
         $this->skuRefresh();
-        $this->js("alert('SKU is Updated')");
+        $this->dispatch("swal.alete", title: 'Success', message: "Sku is update successfuly", icon: 'sucess');
     }
 
     public function skuDelete($id){
@@ -142,7 +150,7 @@ class extends Component
             unlink(base_path("storage/app/private/images/".$sku->img));
             }
             $sku->delete();
-            $this->js("alert('SKU is Deleted')");
+            $this->dispatch("swal.alete", title: 'Success', message: "Sku is Deleted successfuly", icon: 'sucess');
         }
     }
     // -/sku
@@ -178,13 +186,13 @@ class extends Component
     public function att_add(){
         $this->att_validate();
         Product_attribute::create([
-        'name'=>$this->att_name,        
+        'name'=>strtolower($this->att_name),        
         'product_id'=>$this->product->id,        
         ]);
 
          $this->att_name = '';
          $this->attributePopup = false;
-         $this->js("alert('Attribute is Added')");
+         $this->dispatch("swal.alete", title: 'Success', message: "Attribute is created successfuly", icon: 'sucess');
     }
 
     public function att_Edit($id){
@@ -199,20 +207,20 @@ class extends Component
     public function att_update(){
         $this->att_validate();
         $upAtt = Product_attribute::where('id',$this->att_up_id)->first();
-        $upAtt->name = $this->att_name;
+        $upAtt->name = strtolower($this->att_name);
         $upAtt->update();
         $this->att_name = '';
         $this->att_up_id = '';
         $this->attributePopup = false;
         $this->attributeUpdate = false;
 
-        $this->js("alert('Attribute is updated')");
+        $this->dispatch("swal.alete", title: 'Success', message: "Attribute is Update successfuly", icon: 'sucess');
     }
 
     public function att_del($id){
         $upAtt = Product_attribute::where('id',$id)->first();
         $upAtt->delete();
-        $this->js("alert('Attribute is deleted')");
+        $this->dispatch("swal.alete", title: 'Success', message: "Attribute is Delate successfuly", icon: 'sucess');
     }
 
     #[Computed]
@@ -254,17 +262,17 @@ class extends Component
     public function sku_att_add(){
         $this->sku_att_validate();
         Product_attribute_sku::create([
-            'value'=>$this->sku_attr_value,
+            'value'=>strtolower($this->sku_attr_value),
             'sku_id'=>$this->select_sku,
             'product_id'=>$this->product->id,
-            'product_attributes_id'=>$this->select_attr,
+            'product_attribute_id'=>$this->select_attr,
         ]);
 
         $this->sku_attr_value = '';
         $this->select_sku = '';
         $this->select_attr = '';
         $this->sku_attr_popup = false;
-        $this->js("alert('SKU Attribute is Added')");
+        $this->dispatch("swal.alete", title: 'Success', message: "Attribute Value created successfuly", icon: 'sucess');;
         
     }
 
@@ -277,7 +285,7 @@ class extends Component
 
         $skuAttr = Product_attribute_sku::where('id',$id)->first();
         $this->select_sku = $skuAttr->sku_id;
-        $this->select_attr = $skuAttr->product_attributes_id;
+        $this->select_attr = $skuAttr->product_attribute_id;
         $this->sku_attr_value = $skuAttr->value;
         
 
@@ -287,8 +295,8 @@ class extends Component
         $skuAttr = Product_attribute_sku::where('id',$this->sku_attr_update_id)->first();
         $this->sku_att_validate();
         $skuAttr->sku_id = $this->select_sku;
-        $skuAttr->product_attributes_id = $this->select_attr;
-        $skuAttr->value = $this->sku_attr_value;
+        $skuAttr->product_attribute_id = $this->select_attr;
+        $skuAttr->value = strtolower($this->sku_attr_value);
         $skuAttr->update();
 
         $this->sku_attr_value = '';
@@ -296,17 +304,17 @@ class extends Component
         $this->select_attr = '';
         $this->sku_attr_popup = false;
         $this->sku_attr_update_id = '';
-        $this->js("alert('SKU Attribute is Updated')");
+        $this->dispatch("swal.alete", title: 'Success', message: "Attribute Value is Update successfuly", icon: 'sucess');
     }
 
     public function sku_att_del($id){
         Product_attribute_sku::where('id',$id)->first()->delete();
-        $this->js("alert('SKU Attribute is Delete')");
+        $this->dispatch("swal.alete", title: 'Success', message: "Attribute Value is Delete successfuly", icon: 'sucess');
     }
 
     #[Computed]
     public function sku_att_list(){
-        return Product_attribute_sku::where('product_id',$this->product->id)->with('sku')->with('product_attributes')->get();
+        return Product_attribute_sku::where('product_id',$this->product->id)->with('sku')->with('product_attribute')->get();
     }
     // -/ sku & attribute value
 
@@ -345,7 +353,7 @@ class extends Component
                 'photo'=>$imgName,
                 'product_id'=>$this->product->id
             ]);
-            $this->js("alert('Gelary Photo Added')");
+            $this->dispatch("swal.alete", title: 'Success', message: "Photo Add successfuly", icon: 'sucess');
         }
         $this->gelary_popup = false;
         $this->gelary_img = '';
@@ -357,13 +365,13 @@ class extends Component
         unlink(base_path("storage/app/private/images/".$photo->img));
         }
         $photo->delete();
-        $this->js("alert('Photo is Deleted')");
+        $this->dispatch("swal.alete", title: 'Success', message: "Photo Delete successfuly", icon: 'sucess');
         }
     }
 
     #[Computed]
     public function gelary_list(){
-        return Product_photos::get();
+        return Product_photos::where('product_id',$this->product->id)->get();
     }
     // -/ Product photos/gelary
 };
@@ -686,9 +694,9 @@ class extends Component
                     @foreach ($this->sku_att_list() as $item)
                     <tr wire:key='{{$loop->index}}'>
                         <th scope="row">{{$loop->index + 1}}</th>
-                        <td class=" primary-color"> {{$item->value}} </td>
-                        <td class=" primary-color"> {{$item->sku->SKU}} </td>
-                        <td class=" primary-color"> {{$item->product_attributes->name}} </td>
+                        <td class=" primary-color"> {{$item?->value}} </td>
+                        <td class=" primary-color"> {{$item?->sku?->SKU}} </td>
+                        <td class=" primary-color"> {{$item?->product_attributes?->name}} </td>
             
                         <td class=" primary-color">
                             <button wire:click="sku_att_Edit('{{$item->id}}')">Edit</button>
@@ -709,7 +717,7 @@ class extends Component
         </div>
         @endif
 
-        <div class="col-6"> {{$this->gelary_list()}}
+        <div class="col-6"> 
             <p class=" h2">Product gelary
                 <button wire:click="gelary_add_btn" class="btn btn-primary">Add</button>
             </p>
@@ -800,3 +808,4 @@ class extends Component
     
 
 </section>
+

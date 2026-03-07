@@ -681,6 +681,34 @@ footer {
 }
 /* -/check out page */
 
+.side_option_icon{
+  width: 30px;
+  height: 30px;
+}
+
+/* card */
+    .product_card {
+        max-width: 295px;
+
+    }
+
+    .card_img {
+        height: 250px;
+    }
+
+    .heart_iocn {
+        width: 25px;
+        height: 25px;
+        right: 0;
+    }
+
+    .Product_colors {
+        width: 15px;
+        height: 15px;
+    }
+
+    /* -/ card */
+
 /*ecomarce product page */
 .up_img {
         width: 100px;

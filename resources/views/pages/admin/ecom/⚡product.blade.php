@@ -83,8 +83,8 @@ class extends Component
 
     #[Rule('required')]
     public $name = '';
-    #[Rule('required')]
-    public $brand_id = '';
+    
+    public $brand_id = 0;
     #[Rule('required')]
     public $short_description = '';
     #[Rule('required')]
@@ -96,7 +96,7 @@ class extends Component
 
     public function refresh(){
         $this->name = '';
-        $this->brand_id = '';
+        $this->brand_id = 0;
         $this->short_description = '';
         $this->description = '';
         $this->img = '';
@@ -273,7 +273,7 @@ class extends Component
                         <div class="form-group">
                             <label class=" kodchasan-regular fs-18">Select Brand</label>
                             <select class="form-control" wire:model.live='brand_id'>
-                                <option>Select Brand</option>
+                                <option value="0">Select Brand</option>
                                 @foreach ($this->brandtList() as $item)
                                 <option value="{{$item->id}}" wire:key='{{$loop->index}}'> {{$item->brand}} </option>
                                 @endforeach
@@ -336,6 +336,7 @@ class extends Component
                         </div>
 
                     </form>
+                    
                 </div>
             </div>
             <!-- Popups -->
@@ -383,7 +384,11 @@ class extends Component
                             {{$item->category->name}}
                         </td>
                         <td class=" primary-color">
-                            {{$item->brand->brand}}
+                            @if ($item->brand)
+                            <span>{{$item->brand->brand}}</span>
+                            @else
+                                <span>No brand</span>
+                            @endif
                         </td>
 
                         <td>

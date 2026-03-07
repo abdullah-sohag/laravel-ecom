@@ -29,6 +29,8 @@ Route::livewire('/admin/brand', 'pages::admin.ecom.brand')->name('brand');
 Route::livewire('/admin/product', 'pages::admin.ecom.product')->name('product');
 Route::livewire('/admin/product/{id}', 'pages::admin.ecom.product_single')->name('product.single');
 
+// Route::livewire('/admin/configure/mail', 'pages::admin.configure.mail')->name('configure.mail');
+
 Route::fallback(function () {
     return 'Request not found';
 });

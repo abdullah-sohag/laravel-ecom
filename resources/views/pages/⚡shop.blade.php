@@ -1,10 +1,115 @@
 <?php
 
 use Livewire\Component;
+use App\Models\Category;
+use App\Models\Product;
+use App\Models\Product_attribute_sku;
+use App\Models\Product_Brand;
+use App\Models\Sku;
 
 new class extends Component
 {
-    //
+
+    public $sizeList = [];
+    
+    public function sizes(){
+        return Product_attribute_sku::whereHas('product_attribute',function($q){
+            $q->where('name','size');
+        })->distinct()->pluck('value');
+    }
+
+    public $brand_id = [];
+    public function brands(){
+        return Product_Brand::all();
+    }
+
+    public $max_price;
+    public $min_price;
+
+    public function maxVal(){
+        return Sku::max('sales_price');
+    }
+    public function minVal(){
+        return Sku::min('sales_price');
+    }
+    
+    public function mount(){
+        $this->max_price = Sku::max('sales_price');
+        $this->min_price = Sku::min('sales_price');
+    }
+    
+    public $parent_id = null;
+    public $parentArray = [];
+    public function categories(){
+        return Category::where('parent_id',$this->parent_id)->get();
+    }
+
+    public function callCategoryChild($id){
+        $this->parent_id = $id['id'];
+        $this->parentArray[] = $id['id'];
+    }
+
+    public function asinParent($id = null){
+        
+        
+        if ($id) {
+            $i = array_search($id,$this->parentArray);
+            $c = count($this->parentArray);
+            if ($i == ($c-2)) {
+                unset($this->parentArray[$i+1]);
+            }else{
+                array_splice($this->parentArray,($i+1),($c-$i));
+            }
+        
+        
+        }else{
+            $this->parentArray = [];
+        }
+        
+        $this->parent_id = $id;
+    
+    
+    
+    }
+
+    #[Computed]
+    public function callParent(){
+        $menu = [];
+        
+        
+        if ($this->parent_id) {
+        foreach ($this->parentArray as $val) {
+            $category = Category::where('id',$val)->first();
+            $menu[] = $category;
+        
+        }
+        
+        }
+        
+        return $menu;
+    }
+
+    #[Computed]
+    public function products(){
+        return Product::when($this->brand_id,function($q){
+            $q->whereIn('brand_id',$this->brand_id);
+        })
+        ->when($this->parentArray,function($q){
+            $q->whereIn('category_id',$this->parentArray);
+        })
+        ->whereHas('product2sku',function($q){
+            $q->whereBetween('sales_price',[$this->min_price,$this->max_price]);
+        })
+        ->when($this->sizeList,function($q){
+        $q->whereHas('product2attribute2sku',function($p){
+            $p->whereIn('value',$this->sizeList);
+        });
+        })        
+        ->get();
+    }
+
+    
+
 };
 ?>
 
@@ -15,14 +120,19 @@ new class extends Component
         <div class="kodchasan-medium fs-18">Home / All brands</div>
     </section>
     <!-- -/ page Head -->
-
+   
     <!-- shop -->
     <section>
+
+
+
         <div class="container">
             <div class="row">
                 <!-- shop sideer -->
                 <div class="col-md-3">
                     <div class="d-flex flex-column gap-2">
+
+                        <!-- price range -->
                         <div class="filter_content secondary-bg primary-color shadow">
                             <div
                                 class="filter_head d-flex justify-content-between align-items-center border-1 border-bottom border-info">
@@ -37,13 +147,51 @@ new class extends Component
                                 <div class="range-slider">
                                     <div class="range-fill"></div>
 
-                                    <input type="range" class="min-price" value="10" min="10" max="500" step="10" />
+                                    <input type="range" wire:model.live='min_price' class="min-price"  min="{{$this->minVal()}}" max="{{$this->maxVal()}}" step="1" />
 
-                                    <input type="range" class="max-price" value="500" min="10" max="500" step="10" />
+                                    <input type="range" wire:model.live='max_price' class="max-price"  min="{{$this->minVal()}}" max="{{$this->maxVal()}}" step="1" />
+                                </div>
+                                <div class=" d-flex">
+                                    <div class=" w-50">
+                                        <span>Min Price</span>
+                                        <input wire:model.live='min_price' class=" w-100" type="number" >
+                                    </div>
+                                    <div class=" w-50">
+                                        <span>Max Price</span>
+                                        <input wire:model.live='max_price' class=" text-end w-100" type="number" >
+                                    </div>
                                 </div>
                             </div>
                         </div>
+                        <!-- -/ price range -->
 
+                        <!-- Brand -->
+                        <div class="filter_content secondary-bg primary-color shadow">
+                            <div
+                                class="filter_head d-flex justify-content-between align-items-center border-1 border-bottom border-info">
+                                <span class="kodchasan-bold h4">Brand</span>
+                                <button onclick="showItem(this)" class="btn primary-color fs-18 fw-bold d-md-none">
+                                    <span>+</span>
+                                    <span class="d-hide">-</span>
+                                </button>
+                            </div>
+                            <div class="filter_items filters_items_hide d-flex flex-column gap-2">
+
+                                @foreach ($this->brands() as $item)
+                                <div wire:key='{{$loop->index}}' class="d-flex gap-2 kodchasan-semibold">
+                                    <input wire:model.live="brand_id" type="checkbox" name="category"
+                                        value="{{$item->id}}" />
+                                    <label for="snakers" class="fs-16 text-capitalize"> {{$item->brand}} </label>
+                                </div>
+                                @endforeach
+
+
+                            </div>
+                        </div>
+                        <!-- -/ Brand -->
+                        
+                        {{-- {{implode(',',$this->callParent())}} --}}
+                        <!-- category -->
                         <div class="filter_content secondary-bg primary-color shadow">
                             <div
                                 class="filter_head d-flex justify-content-between align-items-center border-1 border-bottom border-info">
@@ -53,23 +201,31 @@ new class extends Component
                                     <span class="d-hide">-</span>
                                 </button>
                             </div>
+
                             <div class="filter_items filters_items_hide d-flex flex-column gap-2">
-                                <div class="d-flex gap-2 kodchasan-semibold">
-                                    <input type="radio" name="category" value="all" />
-                                    <label for="all" class="fs-16 text-capitalize">all</label>
-                                </div>
-
-                                <div class="d-flex gap-2 kodchasan-semibold">
-                                    <input type="radio" name="category" value="snakers" />
-                                    <label for="snakers" class="fs-16 text-capitalize">snakers</label>
-                                </div>
-
-                                <div class="d-flex gap-2 kodchasan-semibold">
-                                    <input type="radio" name="category" value="new arrival" />
-                                    <label for="new arrival" class="fs-16 text-capitalize">new arrival</label>
+                                <div>
+                                    <div wire:show="parent_id" class=" d-flex mb-2">
+                                        <div class=" kodchasan-regular primary-color d-flex gap-2 align-items-center flex-wrap">
+                                            @foreach ($this->callParent() as $k=>$v)
+                                            <button wire:click="asinParent({{$v->parent_id }})" type="button" class="btn btn-primary fs-14"> {{$v->name}}
+                                            </button>
+                                    
+                                            @endforeach
+                                        </div>
+                                        <hr><br>
+                                    </div>
+                                    <div>
+                                        @foreach ($this->categories() as $item)
+                                        <div wire:key='{{$loop->index}}' class="d-flex gap-2 kodchasan-semibold">
+                                    
+                                            <button wire:click="callCategoryChild({id:{{$item->id}}})" for="snakers" class="fs-16 text-capitalize"> {{$item->name}} </button>
+                                        </div>
+                                        @endforeach
+                                    </div>
                                 </div>
                             </div>
                         </div>
+                        <!-- -/ category -->
 
                         <div class="filter_content secondary-bg primary-color shadow">
                             <div
@@ -81,126 +237,109 @@ new class extends Component
                                 </button>
                             </div>
                             <div class="filter_items filters_items_hide d-flex flex-row flex-wrap gap-3">
+                                @foreach ($this->sizes() as $item)
+                                    
                                 <div class="d-flex gap-2 kodchasan-semibold">
-                                    <input type="radio" name="size" value="0" />
-                                    <label for="all" class="fs-16 text-capitalize">all</label>
+                                    <input type="checkbox" wire:model.live='sizeList' value="{{$item}}" >
+                                    <label for="all" class="fs-16 text-capitalize"> {{$item}} </label>
                                 </div>
+                                @endforeach
 
-                                <div class="d-flex gap-2 kodchasan-semibold">
-                                    <input type="radio" name="size" value="37" />
-                                    <label for="snakers" class="fs-16 text-capitalize">37</label>
-                                </div>
-
-                                <div class="d-flex gap-2 kodchasan-semibold">
-                                    <input type="radio" name="size" value="38" />
-                                    <label for="new arrival" class="fs-16 text-capitalize">38</label>
-                                </div>
-
-                                <div class="d-flex gap-2 kodchasan-semibold">
-                                    <input type="radio" name="size" value="39" />
-                                    <label for="new arrival" class="fs-16 text-capitalize">39</label>
-                                </div>
-
-                                <div class="d-flex gap-2 kodchasan-semibold">
-                                    <input type="radio" name="size" value="40" />
-                                    <label for="new arrival" class="fs-16 text-capitalize">40</label>
-                                </div>
+                                
                             </div>
                         </div>
                     </div>
                 </div>
 
-                
+
                 <!-- -/ shop sideer -->
 
                 <!-- shop main -->
                 <div class="col-md-9">
                     <div class="row g-1">
-
-                        <div class="col-6 col-md-4 col-xl-3">
-                            <livewire:utility.product_card img='/img/product.jpg' name="Bata
-                                            Men's Slip-on Formal Shoe in Black" product_link='#' sales_price='1200' regular_price='1600'
-                                brand='Bata' :size="[10,20]" :color="['black','red','white']" />
+                        
+                        @forelse ($this->products() as $item)                       
+                            
+                            <livewire:utility.product_card
+                            wire:key='{{$item->id}}'
+                            :id="$item->id" 
+                            :img="route('img',$item->img)"
+                            :name="$item->name" 
+                            product_link='#' 
+                            :sku="$item->product2sku" 
+                            :brand="$item->brand" />
+                        @empty
+                        <div>
+                            here is no product abailable
                         </div>
-
-                        <div class="col-6 col-md-4 col-xl-3">
-                            <livewire:utility.product_card img='/img/product.jpg' name="Bata
-                                            Men's Slip-on Formal Shoe in Black" product_link='#' sales_price='1200' regular_price='1600'
-                                brand='Bata' :size="[10,20]" :color="['black','red','white']" />
-                        </div>
-
-                        <div class="col-6 col-md-4 col-xl-3">
-                            <livewire:utility.product_card img='/img/product.jpg' name="Bata
-                Men's Slip-on Formal Shoe in Black" product_link='#' sales_price='1200' regular_price='1600' brand='Bata' :size="[10,20]" :color="['black','red','white']" />
-                        </div>
-
-                        <div class="col-6 col-md-4 col-xl-3">
-                            <livewire:utility.product_card img='/img/product.jpg' name="Bata
-                                            Men's Slip-on Formal Shoe in Black" product_link='#' sales_price='1200' regular_price='1600'
-                                brand='Bata' :size="[10,20]" :color="['black','red','white']" />
-                        </div>
+                        @endforelse
 
                     </div>
+
+                    
                 </div>
                 <!-- -/ shop main -->
             </div>
         </div>
     </section>
-    <!-- -/ shop -->   
+    <!-- -/ shop -->
 
 </main>
 
 <style>
     /* filter */
     .filter_items {
-    overflow: hidden;
+        overflow: hidden;
     }
-    
+
     @media screen and (max-width: 767px) {
-    .filters_items_hide {
-    height: 0px;
+        .filters_items_hide {
+            height: 0px;
+        }
     }
-    }
-    
+
     /* price range */
     .range-slider {
-    position: relative;
-    margin: 50px 0;
+        position: relative;
+        margin: 50px 0;
     }
-    
+
     .range-fill {
-    position: absolute;
-    height: 6px;
-    background-color: var(--accent-color);
-    z-index: 1;
+        position: absolute;
+        height: 6px;
+        background-color: var(--accent-color);
+        z-index: 1;
     }
+
     input[type="range"] {
-    -webkit-appearance: none !important;
-    width: 100%;
-    background-color: transparent;
-    position: absolute;
-    left: 0;
+        -webkit-appearance: none !important;
+        width: 100%;
+        background-color: transparent;
+        position: absolute;
+        left: 0;
     }
+
     input[type="range"]::-webkit-slider-thumb {
-    -webkit-appearance: none !important;
-    height: 15px;
-    width: 15px;
-    border-radius: 50%;
-    background-color: var(--accent-color);
-    cursor: pointer;
-    margin-top: -5px;
-    position: relative;
-    z-index: 1;
+        -webkit-appearance: none !important;
+        height: 15px;
+        width: 15px;
+        border-radius: 50%;
+        background-color: var(--accent-color);
+        cursor: pointer;
+        margin-top: -5px;
+        position: relative;
+        z-index: 1;
     }
+
     input[type="range"]::-webkit-slider-runnable-track {
-    width: 100%;
-    height: 5px;
-    background-color: white;
-    border-radius: 3px;
-    border: none;
+        width: 100%;
+        height: 5px;
+        background-color: white;
+        border-radius: 3px;
+        border: none;
     }
+
     /* -/ price range */
-    
+
     /* filter */
 </style>
-

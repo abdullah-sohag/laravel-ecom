@@ -16,7 +16,8 @@
         "laravel/socialite": "*",
         "laravel/tinker": "^2.10.1",
         "livewire/livewire": "^4.0",
-        "soap/laravel-shopping-cart": "*"
+        "soap/laravel-shopping-cart": "*",
+        "staudenmeir/belongs-to-through": "^2.5"
     },
     "require-dev": {
         "fakerphp/faker": "^1.23",

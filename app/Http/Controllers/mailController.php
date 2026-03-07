@@ -10,8 +10,8 @@ class mailController extends Controller
 {
     function sendEmail(){
     $to=['abdullahsohag74@gmail.com','md.abdullah.sohag.bd@gmail.com'];
-    $data=['name'=>'jony'];
-    $sub='this is subject';
+    $data=['name'=>'LARAVEL'];
+    $sub='Hellow Maill';
     Mail::to($to)->send(new welcomeMail($data,$sub));
     return 'mail sent success';
     }

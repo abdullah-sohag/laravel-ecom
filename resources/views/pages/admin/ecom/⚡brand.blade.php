@@ -54,7 +54,7 @@ new
 
         $this->pull(['brand_name','brand_img']);
         $this->popup = false;
-        $this->js("alert('Brand is Added')");
+        $this->dispatch("swal.alete", title: 'Success', message: "Brand is created successfuly", icon: 'sucess');
         
     }
 
@@ -86,7 +86,7 @@ new
 
         $this->update = false;
         $this->popup = false;
-        $this->js("alert('Brand is updated')");
+        $this->dispatch("swal.alete", title: 'Success', message: "Brand is updated successfuly", icon: 'sucess');
     }
 
     public function deleteBrand($id){
@@ -95,7 +95,7 @@ new
                 unlink(base_path("storage/app/private/images/".$brand->image));
             }
             $brand->delete();
-            $this->js("alert('Brand item is Deleted')");
+            $this->dispatch("swal.alete", title: 'Success', message: "Brand Delete successfuly", icon: 'sucess');
         }
     }
 

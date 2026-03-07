@@ -207,7 +207,7 @@ new
 
             <div wire:show="parent_id">
                 <div class=" kodchasan-regular primary-color d-flex gap-2 align-items-center">
-                    @foreach ($this->callParent as $k=>$v)
+                    @foreach ($this->callParent() as $k=>$v)
                     <button wire:click="asinParent({{$v->parent_id }})" type="button" class="btn btn-primary"> {{$v->name}} </button>
                         
                     @endforeach

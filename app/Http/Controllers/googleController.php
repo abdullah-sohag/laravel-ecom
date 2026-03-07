@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Laravel\Socialite\Socialite;
 
+
 class googleController extends Controller
 {
     public function redirectGoogle()

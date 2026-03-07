@@ -14,6 +14,7 @@
 
     <script src="/js/splide.min.js"></script>
     <script src="/js/typed.umd.js"></script>
+    <script src="/js/sweetalert2.all.min.js"></script>
 
     @livewireStyles
 </head>
@@ -36,24 +37,32 @@
 
         <!-- content -->
         <div id="contents" class="col-9 col-md-8 col-lg-9">
-        
+
             <!-- header -->
             <livewire:section.admin.header />
             <!-- -/ header -->
-        
+
             {{ $slot }}
-        
+
         </div>
         <!-- -/ content -->
 
     </main>
 
-
+    <script>
+        document.addEventListener('swal.alete', e=>{
+            Swal.fire({
+                title: e.detail.title,
+                text: e.detail.message,
+                icon: e.detail.icon
+            })
+        })
+    </script>
 
 
     <script src="/js/header.js"></script>
     <script src="/js/bootstrap.min.js"></script>
-    <script src="/js/sweetalert2.all.min.js"></script>
+    
     <script src="/js/main.js"></script>
     @livewireScripts
 </body>

@@ -15,6 +15,19 @@ class Product extends Model
     public function brand(){
         return $this->belongsTo(Product_Brand::class);
     }
+    public function product2sku(){
+        return $this->hasMany(Sku::class);
+    }
+
+    public function product2attribute(){
+        return $this->hasMany(Product_attribute::class);
+    }
+
+    public function product2attribute2sku(){
+        return $this->hasMany(Product_attribute_sku::class);
+    }
+
+    
 
     use Sluggable;
     public function Sluggable():array
