@@ -6,6 +6,8 @@ use App\Models\Product;
 use App\Models\Product_attribute_sku;
 use App\Models\Product_Brand;
 use App\Models\Sku;
+use Livewire\WithPagination;
+use Soap\ShoppingCart\Facades\ShoppingCart;
 
 new class extends Component
 {
@@ -23,8 +25,10 @@ new class extends Component
         return Product_Brand::all();
     }
 
+    public $sortPrice = '';
     public $max_price;
     public $min_price;
+    
 
     public function maxVal(){
         return Sku::max('sales_price');
@@ -72,6 +76,8 @@ new class extends Component
     
     }
 
+    
+
     #[Computed]
     public function callParent(){
         $menu = [];
@@ -104,8 +110,16 @@ new class extends Component
         $q->whereHas('product2attribute2sku',function($p){
             $p->whereIn('value',$this->sizeList);
         });
-        })        
-        ->get();
+        })
+        ->when($this->sortPrice,function($q){
+            $q->orderBy(
+            Sku::select('sales_price')
+            ->whereColumn('skus.product_id','products.id')
+            ->take(1),
+            $this->sortPrice
+            );
+        })             
+        ->paginate(3);
     }
 
     
@@ -143,6 +157,17 @@ new class extends Component
                                 </button>
                             </div>
 
+                            <div>
+                                <div>
+                                    <span>Sorting by price</span>
+                                    <select wire:model.live='sortPrice'>
+                                        <option value="">Select</option>
+                                        <option value="DESC">High to Low</option>
+                                        <option value="ASC">Low to High</option>
+                                    </select>
+                                </div>
+                            </div>
+
                             <div class="filter_items filters_items_hide d-flex flex-column gap-2">
                                 <div class="range-slider">
                                     <div class="range-fill"></div>
@@ -151,7 +176,8 @@ new class extends Component
 
                                     <input type="range" wire:model.live='max_price' class="max-price"  min="{{$this->minVal()}}" max="{{$this->maxVal()}}" step="1" />
                                 </div>
-                                <div class=" d-flex">
+
+                                <div class=" d-flex px-1 gap-2">
                                     <div class=" w-50">
                                         <span>Min Price</span>
                                         <input wire:model.live='min_price' class=" w-100" type="number" >
@@ -227,6 +253,7 @@ new class extends Component
                         </div>
                         <!-- -/ category -->
 
+                        <!-- size -->
                         <div class="filter_content secondary-bg primary-color shadow">
                             <div
                                 class="filter_head d-flex justify-content-between align-items-center border-1 border-bottom border-info">
@@ -248,6 +275,8 @@ new class extends Component
                                 
                             </div>
                         </div>
+                        <!-- -/ size -->
+
                     </div>
                 </div>
 
@@ -274,6 +303,10 @@ new class extends Component
                         </div>
                         @endforelse
 
+                    </div>
+
+                    <div class="pagination center-flex mt-2">
+                        {{$this->products()->links()}}
                     </div>
 
                     

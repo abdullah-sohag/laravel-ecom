@@ -19,7 +19,7 @@ return new class extends Migration
             $table->bigInteger('product_attribute_id')->unsigned();
             $table->timestamps();
             $table->foreign('sku_id')->references('id')->on('skus')->onDelete('cascade');
-            $table->foreign('product_attributes_id')->references('id')->on('product_attributes')->onDelete('cascade');
+            $table->foreign('product_attribute_id')->references('id')->on('product_attributes')->onDelete('cascade');
         });
     }
 
