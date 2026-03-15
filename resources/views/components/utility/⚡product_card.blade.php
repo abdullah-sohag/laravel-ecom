@@ -5,26 +5,30 @@ use Livewire\Attributes\Lazy;
 
 use App\Models\Product_attribute;
 use App\Models\Product_attribute_sku;
+use App\Models\on_sale;
 use Soap\ShoppingCart\Facades\ShoppingCart;
+use Carbon\Carbon;
 
 new class extends Component
 {
-    
-
+   
     public $id;
     public $img;
     public $brand;
     public $name;
     public $sku;
-    public $product_link;      
+    public $product_link;     
     public $wishListInc = '';
+    public $is_on_sale_date;
+    public $is_on_sale_status;
+
     public function add_remove_wishList(){
         $cart = ShoppingCart::instance('wishlist');
         if ($this->wishListInc) {
             $cart->remove($this->wishListInc);
             $this->wishListInc = '';
         } else {
-            $cart->add(['id'=>$this->id,'name'=>$this->name,'price'=>$this->sku->first()?->sales_price,'qty'=>1]);
+            $cart->add(['id'=>$this->id,'name'=>$this->name,'price'=>$this->sku->first()?->regular_price,'sales_price'=>$this->sku->first()?->sales_price,'qty'=>1]);
             $this->wishListInc = $cart->search(function($cartItem,$rowId){return $cartItem->id == $this->id;})->first()->rowId;
         }
         
@@ -36,10 +40,12 @@ new class extends Component
         if ($hasItem->first()) {
             $this->wishListInc = $hasItem->first()->rowId;
         }
+
+        $on_sale = on_sale::first();
+        $this->is_on_sale_date = strtotime($on_sale->sale_date)>strtotime(Carbon::now());
+        $this->is_on_sale_status = $on_sale->status;
         
     }
-
-    
 
     
     #[Computed]
@@ -72,10 +78,10 @@ new class extends Component
     
 };
 ?>
-<div class="col-6 col-md-4 col-xl-3">
+<div class="">
 
 
-    @island(lazy:true)
+    @island
     @placeholder
     <div class=" w-100 h-100">
         <img class="img-full" src="/img/icon/loading2.gif" alt="loading...">
@@ -125,37 +131,65 @@ new class extends Component
             <div class="product_size center-flex gap-2 py-1">
 
                 @foreach ($this->size() as $item)
-                <span class="pointer kodchasan-bold fs-16 accent-bg py-1 px-2 rounded text-uppercase"
-                    wire:key='{{$loop->index}}'>
-                    {{$item}} </span>
+                    <span class="pointer kodchasan-bold fs-16 accent-bg py-1 px-2 rounded text-uppercase"
+                        wire:key='{{$loop->index}}'>
+                        {{$item}} </span>
                 @endforeach
 
             </div>
             @if ($this->brand)
-            <a href="#"
-                class="product_brand_title text-uppercase kodchasan-medium fs-18 d-block un-link primary-color text-center py-1">{{$brand?->brand}}
-            </a>
+                <a href="#"
+                    class="product_brand_title text-uppercase kodchasan-medium fs-18 d-block un-link primary-color text-center py-1">{{$brand?->brand}}
+                </a>
             @endif
 
             <h3 class="product_title">
-                <a href="{{$product_link}}"
+                <a href="{{$product_link}}" 
                     class="d-block un-link primary-color text-center kodchasan-bold h3 fs-20">{{$this->name}}</a>
             </h3>
 
             @if ($sku)
-            <div class="product_prices center-flex gap-3">
-                @if ($sku->first()?->regular_price)
-                <span @if ($sku->first()?->sales_price)
-                    class="text-decoration-line-through kodchasan-medium"
+                
+                @if (count($sku)>1)
+
+                    <div class="product_prices center-flex flex-column gap-3">
+                        @if ($sku->max('sales_price') > 0 && $this->is_on_sale_date && $this->is_on_sale_status)
+                            <span @if ($sku->min('sales_price'))
+                                class="text-decoration-line-through kodchasan-medium"
+                                @else
+                                class=" kodchasan-medium"
+                                @endif
+                                >
+                                TK {{$sku->min('regular_price')}} - {{$sku->max('regular_price')}}
+                            </span>
+                            <span class="accent-color kodchasan-medium">TK {{$sku->min('sales_price')}} - {{$sku->max('sales_price')}}</span>
+                        @else
+                            <span class="accent-color kodchasan-medium">TK {{$sku->min('regular_price')}} - {{$sku->max('regular_price')}}</span>
+                        @endif
+                        
+                    </div>
+
+                @else
+
+                <div class="product_prices center-flex gap-3">
+                    @if ($sku->first()?->sales_price > 0 && $this->is_on_sale_date && $this->is_on_sale_status)
+                        <span @if ($sku->min('sales_price'))
+                            class="text-decoration-line-through kodchasan-medium"
+                            @else
+                            class=" kodchasan-medium"
+                            @endif
+                            >
+                            TK {{$sku->first()?->regular_price}}
+                        </span>
+                        <span class="accent-color kodchasan-medium">TK {{$sku->first()?->sales_price}}</span>
                     @else
-                    class=" kodchasan-medium"
+                        <span class="accent-color kodchasan-medium">TK {{$sku->first()?->regular_price}}</span>
                     @endif
-                    >TK {{$sku->first()?->regular_price}}</span>
+                     
+                </div>
+
                 @endif
-                @if ($sku->first()?->sales_price)
-                <span class="accent-color kodchasan-medium">TK {{$sku->first()?->sales_price}}</span>
-                @endif
-            </div>
+                
             @endif
 
             <div class="action_buttons center-flex py-2">

@@ -23,13 +23,8 @@ require __DIR__.'/authentication/google.php';
 require __DIR__.'/mails/mail.php';
 
 // user and admin
-Route::livewire('/admin', 'pages::admin.dashboard')->name('admin');
-Route::livewire('/admin/product-category', 'pages::admin.ecom.category')->name('category');
-Route::livewire('/admin/brand', 'pages::admin.ecom.brand')->name('brand');
-Route::livewire('/admin/product', 'pages::admin.ecom.product')->name('product');
-Route::livewire('/admin/product/{id}', 'pages::admin.ecom.product_single')->name('product.single');
+require __DIR__.'/authenticate/admin.php';
 
-// Route::livewire('/admin/configure/mail', 'pages::admin.configure.mail')->name('configure.mail');
 
 Route::fallback(function () {
     return 'Request not found';

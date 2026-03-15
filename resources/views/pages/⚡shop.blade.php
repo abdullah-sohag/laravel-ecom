@@ -11,6 +11,8 @@ use Soap\ShoppingCart\Facades\ShoppingCart;
 
 new class extends Component
 {
+    use WithPagination;
+    protected $paginationTheme = 'bootstrap';
 
     public $sizeList = [];
     
@@ -31,19 +33,20 @@ new class extends Component
     
 
     public function maxVal(){
-        return Sku::max('sales_price');
+        return Sku::max('regular_price');
     }
     public function minVal(){
-        return Sku::min('sales_price');
+        return Sku::min('regular_price');
     }
     
     public function mount(){
-        $this->max_price = Sku::max('sales_price');
-        $this->min_price = Sku::min('sales_price');
+        $this->max_price = Sku::max('regular_price');
+        $this->min_price = Sku::min('regular_price');
     }
     
     public $parent_id = null;
     public $parentArray = [];
+
     public function categories(){
         return Category::where('parent_id',$this->parent_id)->get();
     }
@@ -84,18 +87,18 @@ new class extends Component
         
         
         if ($this->parent_id) {
-        foreach ($this->parentArray as $val) {
-            $category = Category::where('id',$val)->first();
-            $menu[] = $category;
-        
-        }
+            foreach ($this->parentArray as $val) {
+                $category = Category::where('id',$val)->first();
+                $menu[] = $category;
+            
+            }
         
         }
         
         return $menu;
     }
 
-    #[Computed]
+    #[Computed()]
     public function products(){
         return Product::when($this->brand_id,function($q){
             $q->whereIn('brand_id',$this->brand_id);
@@ -104,7 +107,7 @@ new class extends Component
             $q->whereIn('category_id',$this->parentArray);
         })
         ->whereHas('product2sku',function($q){
-            $q->whereBetween('sales_price',[$this->min_price,$this->max_price]);
+            $q->whereBetween('regular_price',[$this->min_price,$this->max_price]);
         })
         ->when($this->sizeList,function($q){
         $q->whereHas('product2attribute2sku',function($p){
@@ -113,21 +116,21 @@ new class extends Component
         })
         ->when($this->sortPrice,function($q){
             $q->orderBy(
-            Sku::select('sales_price')
+            Sku::select('regular_price')
             ->whereColumn('skus.product_id','products.id')
             ->take(1),
             $this->sortPrice
             );
         })             
-        ->paginate(3);
+        ->paginate(8);
     }
 
-    
 
 };
 ?>
 
 <main class="secondary-bg pb-5 pb-lg-0 default">
+    
     <!-- page Head -->
     <section class="container-fluid text-center py-5 primary-color">
         <div class="kodchasan-regular h2">All Brands</div>
@@ -204,7 +207,7 @@ new class extends Component
                             <div class="filter_items filters_items_hide d-flex flex-column gap-2">
 
                                 @foreach ($this->brands() as $item)
-                                <div wire:key='{{$loop->index}}' class="d-flex gap-2 kodchasan-semibold">
+                                <div wire:key='{{$item->id}}' class="d-flex gap-2 kodchasan-semibold">
                                     <input wire:model.live="brand_id" type="checkbox" name="category"
                                         value="{{$item->id}}" />
                                     <label for="snakers" class="fs-16 text-capitalize"> {{$item->brand}} </label>
@@ -232,20 +235,23 @@ new class extends Component
                                 <div>
                                     <div wire:show="parent_id" class=" d-flex mb-2">
                                         <div class=" kodchasan-regular primary-color d-flex gap-2 align-items-center flex-wrap">
+                                            
                                             @foreach ($this->callParent() as $k=>$v)
-                                            <button wire:click="asinParent({{$v->parent_id }})" type="button" class="btn btn-primary fs-14"> {{$v->name}}
-                                            </button>
-                                    
+                                                <button wire:key='{{$v->id}}' wire:click="asinParent({{$v->parent_id }})" type="button" class="btn btn-primary fs-14">
+                                                     <
+                                                    {{$v->name}}
+
+                                                </button>                                    
                                             @endforeach
+
                                         </div>
                                         <hr><br>
                                     </div>
-                                    <div>
+                                    <div class=" d-flex flex-column gap-1 justify-content-center align-items-center">
                                         @foreach ($this->categories() as $item)
-                                        <div wire:key='{{$loop->index}}' class="d-flex gap-2 kodchasan-semibold">
-                                    
-                                            <button wire:click="callCategoryChild({id:{{$item->id}}})" for="snakers" class="fs-16 text-capitalize"> {{$item->name}} </button>
-                                        </div>
+                                        
+                                            <button wire:key='{{$item->id}}' wire:click="callCategoryChild({id:{{$item->id}}})" for="snakers" class="fs-16 text-capitalize btn btn-primary"> {{$item->name}} </button>
+                                      
                                         @endforeach
                                     </div>
                                 </div>
@@ -285,7 +291,7 @@ new class extends Component
 
                 <!-- shop main -->
                 <div class="col-md-9">
-                    <div class="row g-1">
+                    <div class=" d-flex flex-wrap gap-2">
                         
                         @forelse ($this->products() as $item)                       
                             
@@ -294,7 +300,7 @@ new class extends Component
                             :id="$item->id" 
                             :img="route('img',$item->img)"
                             :name="$item->name" 
-                            product_link='#' 
+                            product_link="{{route('product.details',$item->slug)}}"                            
                             :sku="$item->product2sku" 
                             :brand="$item->brand" />
                         @empty

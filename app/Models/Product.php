@@ -27,7 +27,9 @@ class Product extends Model
         return $this->hasMany(Product_attribute_sku::class);
     }
 
-    
+    public function product2photos(){
+        return $this->hasMany(Product_photos::class);
+    }
 
     use Sluggable;
     public function Sluggable():array

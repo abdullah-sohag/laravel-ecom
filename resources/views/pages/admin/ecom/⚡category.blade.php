@@ -5,6 +5,7 @@ use Livewire\Attributes\Computed;
 use Livewire\Component;
 use App\Models\Category;
 use Livewire\WithFileUploads;
+use Livewire\Attributes\Url;
 
 
 new
@@ -103,6 +104,8 @@ new
     public function callChild($id){
         $this->parent_id = $id['id'];
         $this->parentArray[] = $id['id'];
+
+        $this->search = '';
     }
 
     public function asinParent($id = null){
@@ -126,6 +129,22 @@ new
         
         
         
+    }
+
+    #[Url(history: true)]
+    public $search = '';
+
+    public function searchReset(){
+        $this->search = '';
+    }
+    #[Computed]
+    public function result_result(){
+        if (strlen($this->search) > 2) {
+            return Category::where('name','like','%'.$this->search.'%')->get();
+        
+        }else {
+            return [];
+        }
     }
     
     #[Computed]
@@ -179,14 +198,20 @@ new
                         <div class="form-group">
                             <label for="formGroupExampleInput" class=" kodchasan-regular fs-18">Category Image</label>
                             <input type="file" wire:model.live='image' class="form-control" 
-                                placeholder="Category Image">
+                                placeholder="Category Image" accept=".jpg,.png,.jpeg">
                             @error('image')
                             <p class=" text-danger fs-16 kodchasan-bold"> {{$message}} </p>
                             @enderror
 
                             <div>
                                 @if ($image)
-                                <img class="up_img" src="{{$image->temporaryUrl()}}">
+                                    @php
+                                        $canPreview = in_array($image->guessExtension(),['png','jpg','jpeg'])
+                                    @endphp
+                                    @if ($canPreview)
+                                        <img class="up_img" src="{{$image->temporaryUrl()}}">
+                                    @endif
+                                
                                 @else
                                 <img class="up_img" src="{{route('img',$up_img)}}">
                                 @endif
@@ -214,10 +239,23 @@ new
                 </div>
             </div>
 
-            <div class=" kodchasan-regular primary-color d-flex gap-2 align-items-center">
-                <span>Add category</span> <button wire:click="is_add" type="button" class="btn btn-primary"> Add
-                </button>
+            <div class=" d-flex justify-content-between align-items-center">
+                <div class=" kodchasan-regular primary-color d-flex gap-2 align-items-center">
+                    <span>Add category</span> <button wire:click="is_add" type="button" class="btn btn-primary"> Add
+                    </button>
+                </div>
 
+                <div class=" search_input_box d-flex flex-row">
+                    <input type="search" wire:model.live="search" placeholder="search" class="w-100 p-2 fs-16 kodchasan-regular" >
+                    <span wire:click='searchReset' id="searchExit"
+                        class="d-inline-block icon_holdr pointer">
+                        <svg width="100%" height="100%" fill="currentColor" class="bi bi-x" viewBox="0 0 16 16">
+                            <path
+                                d="M4.646 4.646a.5.5 0 0 1 .708 0L8 7.293l2.646-2.647a.5.5 0 0 1 .708.708L8.707 8l2.647 2.646a.5.5 0 0 1-.708.708L8 8.707l-2.646 2.647a.5.5 0 0 1-.708-.708L7.293 8 4.646 5.354a.5.5 0 0 1 0-.708">
+                            </path>
+                        </svg>
+                    </span>
+                </div>
             </div>
 
             <table class="table table-striped">
@@ -232,27 +270,53 @@ new
                 </thead>
 
                 <tbody>
-
-                    @foreach ($this->categories as $item)
-                    <tr wire:key='{{$loop->index}}'>
-                        <th scope="row">{{$loop->index + 1}}</th>
-                        <td> <button wire:click="callChild({id:{{$item->id}}})"
-                                class="btn primary-color">{{$item->name}}</button> </td>
-                        <td>
-                            <div class="list_product_img">
-                                @if ($item->image)
-                                <img class=" img-full" src="{{route('img',$item->image)}}" alt="">
-                                @endif
-                            </div>
-                        </td>
-                        <td>{{$item->slug}}</td>
-                        <td>
-                            <button wire:click="category_del({id:{{$item->id}}})"
-                                wire:confirm='Are you sure you want to delete this Category?'>Delete</button>
-                            <button wire:click="category_update({id:{{$item->id}}})">Up date</button>
-                        </td>
-                    </tr>
-                    @endforeach
+                    @if (strlen($this->search) > 2)
+                        <div wire:loading>
+                            Searching...
+                        </div>
+                        @foreach ($this->result_result as $item)
+                            <tr wire:key='{{$item->id}}'>
+                                <th scope="row">{{$loop->index + 1}}</th>
+                                <td> <button wire:click="callChild({id:{{$item->id}}})"
+                                        class="btn primary-color">{{$item->name}}</button> </td>
+                                <td>
+                                    <div class="list_product_img">
+                                        @if ($item->image)
+                                        <img class=" img-full" src="{{route('img',$item->image)}}" alt="">
+                                        @endif
+                                    </div>
+                                </td>
+                                <td>{{$item->slug}}</td>
+                                <td>
+                                    <button wire:click="category_del({id:{{$item->id}}})"
+                                        wire:confirm='Are you sure you want to delete this Category?'>Delete</button>
+                                    <button wire:click="category_update({id:{{$item->id}}})">Up date</button>
+                                </td>
+                            </tr>
+                        @endforeach
+                    @else
+                        @foreach ($this->categories as $item)
+                            <tr wire:key='{{$item->id}}'>
+                                <th scope="row">{{$loop->index + 1}}</th>
+                                <td> <button wire:click="callChild({id:{{$item->id}}})"
+                                        class="btn primary-color">{{$item->name}}</button> </td>
+                                <td>
+                                    <div class="list_product_img">
+                                        @if ($item->image)
+                                        <img class=" img-full" src="{{route('img',$item->image)}}" alt="">
+                                        @endif
+                                    </div>
+                                </td>
+                                <td>{{$item->slug}}</td>
+                                <td>
+                                    <button wire:click="category_del({id:{{$item->id}}})"
+                                        wire:confirm='Are you sure you want to delete this Category?'>Delete</button>
+                                    <button wire:click="category_update({id:{{$item->id}}})">Up date</button>
+                                </td>
+                            </tr>
+                        @endforeach
+                        
+                    @endif
 
 
                 </tbody>

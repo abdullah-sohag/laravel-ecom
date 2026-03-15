@@ -10,7 +10,7 @@
     <link rel="stylesheet" href="/css/sweetalert2.min.css" />
     <link rel="stylesheet" href="/css/splide.min.css" />
     <link rel="stylesheet" href="/css/style.css">
-
+    <script src="/js/sweetalert2.all.min.js"></script>
     <script src="/js/splide.min.js"></script>
     <script src="/js/typed.umd.js"></script>
 
@@ -38,9 +38,18 @@
     <livewire:section.footer />
     <!-- -/ footer -->
 
+    <script>
+        document.addEventListener('swal.alete', e=>{
+                Swal.fire({
+                    title: e.detail.title,
+                    text: e.detail.message,
+                    icon: e.detail.icon
+                })
+            })
+    </script>
+
     <script src="/js/header.js"></script>
     <script src="/js/bootstrap.min.js"></script>
-    <script src="/js/sweetalert2.all.min.js"></script>
     <script src="/js/main.js"></script>
     @livewireScripts
 </body>

@@ -361,9 +361,9 @@ class extends Component
 
     public function gelaryImgDelete($id){
         if ($photo = Product_photos::where('id',$id)->first()) {
-        if ($photo->img && Storage::exists("/images/".$photo->img)) {
-        unlink(base_path("storage/app/private/images/".$photo->img));
-        }
+            if ($photo->img && Storage::exists("/images/".$photo->img)) {
+                unlink(base_path("storage/app/private/images/".$photo->img));
+            }
         $photo->delete();
         $this->dispatch("swal.alete", title: 'Success', message: "Photo Delete successfuly", icon: 'sucess');
         }
@@ -448,12 +448,18 @@ class extends Component
                             <div class="row">
                                 <div class=" col-7">
                                     <input type="file" wire:model.live.blur='img' class="form-control"
-                                        placeholder="Select Image">
+                                        placeholder="Select Image" accept=".jpg,.png,.jpeg">
                                 </div>
 
                                 <div class=" col-5">
                                     @if ($img)
-                                    <img class="up_img" src="{{$img->temporaryUrl()}}">
+                                        @php
+                                            $canPreview = in_array($img->guessExtension(),['png','jpg','jpeg'])
+                                        @endphp
+                                        @if ($canPreview)
+                                            <img class="up_img" src="{{$img->temporaryUrl()}}">
+                                        @endif
+                                    
                                     @else
                                     <img class="up_img" src="{{route('img',$skuUpdateImg)}}">
                                     @endif
@@ -696,7 +702,7 @@ class extends Component
                         <th scope="row">{{$loop->index + 1}}</th>
                         <td class=" primary-color"> {{$item?->value}} </td>
                         <td class=" primary-color"> {{$item?->sku?->SKU}} </td>
-                        <td class=" primary-color"> {{$item?->product_attributes?->name}} </td>
+                        <td class=" primary-color"> {{$item?->product_attribute?->name}} </td>
             
                         <td class=" primary-color">
                             <button wire:click="sku_att_Edit('{{$item->id}}')">Edit</button>
@@ -736,12 +742,18 @@ class extends Component
                             <label class=" kodchasan-regular fs-18">Gelary Image</label>
                             <div class="row">
                                 <div class=" col-7">
-                                    <input type="file" wire:model.live.blur='gelary_img' class="form-control" placeholder="Select Image">
+                                    <input type="file" wire:model.live.blur='gelary_img' class="form-control" placeholder="Select Image" accept=".jpg,.png,.jpeg">
                                 </div>
                         
                                 <div class=" col-5">
                                     @if ($gelary_img)
-                                    <img class="up_img" src="{{$gelary_img->temporaryUrl()}}">
+                                        @php
+                                            $canPreview = in_array($gelary_img->guessExtension(),['png','jpg','jpeg'])
+                                        @endphp
+                                        @if ($canPreview)
+                                            <img class="up_img" src="{{$gelary_img->temporaryUrl()}}">
+                                        @endif
+                                    
                                     @else
                                     <img class="up_img" src="{{route('img',$skuUpdateImg)}}">
                                     @endif

@@ -1,15 +1,41 @@
 <?php
 
 use Livewire\Component;
+use Soap\ShoppingCart\Facades\ShoppingCart;
+use Livewire\Attributes\On;
+
+
 
 new class extends Component
 {
-    //
+    public $cart_items_num;
+
+    
+    
+    public function remov_cart($rw_id){
+        
+        ShoppingCart::instance('default')->remove($rw_id);
+        $this->cart_items_num = ShoppingCart::instance('default')->content()->count();
+    }
+
+    #[On('cart-counter')]
+    public function cart_items_num_get(){
+        $this->cart_items_num = ShoppingCart::instance('default')->content()->count();
+    }
+
+    public function mount(){
+        $this->cart_items_num = ShoppingCart::instance('default')->content()->count();
+    }
+
+   
+
+    
 };
 ?>
 
 
 <header id="header" class="secondary-bg py-4 position-relative">
+    
     <div class="container">
         <div class="row">
             <div class="col-2 col-xl-8 order-xl-1 center-flex gap-3 justify-content-xl-between ps-xl-4">
@@ -18,26 +44,29 @@ new class extends Component
                     <span onclick="mainMenu()" class="d-block icon_holdr pointer d-xl-none">
                         <svg width="100%" height="100%" viewBox="0 0 512 512">
                             <line x1="88" y1="152" x2="424" y2="152" style="
-                      fill: none;
-                      stroke: var(--primary-color);
-                      stroke-linecap: round;
-                      stroke-miterlimit: 10;
-                      stroke-width: 48px;
-                    "></line>
+                            fill: none;
+                            stroke: var(--primary-color);
+                            stroke-linecap: round;
+                            stroke-miterlimit: 10;
+                            stroke-width: 48px;
+                            ">
+                            </line>
                             <line x1="88" y1="256" x2="424" y2="256" style="
-                      fill: none;
-                      stroke: var(--primary-color);
-                      stroke-linecap: round;
-                      stroke-miterlimit: 10;
-                      stroke-width: 48px;
-                    "></line>
+                                fill: none;
+                                stroke: var(--primary-color);
+                                stroke-linecap: round;
+                                stroke-miterlimit: 10;
+                                stroke-width: 48px;
+                                ">
+                            </line>
                             <line x1="88" y1="360" x2="424" y2="360" style="
-                      fill: none;
-                      stroke: var(--primary-color);
-                      stroke-linecap: round;
-                      stroke-miterlimit: 10;
-                      stroke-width: 48px;
-                    "></line>
+                                fill: none;
+                                stroke: var(--primary-color);
+                                stroke-linecap: round;
+                                stroke-miterlimit: 10;
+                                stroke-width: 48px;
+                                ">
+                            </line>
                         </svg>
                     </span>
 
@@ -256,6 +285,7 @@ new class extends Component
                         </div>
                     </nav>
                     <!-- -/ nav -->
+
                 </div>
                 <!-- -/ menu -->
 
@@ -268,37 +298,15 @@ new class extends Component
                         </svg>
                     </span>
 
-                    <div id="searchBox" class="search_box position-absolute bg-light d-hide">
-                        <div>
-                            <div class="search_input_box">
-                                <input type="search" placeholder="search" class="w-100 p-2 fs-16 kodchasan-regular" />
-                                <span onclick="searchBox()" id="searchExit"
-                                    class="d-inline-block icon_holdr pointer position-absolute">
-                                    <svg width="100%" height="100%" fill="currentColor" class="bi bi-x"
-                                        viewBox="0 0 16 16">
-                                        <path
-                                            d="M4.646 4.646a.5.5 0 0 1 .708 0L8 7.293l2.646-2.647a.5.5 0 0 1 .708.708L8.707 8l2.647 2.646a.5.5 0 0 1-.708.708L8 8.707l-2.646 2.647a.5.5 0 0 1-.708-.708L7.293 8 4.646 5.354a.5.5 0 0 1 0-.708">
-                                        </path>
-                                    </svg>
-                                </span>
-                            </div>
-                            <div class="search_results p-1">
-                                <div class="single_result d-flex align-items-center gap-2 p-1 shadow">
-                                    <div class="result_img">
-                                        <img src="./assets/course-1.jpg" alt="result" class="img-full" />
-                                    </div>
-                                    <div class="result_head">
-                                        <a class="un-link text-dark kodchasan-medium fs-18" href="#">This is the single
-                                            result</a>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
+                    
+                    <div wire:ignore id="searchBox" class="search_box position-absolute bg-light d-hide">
+                        <livewire:utility.search_bar />
                     </div>
+                    
                 </div>
                 <!-- -/ search -->
             </div>
-
+                
             <!-- logo -->
             <div class="col-8 col-xl-2 order-xl-0 center-flex">
                 <a class="d-inline-block" href="#">
@@ -353,7 +361,7 @@ new class extends Component
                             </svg>
                         </div>
 
-                        <span class="position-absolute kodchasan-regular fs-16 p-1">3+</span>
+                        <span wire:show="cart_items_num > 0" class="position-absolute kodchasan-regular fs-16 px-2 py-1">{{$this->cart_items_num}}</span>
                     </button>
 
                     <div id="cartContent" class="cart_content position-absolute d-hide secondary-bg">
@@ -379,59 +387,45 @@ new class extends Component
                                 shopping cart
                             </div>
 
-                            <div class="center-flex p-4 kodchasan-regular fs-16 d-hide">
-                                your cart is empty
-                            </div>
+                            
+                            
 
                             <div>
                                 <!-- product items -->
                                 <div class=" secondary-bg">
-
-                                    <div class=" d-flex align-items-center gap-1 my-1">
-                                        <div class="on_cart_img">
-                                            <img class=" img-full" src="./assets/product.jpg" alt="">
+                                    
+                                    
+                                    @forelse (ShoppingCart::instance('default')->content() as $item)
+                                        <div class=" d-flex align-items-center gap-1 my-1">
+                                            <div class="on_cart_img">
+                                                <img class=" img-full" src="{{route('img',$item->options->img)}}" alt="">
+                                            </div>
+                                            <div>
+                                                <p class="m-0 p-0 kodchasan-regular primary-color">{{$item->name}}</p>
+                                                <ul class=" list-group m-0 p-0 kodchasan-regular unstyle-list primary-color">
+                                                    <li>
+                                                        <b>Code: </b> <span>{{$item->options->sku}}</span>
+                                                    </li>
+                                                    @foreach ($item->options->attr as $v=>$k)
+                                                        <li>
+                                                            <b>{{$v}}:</b> <span>{{$k}}</span>
+                                                        </li>
+                                                    @endforeach
+                                                    
+                                                    <li>
+                                                        {{$item->qty}}*{{$item->price}}
+                                                    </li>
+                                                    
+                                                </ul>
+                                            </div>
+                                            <button wire:click="remov_cart('{{$item->rowId}}')" class="btn kodchasan-medium fs-16">-</button>
                                         </div>
-                                        <div>
-                                            <p class="m-0 p-0 kodchasan-regular primary-color">power n-walk lite mens
-                                                sports</p>
-                                            <ul
-                                                class=" list-group m-0 p-0 kodchasan-regular unstyle-list primary-color">
-                                                <li>
-                                                    <b>Color:</b> <span>Black</span>
-                                                </li>
-                                                <li>
-                                                    <b>size:</b> <span>8</span>
-                                                </li>
-                                                <li>
-                                                    1*800
-                                                </li>
-                                            </ul>
+                                    @empty
+                                        <div class="center-flex p-4 kodchasan-regular fs-16">
+                                            your cart is empty
                                         </div>
-                                        <button class="btn kodchasan-medium fs-16">-</button>
-                                    </div>
-
-                                    <div class=" d-flex align-items-center gap-1 my-1">
-                                        <div class="on_cart_img">
-                                            <img class=" img-full" src="./assets/product.jpg" alt="">
-                                        </div>
-                                        <div>
-                                            <p class="m-0 p-0 kodchasan-regular primary-color">power n-walk lite mens
-                                                sports</p>
-                                            <ul
-                                                class=" list-group m-0 p-0 kodchasan-regular unstyle-list primary-color">
-                                                <li>
-                                                    <b>Color:</b> <span>Black</span>
-                                                </li>
-                                                <li>
-                                                    <b>size:</b> <span>8</span>
-                                                </li>
-                                                <li>
-                                                    1*800
-                                                </li>
-                                            </ul>
-                                        </div>
-                                        <button class="btn kodchasan-medium fs-16">-</button>
-                                    </div>
+                                    @endforelse
+                                        
 
                                 </div>
                                 <!-- product items -->
@@ -439,7 +433,7 @@ new class extends Component
                                 <div
                                     class=" px-2 mt-2 kodchasan-regular primary-color secondary-bg d-flex justify-content-between">
                                     <b>Total</b>
-                                    <span>TK 1000</span>
+                                    <span>TK {{ShoppingCart::instance('default')->subtotal()}}</span>
                                 </div>
 
                                 <div class=" d-flex flex-column  gap-2 p-2">

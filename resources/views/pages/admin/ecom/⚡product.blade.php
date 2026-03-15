@@ -10,6 +10,7 @@ use App\Models\Product_Brand;
 use Livewire\Component;
 use App\Models\Product;
 use Illuminate\Support\Facades\Storage;
+use Livewire\Attributes\Url;
 
 new
 #[Layout('layouts::admin')]
@@ -17,6 +18,7 @@ class extends Component
 {
     use WithFileUploads;
     use WithPagination, WithoutUrlPagination;
+    protected $paginationTheme = 'bootstrap';
     public $popUp = false;
 
     public $update = false;
@@ -192,12 +194,29 @@ class extends Component
 
     #[Computed]
     public function productList(){
-        return Product::with("category")->with('brand')->paginate(3);
+        return Product::with("category")->with('brand')->paginate(6);
         
     }
 
     public function brandtList(){
         return Product_Brand::get();
+    }
+
+
+    #[Url(history: true)]
+    public $search = '';
+    
+    public function searchReset(){
+    $this->search = '';
+    }
+    #[Computed]
+    public function result_result(){
+        if (strlen($this->search) > 2) {
+            return Product::where('name','like','%'.$this->search.'%')->get();
+        
+        }else {
+            return [];
+        }
     }
     
 
@@ -308,12 +327,18 @@ class extends Component
                             <div class="row">
                                 <div class=" col-7">
                                     <input type="file" wire:model.live.blur='img' class="form-control"
-                                        placeholder="Select Image">
+                                        placeholder="Select Image" accept=".jpg,.png,.jpeg">
                                 </div>
                                 
                                 <div class=" col-5">
                                     @if ($img)
-                                    <img class="up_img" src="{{$img->temporaryUrl()}}">
+                                        @php
+                                            $canPreview = in_array($img->guessExtension(),['png','jpg','jpeg'])
+                                        @endphp
+                                        @if ($canPreview)
+                                            <img class="up_img" src="{{$img->temporaryUrl()}}">
+                                        @endif
+                                    
                                     @else
                                     <img class="up_img" src="{{route('img',$updateImg)}}">
                                     @endif
@@ -342,9 +367,22 @@ class extends Component
             <!-- Popups -->
 
             <!-- add button -->
-            <div class=" kodchasan-regular primary-color d-flex gap-2 align-items-center">
-                <span>Add Product</span> <button wire:click="popUp = true" type="button" class="btn btn-primary"> Add
-                </button>
+            <div class=" d-flex justify-content-between align-items-center">
+                <div class=" kodchasan-regular primary-color d-flex gap-2 align-items-center">
+                    <span>Add Product</span> <button wire:click="popUp = true" type="button" class="btn btn-primary"> Add
+                    </button>
+                </div>
+
+                <div class=" search_input_box d-flex flex-row">
+                    <input type="search" wire:model.live="search" placeholder="search" class="w-100 p-2 fs-16 kodchasan-regular">
+                    <span wire:click='searchReset' id="searchExit" class="d-inline-block icon_holdr pointer">
+                        <svg width="100%" height="100%" fill="currentColor" class="bi bi-x" viewBox="0 0 16 16">
+                            <path
+                                d="M4.646 4.646a.5.5 0 0 1 .708 0L8 7.293l2.646-2.647a.5.5 0 0 1 .708.708L8.707 8l2.647 2.646a.5.5 0 0 1-.708.708L8 8.707l-2.646 2.647a.5.5 0 0 1-.708-.708L7.293 8 4.646 5.354a.5.5 0 0 1 0-.708">
+                            </path>
+                        </svg>
+                    </span>
+                </div>
 
             </div>
             <!-- -/add button -->
@@ -364,51 +402,104 @@ class extends Component
                     </tr>
                 </thead>
 
-                <tbody>
+                @if (strlen($this->search) > 2)
+                <div wire:loading>
+                    Searching...
+                </div>
+                    <tbody>
+                    
+                        @foreach ($this->result_result() as $item)
+                            <tr wire:key='{{$item->id}}'>
+                                <th scope="row">{{$loop->index + 1}}</th>
+                                <td><a wire:navigate href="{{route('product.single',$item->id)}}" class="btn primary-color"> {{$item->name}}
+                                    </a></td>
+                                <td class=" primary-color"> {{$item->short_description}} </td>
+                                <td class=" primary-color"> {{$item->description}} </td>
+                                <td class=" primary-color">
+                                    <div class="list_product_img">
+                                        @if ($item->img)
+                                        <img class=" img-full" src="{{route('img',$item->img)}}" alt="">
+                                        @endif
+                                    </div>
+                        
+                                </td>
+                                <td class=" primary-color">
+                                    {{$item->category->name}}
+                                </td>
+                                <td class=" primary-color">
+                                    @if ($item->brand)
+                                    <span>{{$item->brand->brand}}</span>
+                                    @else
+                                    <span>No brand</span>
+                                    @endif
+                                </td>
+                        
+                                <td>
+                                    <button wire:click="edit('{{$item->id}}')"
+                                        class="btn primary-color border border-1 border-info">Edit</button>
+                                    <button wire:click="delete('{{$item->id}}')" wire:confirm='Are you sure you want to delete this Product?'
+                                        class="btn primary-color border border-1 border-danger">Delate</button>
+                                </td>
+                        
+                            </tr>
+                        @endforeach
+                    
+                    
+                    </tbody>
+                @else
+                    
+                    <tbody>
 
-                    @foreach ($this->productList() as $item)
-                    <tr wire:key='{{$loop->index}}'>
-                        <th scope="row">{{$loop->index + 1}}</th>
-                        <td><a wire:navigate href="{{route('product.single',$item->id)}}" class="btn primary-color"> {{$item->name}} </a></td>
-                        <td class=" primary-color"> {{$item->short_description}} </td>
-                        <td class=" primary-color"> {{$item->description}} </td>
-                        <td class=" primary-color">
-                            <div class="list_product_img">
-                                @if ($item->img)
-                                    <img class=" img-full" src="{{route('img',$item->img)}}" alt="">
-                                @endif
-                            </div>
-                                
-                        </td>
-                        <td class=" primary-color">
-                            {{$item->category->name}}
-                        </td>
-                        <td class=" primary-color">
-                            @if ($item->brand)
-                            <span>{{$item->brand->brand}}</span>
-                            @else
-                                <span>No brand</span>
-                            @endif
-                        </td>
+                        @foreach ($this->productList() as $item)
+                            <tr wire:key='{{$item->id}}'>
+                                <th scope="row">{{$loop->index + 1}}</th>
+                                <td><a wire:navigate href="{{route('product.single',$item->id)}}" class="btn primary-color"> {{$item->name}} </a></td>
+                                <td class=" primary-color"> {{$item->short_description}} </td>
+                                <td class=" primary-color"> {{$item->description}} </td>
+                                <td class=" primary-color">
+                                    <div class="list_product_img">
+                                        @if ($item->img)
+                                            <img class=" img-full" src="{{route('img',$item->img)}}" alt="">
+                                        @endif
+                                    </div>
+                                        
+                                </td>
+                                <td class=" primary-color">
+                                    {{$item->category->name}}
+                                </td>
+                                <td class=" primary-color">
+                                    @if ($item->brand)
+                                    <span>{{$item->brand->brand}}</span>
+                                    @else
+                                        <span>No brand</span>
+                                    @endif
+                                </td>
 
-                        <td>
-                            <button wire:click="edit('{{$item->id}}')" class="btn primary-color border border-1 border-info">Edit</button>
-                            <button wire:click="delete('{{$item->id}}')" wire:confirm='Are you sure you want to delete this Product?' class="btn primary-color border border-1 border-danger">Delate</button>
-                        </td>
+                                <td>
+                                    <button wire:click="edit('{{$item->id}}')" class="btn primary-color border border-1 border-info">Edit</button>
+                                    <button wire:click="delete('{{$item->id}}')" wire:confirm='Are you sure you want to delete this Product?' class="btn primary-color border border-1 border-danger">Delate</button>
+                                </td>
 
-                    </tr>
-                    @endforeach
+                            </tr>
+                        @endforeach
 
 
-                </tbody>
+                    </tbody>
 
-                
+                    <tfoot>
+                        <tr>
+                            <td colspan="7" class=" text-center">
+                                <div class="pagination">
+                                    {{$this->productList()->links()}}
+                                </div>
+                            </td>
+                        </tr>
+                    </tfoot>
+                @endif
 
             </table>
 
-            <div class="pagination">
-                {{$this->productList()->links()}}
-            </div>
+            
             <!-- -/product lists -->
 
 

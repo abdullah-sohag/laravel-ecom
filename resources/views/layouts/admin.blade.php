@@ -39,7 +39,7 @@
         <div id="contents" class="col-9 col-md-8 col-lg-9">
 
             <!-- header -->
-            <livewire:section.admin.header />
+            <livewire:section.admin.header /> 
             <!-- -/ header -->
 
             {{ $slot }}

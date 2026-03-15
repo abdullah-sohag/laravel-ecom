@@ -24,11 +24,11 @@ new class extends Component
         <div class=" kodchasan-regular fs-16 fw-bold">Dashboard</div>
     </div>
 
-    <livewire:utility.admin.side_options title='Ecommerce' icon='setting.svg' :items="[ ['name'=>'Ecommerce', 'options'=>[['category','Category'],['brand','Brand'],['product','Product']]] ]" />
+    <livewire:utility.admin.side_options title='Ecommerce' icon='setting.svg' :items="[ ['name'=>'Ecommerce', 'options'=>[['category','Category'],['brand','Brand'],['product','Product'],['on.sale','On Sale']]] ]" />
 
     <hr class="hr-line text-white-50">
 
-    <livewire:utility.admin.side_options title="Configaration" icon="controle.svg" :items="[ ['name'=>'Aperance', 'options'=>[['','Option2']]] ]" />
+    <livewire:utility.admin.side_options title="Configaration" icon="controle.svg" :items="[ ['name'=>'Appearance', 'options'=>[['slider.baner','Baner'],['promotion.baner','Promotions']]] ]" />
 
 
 

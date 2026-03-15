@@ -9,8 +9,7 @@ new class extends Component
     public $items = [];
 
     public function mount($items = []){
-        $this->items = $items;
-        
+        $this->items = $items;        
     }
 };
 ?>

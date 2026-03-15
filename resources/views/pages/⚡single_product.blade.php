@@ -1,0 +1,642 @@
+<?php
+
+use Livewire\Component;
+use App\Models\Product;
+use App\Models\Sku;
+use App\Models\on_sale;
+use App\Models\Product_attribute;
+use App\Models\Product_attribute_sku;
+use Soap\ShoppingCart\Facades\ShoppingCart;
+use Carbon\Carbon;
+
+
+new class extends Component
+{
+    public Product $product;
+    public $displayPhoto;
+    public $sales_price;
+    public $regular_price;
+    public $selected_p_attr = [];
+    public $product_sku_id = '';
+    public $product_sku = '';
+    public $available = null;
+    public $quantity = 1;
+    public $whshList = '';
+    public $shoppingCart = '';
+    public $is_on_sale_date;
+    public $is_on_sale_status;
+
+    public function attributes(){
+        $arr = [];
+        $attr = Product_attribute::where('product_id',$this->product->id)->get();
+        foreach ($attr as $key => $value) {
+            $arr[$key]['id'] = $value->id;
+            $arr[$key]['name'] = $value->name;
+            $arr[$key]['value'] = Product_attribute_sku::where('product_attribute_id',$value->id)->distinct()->pluck('value');
+        }
+        return $arr;
+    }
+
+   
+
+    public function quantity_plus(){
+        if ($this->available != null) {
+            
+            if ($this->available <= $this->quantity) {
+                $this->quantity = $this->available;
+            } else {
+                $this->quantity ++;
+            }
+
+            if ($this->shoppingCart) {
+                ShoppingCart::update($this->shoppingCart,$this->quantity);
+            }
+        }else {
+            $this->dispatch("swal.alete", title: '!', message: "Please select fetures and attributs", icon: 'error');
+        }
+        
+    }
+
+    public function quantity_minus(){
+        if ($this->available != null) {
+            if ($this->quantity <= 1) {
+                $this->quantity = 1;
+            } else {
+                $this->quantity --;
+            }
+
+            if ($this->shoppingCart) {
+                ShoppingCart::update($this->shoppingCart,$this->quantity);
+            }
+
+        } else {
+            $this->dispatch("swal.alete", title: '!', message: "Please select fetures and attributs", icon: 'error');
+        }
+        
+    }
+
+    #[Computed]
+    public function skuSelect(){
+        if (count($this->attributes()) == count($this->selected_p_attr)) {
+            
+            $sku = Sku::query();
+            foreach ($this->selected_p_attr as $key => $value) {
+                $sku->whereHas('product_attribute_sku',function ($q) use ($value){
+                    $q->where('product_id',$this->product->id)->where('value',$value);
+                });
+            }
+           $product_attr = $sku->get()->first();
+           
+
+           if ($product_attr) {
+                $this->product_sku_id = $product_attr?->id;
+                $this->product_sku = $product_attr?->SKU;
+            if ($product_attr?->img) {
+                $this->displayPhoto = $product_attr->img;
+            }
+            $this->regular_price = $product_attr?->regular_price;
+            $this->sales_price = $product_attr?->sales_price;
+            $this->available = $product_attr?->quantity;
+            
+            $hasCart = ShoppingCart::search(function($cartItem,$rowId){return $cartItem->id == $this->product_sku_id;});
+            if ($crt_item = $hasCart->first()) {
+                $this->shoppingCart = $crt_item->rowId;
+                $this->quantity = $crt_item->qty;
+            }
+            
+           } else {
+            $this->product_sku_id = '';
+            $this->product_sku = '';
+            $this->regular_price = '00.0';
+            $this->sales_price = '00.0';
+            $this->available = null;
+            $this->shoppingCart ='';
+           }
+           
+           
+        }
+    }
+
+    public function add_remove_wishList(){
+        $cart = ShoppingCart::instance('wishlist');
+        if ($this->whshList) {
+        $cart->remove($this->whshList);
+        $this->whshList = '';
+        } else {
+        $cart->add(['id'=>$this->product->id,'name'=>$this->product->name,'price'=>$this->product->product2sku->first()?->regular_price,'sales_price'=>$this->product->product2sku->first()?->sales_price,'qty'=>1]);
+        $this->whshList = $cart->search(function($cartItem,$rowId){return $cartItem->id == $this->product->id;})->first()->rowId;
+        }
+    
+    }
+
+    public function add_remove_cart(){
+        
+        if ($this->product_sku_id) {
+            if ($this->shoppingCart) {
+                ShoppingCart::remove($this->shoppingCart);
+                $this->shoppingCart = '';
+            } else {
+                ShoppingCart::add(
+                    [
+                    'id'=>$this->product_sku_id,
+                    'name'=>$this->product->name,
+                    'qty'=>$this->quantity,
+                    'price'=>($this->sales_price > 0 && $this->is_on_sale_date && $this->is_on_sale_status) ? $this->sales_price:$this->regular_price,                    
+                    'options'=>['product_id'=>$this->product->id,'slug'=>$this->product->slug,'sku'=>$this->product_sku,'img'=>$this->displayPhoto,'attr'=>$this->selected_p_attr],
+                    
+                    ]
+                );
+
+                $this->shoppingCart = ShoppingCart::search(function($cartItem,$rowId){return $cartItem->id == $this->product_sku_id;})->first()->rowId;
+            }
+            $this->dispatch('cart-counter');
+        } else {
+            $this->dispatch("swal.alete", title: '!', message: "Please select fetures and attributs", icon: 'error');
+        }
+        
+        
+        
+    }
+
+    public function mount($slug){
+        $this->product = Product::where('slug',$slug)->first();
+        $this->displayPhoto = $this->product->img;
+        $this->sales_price = $this->product->product2sku->max('sales_price');
+        $this->regular_price = $this->product->product2sku->max('regular_price');
+
+        $sku = Sku::where('product_id',$this->product->id)->get();
+        
+        if (count($sku) == 1) {
+            $F_sku = $sku->first();
+            $this->product_sku_id = $F_sku?->id;
+            $this->product_sku = $F_sku?->SKU;
+            if ($F_sku?->img) {
+            $this->displayPhoto = $F_sku->img;
+            }
+            $this->regular_price = $F_sku?->regular_price;
+            $this->sales_price = $F_sku?->sales_price;
+            $this->available = $F_sku?->quantity;
+
+            $hasCart = ShoppingCart::search(function($cartItem,$rowId){return $cartItem->id == $this->product_sku_id;});
+            if ($cart_item = $hasCart->first()) {
+                $this->shoppingCart = $cart_item->rowId;
+                $this->quantity = $cart_item->qty;
+            }
+            
+        }
+
+        $on_sale = on_sale::first();
+        $this->is_on_sale_date = strtotime($on_sale->sale_date)>strtotime(Carbon::now());
+        $this->is_on_sale_status = $on_sale->status;
+
+        $cart = ShoppingCart::instance('wishlist');
+        $hasItem = $cart->search(function($cartItem,$rowId){return $cartItem->id == $this->product->id;});
+        if ($wis_item = $hasItem->first()) {
+            $this->whshList = $wis_item->rowId;
+        }
+
+        
+        
+    }
+};
+?>
+
+<main>
+    
+    <section>
+        <div class="container">
+            <div class="row">
+                <!-- product img -->
+                <div class="col-md-5">
+                    <!-- display -->
+                    <div class="display_contents position-md-relative">
+                        <div class="img" id="img">
+                            <img id="displayImg" class="img-full" src="{{route('img',$displayPhoto)}}" alt="{{$displayPhoto}}" />
+                        </div>
+                        <div class="preview d-hide d-md-block" id="preview"></div>
+                    </div>
+    
+                    <!-- -/ display -->
+    
+                    <!-- product img slide -->
+                    @island
+                    <div class="mt-2">
+                        
+                        <div class="product_imgs splide" aria-label="Splide Basic HTML Example">
+                            <div class="splide__track">
+                                <ul class="splide__list">
+                                    @foreach ($product->product2photos as $item)
+                                        <li wire:key='{{$item->id}}' class="splide__slide center-flex">
+                                            <div class="product_img_holde">
+                                                <img wire:click="$displayPhoto = $item->photo" class="img-full pointer" src="{{route('img',$item->photo)}}" alt="{{$item->photo}}" />
+                                            </div>
+                                        </li>
+                                    @endforeach                                    
+                                </ul>
+                            </div>
+                        </div>
+
+                    </div>
+                    @endisland
+                    <!-- -/ product img slide -->
+                </div>
+                <!-- product img -->
+    
+                <script>
+                    const img = document.querySelector("#img");
+    
+                  const preview = document.querySelector("#preview");
+    
+                  let x, y;
+    
+                  img.addEventListener("mouseover", (e) => {
+                    x = img.clientWidth / 100;
+                    y = img.clientHeight / 100;
+                    let el;
+    
+                    el = e.srcElement.currentSrc;
+    
+                    preview.style.backgroundImage = `url('${el}')`;
+                    preview.style.visibility = `visible`;
+                  });
+    
+                  img.addEventListener("mousemove", (e) => {
+                    preview.style.width = `${img.clientWidth}px`;
+                    preview.style.height = `${img.clientHeight}px`;
+                    preview.style.backgroundSize = `${e.target.clientWidth * x}px ${e.target.clientHeight * y}px`;
+                    preview.style.backgroundPosition = `-${e.offsetX * x - 10}px -${e.offsetY * y - 10}px`;
+                  });
+    
+                  img.addEventListener("mouseout", (e) => {
+                    preview.style.visibility = `hidden`;
+                    preview.style.backgroundImage = `none`;
+                  });
+    
+                  new Splide(".product_imgs", {
+                    type: "loop",
+                    perPage: 3,
+                    perMove: 1,
+                    drag: "free",
+                    autoplay: false,
+                    gap: ".5rem",
+                    pagination: false,
+                  }).mount();
+    
+                  let clickedImg = document.querySelectorAll(".product_img_holde");
+                  clickedImg.forEach((e) => {
+                    e.children[0].addEventListener("click", (f) => {
+                      document.querySelector("#displayImg").src = f.target.src;
+                    });
+                  });
+                </script>
+    
+                <!-- pridct details -->
+                <div class="col-md-7">
+                    <div>
+                        <div>
+                            <h2 class="h1 kodchasan-bold text-uppercase primary-color">
+                                {{$product->name}}
+                            </h2>
+                        </div>
+                        <div class="my-1">
+                            <table class="primary-color tab-content table w-75">
+                                <tr>
+                                    <th class="primary-color kodchasan-bole fs-18">
+                                        Brand :
+                                    </th>
+                                    <td class="primary-color kodchasan-regular fs-18">
+                                        {{$product?->brand?->brand}}
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th class="primary-color kodchasan-bold fs-18">
+                                        Product Code :
+                                    </th>
+                                    <td class="primary-color kodchasan-regular fs-18">
+                                        {{$this->product_sku}}
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th class="primary-color kodchasan-bold fs-18">
+                                        Availability :
+                                    </th>
+                                    <td class="primary-color kodchasan-regular fs-18">
+                                        @if ($this->available>= 11)
+                                            Abailable
+                                        @elseif($this->available <= 10 && $this->available > 1)
+                                            Limited Stock
+                                        @elseif($this->available < 1 && $this->available != null)
+                                            Out of stock
+                                        @elseif($this->available == null)
+                                        --
+                                        @endif
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+    
+                        @if ($this->product?->product2sku->count()==1)
+                            @if ($this->product?->product2sku->first()->sales_price > 0 && $this->is_on_sale_date && $this->is_on_sale_status)
+                                <div class="d-flex gap-3 my-1">
+                                    <span class="kodchasan-semibold h2 text-decoration-line-through">TK
+                                        {{$this->product?->product2sku->first()->regular_price}}</span>
+                                    <span class="kodchasan-bold h2">TK {{$this->product?->product2sku->first()->sales_price}}</span>
+                                </div>
+                            @else
+                                <div class="d-flex gap-3 my-1">
+                                    <span class="kodchasan-bold h2">TK {{$this->product?->product2sku->first()->regular_price}}</span>
+                                </div>
+                            @endif
+                            
+                        @else
+                            @if ($this->product_sku)
+                                @if ($this->sales_price > 0 && $this->is_on_sale_date && $this->is_on_sale_status)
+                                    <div class="d-flex gap-3 my-1">
+                                        <span class="kodchasan-semibold h2 text-decoration-line-through">TK
+                                            {{$this->regular_price}}</span>
+                                        <span class="kodchasan-bold h2">TK {{$this->sales_price}}</span>
+                                    </div>
+                                @else
+                                    <div class="d-flex gap-3 my-1">
+                                         <span class="kodchasan-bold h2">TK {{$this->regular_price}}</span>
+                                    </div>
+                                @endif
+                                
+                            @else
+                                @if ($this->product?->product2sku->max('sales_price') > 0 && $this->is_on_sale_date && $this->is_on_sale_status)
+                                    <div class="d-flex gap-3 my-1">
+                                        <span class="kodchasan-semibold h2 text-decoration-line-through">TK
+                                            {{$this->product?->product2sku->min('regular_price')}} -
+                                            {{$this->product?->product2sku->max('regular_price')}}</span>
+                                        <span class="kodchasan-bold h2">TK {{$this->product?->product2sku->min('sales_price')}} -
+                                            {{$this->product?->product2sku->max('sales_price')}}</span>
+                                    </div>
+                                @else
+                                    <span class="kodchasan-bold h2">TK {{$this->product?->product2sku->min('regular_price')}} -
+                                        {{$this->product?->product2sku->max('regular_price')}}</span>
+                                @endif
+                                
+                            @endif
+                        @endif
+
+                        <div>
+                            <p class="kodchasan-regular fs-18"> {{$product->short_description}} </p>
+                        </div>
+    
+                        <div class="my-1">
+                            <ul>
+                                <li class="kodchasan-semibold fs-16 text-danger">
+                                    PLEASE CHECK THE PRODUCT INFRONT OF DELIVERY MAN
+                                </li>
+                                <li class="kodchasan-semibold fs-16 text-danger">
+                                    Offer is only valid at batabd.com
+                                </li>
+                                <li class="kodchasan-semibold fs-16">FREE SHIPPING</li>
+                            </ul>
+                        </div>
+                        
+                        @foreach ($this->attributes() as $attr)
+                            
+                            @if ($attr['name'] == 'color')
+                            
+                                <div wire:key="{{$attr['id']}}" class="my-2">
+                                    <div class="h3 kodchasan-medium">Color <span>*</span></div>
+                                    <div class="d-flex gap-2">
+                                        @foreach ($attr['value'] as $itemValue)
+                                        
+                                        <div>
+                                            <input wire:click='skuSelect' wire:model.live="selected_p_attr.{{$attr['name']}}" value="{{$itemValue}}" class=" pointer" type="radio" name="p_attr_{{$attr['id']}}" >
+                                            <label> <span class=" text-capitalize">{{$itemValue}}</span> <span style="background-color: {{$itemValue}};" class="border border-1 border-dark d-inline-block color_bar"></span></label>
+                                        </div>
+                                        
+                                        @endforeach
+                                
+                                    </div>
+                                </div>
+                            
+                            @else
+
+                            <div wire:key="{{$attr['id']}}" class="my-2">
+                                <div class="h3 kodchasan-medium">{{$attr['name']}} <span>*</span></div>
+                            
+                                <div class="d-flex gap-2">
+                                    @foreach ($attr['value'] as $itemValue)
+                                    <div wire:key="{{$loop->index}}">
+                                        <input wire:click='skuSelect' wire:model.live="selected_p_attr.{{$attr['name']}}" value="{{$itemValue}}" class=" pointer" type="radio" name="p_attr_{{$attr['id']}}">
+                                        <label class=" text-uppercase">{{$itemValue}}</label>
+                                    </div>
+                                    @endforeach
+                            
+                                </div>
+                            </div>
+                            @endif
+
+                            
+                        @endforeach
+                        
+    
+                        
+    
+                        <div class="my-2">
+                            <div class="h3 kodchasan-medium">Quantity <span>*</span></div>
+                            <div class="d-flex gap-2 d-flex gap-3">
+                                <button wire:click="quantity_minus" class="btn pointer fs-18 fw-bold primary-color border border-1 border-info">
+                                    -
+                                </button>
+                                <span class="fs-18 fw-bold p-2 primary-color">{{$this->quantity}}</span>
+                                <button wire:click="quantity_plus" class="btn pointer fs-18 fw-bold primary-color border border-1 border-info">
+                                    +
+                                </button>
+                            </div>
+    
+                            <div class="d-flex gap-2 kodchasan-regular fs-18 mt-2">
+                                <span>Subtotal:</span>
+
+                                @if ($this->available)
+                                    @if ($this->sales_price > 0 && $this->is_on_sale_date && $this->is_on_sale_status)
+                                    <b>{{$this->sales_price * $this->quantity}}</b>
+                                    @else
+                                    <b>{{$this->regular_price * $this->quantity}}</b>
+                                    @endif
+                                @endif
+                                
+                                
+                            </div>
+                        </div>
+    
+                        <div class="my-2">
+                            <div class="d-flex gap-2 align-items-center gap-3">
+                                <button wire:click='add_remove_cart' class="btn kodchasan-medium primary-bg secondary-color fs-16">
+                                    @if ($this->shoppingCart)
+                                        Remove to Cart
+                                    @else                                        
+                                        Add to Cart
+                                    @endif
+                                </button>
+    
+                                <button wire:click='add_remove_wishList' class="add_to_favorite_btn btn p-0 primary-bg">
+                                    @if ($this->whshList)
+                                        <svg width="100%" height="100%" viewBox="0 0 512 512">
+                                            <path
+                                                d="M352.92,80C288,80,256,144,256,144s-32-64-96.92-64C106.32,80,64.54,124.14,64,176.81c-1.1,109.33,86.73,187.08,183,252.42a16,16,0,0,0,18,0c96.26-65.34,184.09-143.09,183-252.42C447.46,124.14,405.68,80,352.92,80Z"
+                                                style="
+                                                                                        fill: var(--accent-color);
+                                                                                        stroke: var(--accent-color);
+                                                                                        stroke-linecap: round;
+                                                                                        stroke-linejoin: round;
+                                                                                        stroke-width: 32px;
+                                                                                        ">
+                                            </path>
+                                        </svg>
+                                    @else
+                                        <svg width="100%" height="100%" viewBox="0 0 512 512">
+                                            <path
+                                                d="M352.92,80C288,80,256,144,256,144s-32-64-96.92-64C106.32,80,64.54,124.14,64,176.81c-1.1,109.33,86.73,187.08,183,252.42a16,16,0,0,0,18,0c96.26-65.34,184.09-143.09,183-252.42C447.46,124.14,405.68,80,352.92,80Z"
+                                                style="
+                                                                                        fill: none;
+                                                                                        stroke: var(--accent-color);
+                                                                                        stroke-linecap: round;
+                                                                                        stroke-linejoin: round;
+                                                                                        stroke-width: 32px;
+                                                                                        ">
+                                            </path>
+                                        </svg>
+                                    @endif
+                                    
+                                </button>
+                            </div>
+    
+                            <div class="my-3">
+                                <button class="btn primary-bg secondary-color kodchasan-bold fs-16 px-4">
+                                    By Now
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+    
+                </div>
+                <!-- pridct details -->
+            </div>
+        </div>
+    </section>
+    <!-- -/ product details -->
+    
+    
+    <!-- product discription -->
+    <section>
+    
+        <div class="container">
+            <div>
+                <div>
+                    <div class="py-2 mt-1">
+                        <div class="discription_title border-bottom border-1 border-success pointer"
+                            onclick="checkDisc(this)">
+                            <span class="kodchasan-medium fs-20">Description</span>
+                        </div>
+                        <div class="discription_content disc_hide_content kodchasan-regular fs-18 mt-2">
+                            {{$product->description}}
+                        </div>
+                    </div>
+    
+                    <div class="py-2 mt-1">
+                        <div class="discription_title border-bottom border-1 border-success pointer"
+                            onclick="checkDisc(this)">
+                            <span class="kodchasan-medium fs-20">Terms and Conditions</span>
+                        </div>
+                        <div class="discription_content disc_hide_content kodchasan-regular fs-18 mt-2">
+                            <p>
+                                Dear Customer, we try our best from our end to provide you
+                                the best customer experience.
+                            </p>
+    
+                            <p>
+                                <b>**The delivery of your order is subjected to availability
+                                    of stock.</b>
+                            </p>
+    
+                            <p>
+                                <b>**Check and receive your product in front of the delivery
+                                    man. If your product is damaged, defective, incorrect or
+                                    has any mismatch in size or pricing issue at the time of
+                                    delivery, please return it immediately to the delivery
+                                    person.</b>
+                            </p>
+    
+                            <p>
+                                For any assistance, you can call our customer service at
+                                09666200300. (9.00am to 9.00pm except Govt. holidays) But in
+                                case if you couldn't reach the customer service, you can
+                                provide your issue details after selecting the proper issue
+                                section in our Report Issue Section.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <script>
+        function checkDisc(e) {
+              e.parentElement.children[1].classList.toggle("disc_hide_content");
+              console.log(e.parentElement.children[1]);
+            }
+    </script>
+    <!-- product discription -->
+</main>
+
+<style>
+    /* display product */
+    
+    .img,
+    .preview {
+    
+    background-repeat: no-repeat;
+    }
+    .img {
+    cursor: pointer;
+    border: 1px solid var(--primary-color);
+    }
+    
+    .preview {
+    visibility: hidden;
+    /* visibility: visible; */
+    background-size: cover;
+    
+    position: absolute;
+    top: 0;
+    left: 100%;
+    }
+    /* -/ display product */
+    
+    /* products carosul */
+    .product_img_holde{
+    max-width: 170px;
+    }
+    /* -/ products carosul */
+    
+    /* product discription */
+    .add_to_favorite_btn{
+    width: 30px;
+    height: 30px;
+    }
+    
+    @media screen and (max-width: 768px){
+    .discription_content.disc_hide_content{
+    height: 0;
+    overflow: hidden;
+    }
+    }
+    
+    /* product discription */
+    
+    .single_img_cart{
+    width: 100px;
+    height: 100px;
+    }
+
+    .color_bar{
+        width: 20px;
+        height: 15px;
+    }
+</style>
