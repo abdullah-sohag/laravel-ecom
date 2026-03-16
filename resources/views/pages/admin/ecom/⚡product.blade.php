@@ -207,7 +207,7 @@ class extends Component
     public $search = '';
     
     public function searchReset(){
-    $this->search = '';
+        $this->search = '';
     }
     #[Computed]
     public function result_result(){
@@ -235,10 +235,10 @@ class extends Component
 
     <!-- contents -->
     <div class="row g-2 p-2">
-
+ 
         <div class=" position-relative h-100">
             <!-- Popups -->
-            <div wire:show='popUp' class=" position-absolute w-100 popup secondary-bg center-flex shadow-lg p-2">
+            <div wire:show='popUp' class="popup position-absolute w-100 popup secondary-bg center-flex shadow-lg p-2">
                 <div class="w-75">
                     <button wire:click="popUp = false; refresh()" class="btn btn-primary mx-auto d-block">Close</button>
 
@@ -511,5 +511,7 @@ class extends Component
 </section>
 
 <style>
-    
+    .popup{
+        z-index: 4;
+    }
 </style>

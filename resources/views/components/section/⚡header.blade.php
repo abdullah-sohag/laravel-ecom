@@ -38,7 +38,7 @@ new class extends Component
     
     <div class="container">
         <div class="row">
-            <div class="col-2 col-xl-8 order-xl-1 center-flex gap-3 justify-content-xl-between ps-xl-4">
+            <div class="col-3 col-xl-8 order-xl-1 center-flex gap-3 justify-content-xl-between ps-xl-4">
                 <!-- menu -->
                 <div class=" ">
                     <span onclick="mainMenu()" class="d-block icon_holdr pointer d-xl-none">
@@ -308,14 +308,14 @@ new class extends Component
             </div>
                 
             <!-- logo -->
-            <div class="col-8 col-xl-2 order-xl-0 center-flex">
+            <div class="col-5 col-xl-2 order-xl-0 center-flex">
                 <a class="d-inline-block" href="#">
                     <img class="img-full" src="./assets/logo-2_d42c63ce-1f56-4af2-a68f-a4cc3a91bd07.png" alt="Logo" />
                 </a>
             </div>
             <!-- -/ logo -->
 
-            <div class="col-2 order-xl-2 center-flex">
+            <div class="col-4 col-xl-2 order-xl-2 center-flex">
                 <div class=" position-relative navigat_menu_content">
                     @guest
 
@@ -448,6 +448,33 @@ new class extends Component
                     </div>
                 </div>
                 <!-- -/ cart area -->
+
+                <!-- wishlist area -->
+                <div>
+
+                    <button class="shopping_cart btn position-relative w-mx-contant ">
+                        <div class="d-inline-block icon_holdr">
+                            
+
+                            <svg class="bi bi-cart" width="100%" height="100%" viewBox="0 0 512 512">
+                                
+                                <path
+                                    d="M352.92,80C288,80,256,144,256,144s-32-64-96.92-64C106.32,80,64.54,124.14,64,176.81c-1.1,109.33,86.73,187.08,183,252.42a16,16,0,0,0,18,0c96.26-65.34,184.09-143.09,183-252.42C447.46,124.14,405.68,80,352.92,80Z"
+                                    style="
+                                                                    fill: none;
+                                                                    stroke: var(--accent-color);
+                                                                    stroke-linecap: round;
+                                                                    stroke-linejoin: round;
+                                                                    stroke-width: 32px;
+                                                                ">
+                                </path>
+                            </svg>
+                        </div>
+
+                        <span wire:show="cart_items_num > 0" class="position-absolute kodchasan-regular fs-16 px-2 py-1">{{$this->cart_items_num}}</span>
+                    </button>
+                </div>
+                <!-- -/ wishlist area -->
             </div>
         </div>
     </div>

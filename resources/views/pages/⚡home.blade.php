@@ -45,7 +45,7 @@ new class extends Component
         $this->slide_baner = slide_baner::get()->random(3);
         $this->category = Category::where('parent_id',null)->get()->random(4);
         $this->promotion_baner = promotion_baner::get()->random(1);
-        $this->brands = Product_Brand::get()->random(6);
+        $this->brands = Product_Brand::get()->random(5);
 
         $on_sale = on_sale::first();
         $this->on_sale_date = $on_sale->sale_date;

@@ -8,10 +8,11 @@ use App\Models\Product_Brand;
 use App\Models\Sku;
 use Livewire\WithPagination;
 use Soap\ShoppingCart\Facades\ShoppingCart;
+use Livewire\WithoutUrlPagination;
 
 new class extends Component
 {
-    use WithPagination;
+    use WithPagination, WithoutUrlPagination;
     protected $paginationTheme = 'bootstrap';
 
     public $sizeList = [];
@@ -46,6 +47,7 @@ new class extends Component
     
     public $parent_id = null;
     public $parentArray = [];
+    public $categorySet = [];
 
     public function categories(){
         return Category::where('parent_id',$this->parent_id)->get();
@@ -54,6 +56,9 @@ new class extends Component
     public function callCategoryChild($id){
         $this->parent_id = $id['id'];
         $this->parentArray[] = $id['id'];
+        
+        $this->categorySet = [];
+        $this->categoryArrange([$this->parentArray[(count($this->parentArray)-1)]]);
     }
 
     public function asinParent($id = null){
@@ -79,6 +84,22 @@ new class extends Component
     
     }
 
+    public function categoryArrange($array){
+        
+            
+            foreach ($array as $value) {
+                $a = Category::where('parent_id',$value)->get('id')->pluck('id');
+                if (count($a)>0) {
+                    $this->categorySet[] = $value;
+                    $this->categoryArrange($a);                    
+                } else {
+                    $this->categorySet[] = $value;                    
+                }
+            
+            }
+    }
+    
+
     
 
     #[Computed]
@@ -100,19 +121,23 @@ new class extends Component
 
     #[Computed()]
     public function products(){
+        
         return Product::when($this->brand_id,function($q){
             $q->whereIn('brand_id',$this->brand_id);
+            $this->resetPage();
         })
         ->when($this->parentArray,function($q){
-            $q->whereIn('category_id',$this->parentArray);
+            $q->whereIn('category_id',array_unique($this->categorySet));
+            $this->resetPage();
         })
         ->whereHas('product2sku',function($q){
-            $q->whereBetween('regular_price',[$this->min_price,$this->max_price]);
+            $q->whereBetween('regular_price',[$this->min_price,$this->max_price]);            
         })
         ->when($this->sizeList,function($q){
-        $q->whereHas('product2attribute2sku',function($p){
-            $p->whereIn('value',$this->sizeList);
-        });
+            $q->whereHas('product2attribute2sku',function($p){
+                $p->whereIn('value',$this->sizeList);
+                $this->resetPage();
+            });
         })
         ->when($this->sortPrice,function($q){
             $q->orderBy(
@@ -121,10 +146,10 @@ new class extends Component
             ->take(1),
             $this->sortPrice
             );
+            $this->resetPage();
         })             
         ->paginate(8);
     }
-
 
 };
 ?>
