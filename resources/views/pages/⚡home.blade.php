@@ -51,7 +51,7 @@ new class extends Component
         $this->on_sale_date = $on_sale->sale_date;
         $this->is_on_sale_date = (strtotime($on_sale->sale_date) > strtotime(Carbon::now()));
         $this->is_on_sale_status = $on_sale->status;
-
+        
     }
 
     
@@ -85,7 +85,8 @@ new class extends Component
         
     }
 
-    
+   
+
 
 };
 ?>
@@ -116,16 +117,19 @@ new class extends Component
             </div>
         </div>
 
+        @push('scripts')       
         <script>
-            new Splide(".brand_slid", {
+           new Splide(".brand_slid", {
             type: "loop",
             perPage: 1,
             perMove: 1,
             drag: "free",
             autoplay: true,
             gap: "1rem",
-          }).mount();
+            }).mount();
         </script>
+        @endpush
+        
     </section>
     @endisland
     <!-- -/ brand promotion baner -->
@@ -206,78 +210,77 @@ new class extends Component
     @endisland
     <!-- -/ best seller -->
 
-    <!-- new aribal -->
-    @island
-    <section x-init="$wire.call_new_p_slid()" class="primary-color py-3">
-        <div class="container">
-            <div class=" py-1">
-                <div class="h1">New Products</div>
-            </div>
-
-            <div class=" py-2 px-1">
-                <div class="aribal_categorys">
-                    <button wire:click="brandSelect('')"
-                            class=" btn primary-color kodchasan-medium fs-16 border-1 border-danger shadow"> All </button>
-                    @foreach ($brands as $item)                        
-                        <button wire:key='{{$item->id}}' wire:click="brandSelect({{$item->id}})" class=" btn primary-color kodchasan-medium fs-16 border-1 border-danger shadow"> {{$item->brand}} </button>
-                    @endforeach
-                    
+    <!-- new aribal -->   
+        <section x-init="$wire.call_new_p_slid()" class="primary-color py-3">
+            <div class="container">
+                <div class=" py-1">
+                    <div class="h1">New Products</div>
                 </div>
-            </div>
 
-            <div>
-                <div id="newProduct" class="new_product_slid splide" aria-label="Splide Basic HTML Example">
-                    <div class="splide__track">
-                        <ul class="splide__list">
-                            @forelse ($this->latest_product() as $item)
-                                <li wire:key="{{$item->id}}" class="splide__slide center-flex">
-                                    <livewire:utility.product_card  
-                                        :id="$item->id" 
-                                        :img="route('img',$item->img)"
-                                        :name="$item->name" product_link="{{route('product.details',$item->slug)}}" 
-                                        :sku="$item->product2sku"
-                                        :brand="$item->brand" 
-                                    />
-                                </li>
-                            @empty
-                                <h4>There is no product</h4>
-                            @endforelse
-                                                       
-                        </ul>
+                <div class=" py-2 px-1">
+                    <div class="aribal_categorys">
+                        <button wire:click="brandSelect('')"
+                                class=" btn primary-color kodchasan-medium fs-16 border-1 border-danger shadow"> All </button>
+                        @foreach ($brands as $item)                        
+                            <button wire:key='{{$item->id}}' wire:click="brandSelect({{$item->id}})" class=" btn primary-color kodchasan-medium fs-16 border-1 border-danger shadow"> {{$item->brand}} </button>
+                        @endforeach
+                        
+                    </div>
+                </div>
+
+                <div>
+                    <div id="newProduct" class="new_product_slid splide" aria-label="Splide Basic HTML Example">
+                        <div class="splide__track">
+                            <ul class="splide__list">
+                                @forelse ($this->latest_product() as $item)
+                                    <li wire:key="{{$item->id}}" class="splide__slide center-flex">
+                                        <livewire:utility.product_card  
+                                            :id="$item->id" 
+                                            :img="route('img',$item->img)"
+                                            :name="$item->name" product_link="{{route('product.details',$item->slug)}}" 
+                                            :sku="$item->product2sku"
+                                            :brand="$item->brand" 
+                                        />
+                                    </li>
+                                @empty
+                                    <h4>There is no product</h4>
+                                @endforelse
+                                                        
+                            </ul>
+                        </div>
                     </div>
                 </div>
             </div>
-        </div>
+            @push('scripts')                
+            <script>
+                
+                
+                document.addEventListener('newaribal.splid',e=>{
+                   
+                    new Splide("#newProduct", {
+                        type: "loop",
+                        perPage: e.detail.perPage,
+                        perMove: 1,
+                        drag: "free",
+                        autoplay: false,
+                        gap: "1rem",
+                        breakpoints: {
+                            576: {
+                                perPage: e.detail.perPageS,
+                            },
+                            769: {
+                                perPage: e.detail.perPageM,
+                            },
+                        },
+                    }).mount();
+                })
 
-        <script>
             
             
-            document.addEventListener('newaribal.splid',e=>{
-                new Splide("#newProduct", {
-                    type: "loop",
-                    perPage: e.detail.perPage ,
-                    perMove: 1,
-                    drag: "free",
-                    autoplay: false,
-                    gap: "1rem",
-                    breakpoints: {
-                        576: {
-                            perPage: e.detail.perPageS,
-                        },
-                        769: {
-                            perPage: e.detail.perPageM,
-                        },
-                    },
-                }).mount();
-            })
-
-           
-           
-        </script>
-    
+            </script>
+            @endpush
         
-    </section>
-    @endisland
+        </section>   
     <!-- -/ new aribal -->
 
     <!-- collactions -->
@@ -413,41 +416,3 @@ new class extends Component
 
 </main>
 
-<style>
-    .brand_carosel {
-        height: 100vh;
-        max-height: 500px;
-        min-height: 300px;
-    }
-
-    /* banar */
-    .baner_img {
-        max-height: 225px;
-        min-height: 70px;
-    }
-
-    /* -/ banar */
-
-    
-
-    /* new arival */
-    .aribal_categorys {
-        display: flex;
-        flex-flow: nowrap;
-        overflow-x: scroll;
-        gap: 10px;
-        justify-content: center;
-        align-items: center;
-
-    }
-
-    /* -/ new arival */
-
-    /* collections */
-    .collection_content {
-
-        transform: translateY(-30px);
-    }
-
-    /* -/ collections */
-</style>

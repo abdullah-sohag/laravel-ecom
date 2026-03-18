@@ -31,7 +31,7 @@ new class extends Component
             $cart->add(['id'=>$this->id,'name'=>$this->name,'price'=>$this->sku->first()?->regular_price,'sales_price'=>$this->sku->first()?->sales_price,'qty'=>1]);
             $this->wishListInc = $cart->search(function($cartItem,$rowId){return $cartItem->id == $this->id;})->first()->rowId;
         }
-        
+       $this->dispatch('wishlist-counter'); 
     }
 
     public function mount(){

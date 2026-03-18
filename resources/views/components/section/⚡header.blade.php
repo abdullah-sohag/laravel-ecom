@@ -8,7 +8,7 @@ use Livewire\Attributes\On;
 
 new class extends Component
 {
-    public $cart_items_num;
+    public $cart_items_num, $wishlist_items_num;
 
     
     
@@ -23,8 +23,14 @@ new class extends Component
         $this->cart_items_num = ShoppingCart::instance('default')->content()->count();
     }
 
+    #[On('wishlist-counter')]
+    public function wishlist_items_num_get(){
+        $this->wishlist_items_num = ShoppingCart::instance('wishlist')->content()->count();
+    }
+
     public function mount(){
-        $this->cart_items_num = ShoppingCart::instance('default')->content()->count();
+        $this->cart_items_num_get();
+        $this->wishlist_items_num_get();
     }
 
    
@@ -439,8 +445,8 @@ new class extends Component
                                 <div class=" d-flex flex-column  gap-2 p-2">
                                     <button class=" btn kodchasan-bold fs-18 px-4 py-2 text-center bg-primary">Check out
                                         now</button>
-                                    <button class=" btn kodchasan-bold fs-18 px-4 py-2 text-center bg-info">View
-                                        Cart</button>
+                                    <a href="{{route('shopping.cart')}}" class=" btn kodchasan-bold fs-18 px-4 py-2 text-center bg-info">View
+                                        Cart</a>
                                 </div>
                             </div>
 
@@ -452,7 +458,7 @@ new class extends Component
                 <!-- wishlist area -->
                 <div>
 
-                    <button class="shopping_cart btn position-relative w-mx-contant ">
+                    <a href="{{route('wishlist')}}" class="shopping_cart btn position-relative w-mx-contant ">
                         <div class="d-inline-block icon_holdr">
                             
 
@@ -471,8 +477,8 @@ new class extends Component
                             </svg>
                         </div>
 
-                        <span wire:show="cart_items_num > 0" class="position-absolute kodchasan-regular fs-16 px-2 py-1">{{$this->cart_items_num}}</span>
-                    </button>
+                        <span wire:show="wishlist_items_num > 0" class="position-absolute kodchasan-regular fs-16 px-2 py-1">{{$this->wishlist_items_num}}</span>
+                    </a>
                 </div>
                 <!-- -/ wishlist area -->
             </div>

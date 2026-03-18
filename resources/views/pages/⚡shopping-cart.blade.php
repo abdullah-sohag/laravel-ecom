@@ -6,13 +6,18 @@ use App\Models\Product;
 use App\Models\on_sale;
 use App\Models\Sku;
 use Carbon\Carbon;
+use App\Models\coupon;
 
 new class extends Component
 {
     public $cartContent, $is_on_sale_date, $is_on_sale_status;
+    public $useCoupon = false;
+    public $couponCode = '';
+    public $discount = '';
 
     public function cartRemove($rId){
         ShoppingCart::instance('default')->remove($rId);
+        $this->dispatch('cart-counter');
     }
 
     public function quantityPlus($rId,$sku){
@@ -29,7 +34,11 @@ new class extends Component
             }            
         } else {
             $this->dispatch("swal.alete", title: '!', message: "the product is not abailable", icon: 'error');
-        }        
+        }  
+        
+        if (session()->has('coupon_')) {
+            $this->remove_coupon();
+        }
         
     }
 
@@ -45,7 +54,57 @@ new class extends Component
         } else {
             ShoppingCart::instance('default')->update($rId,$itemQty);
         }
+
+        if (session()->has('coupon_')) {
+            $this->remove_coupon();
+        }
         
+    }
+
+    public function discount_session($code,$type,$value,$cart_value,$discount_amount){
+        session()->put('coupon_', [
+            'code'=>$code,
+            'type'=>$type,
+            'value'=>$value,
+            'cart_value'=>$cart_value,
+            'discount_amount'=>$discount_amount,
+        ]);
+        $this->discount = $discount_amount;
+    }
+
+    public function coupon_applay(){
+        if ($this->useCoupon && $this->couponCode) {
+
+            if ($coupon = coupon::where('coupon_code',$this->couponCode)->first()) {
+                if (strtotime(Carbon::now()->format('Y-m-d')) <= strtotime($coupon->expiry_date)) {
+                    if ($coupon->cart_value <= ShoppingCart::instance('default')->total()) {
+                        if ($coupon->coupon_type == 'flat') {
+                            $this->discount_session($coupon->coupon_code,$coupon->coupon_type,$coupon->coupon_value,$coupon->cart_value,$coupon->coupon_value);
+                        } else {
+                            $getDiscount = (ShoppingCart::instance('default')->total()*($coupon->coupon_value/100));
+                            $this->discount_session($coupon->coupon_code,$coupon->coupon_type,$coupon->coupon_value,$coupon->cart_value,$getDiscount);
+                        }
+                        $this->dispatch("swal.alete", title: 'Success', message: "coupon added", icon: 'success');
+                    } else {
+                        $this->dispatch("swal.alete", title: 'Opps', message: "Update your Cart", icon: 'error');
+                    }
+                    
+                } else {
+                    $this->dispatch("swal.alete", title: 'Opps', message: "Coupon is expire", icon: 'error');
+                }                
+            } else {
+                $this->dispatch("swal.alete", title: 'Opps', message: "Invalid Coupon", icon: 'error');
+            }
+            
+        }
+    }
+
+    public function remove_coupon(){
+        session()->forget('coupon_');
+        $this->discount = '';
+        $this->couponCode = '';
+        $this->useCoupon = false;
+        $this->dispatch("swal.alete", title: 'Opps', message: "Removed coupon", icon: 'error');
     }
 
     public function mount(){
@@ -56,6 +115,11 @@ new class extends Component
         foreach (ShoppingCart::instance('default')->content() as $item) {
             $getSku = Sku::where('SKU',$item->options->sku)->first();
             ShoppingCart::instance('default')->update($item->rowId,['price'=>($getSku->sales_price > 0 && $this->is_on_sale_date && $this->is_on_sale_status) ? $getSku->sales_price:$getSku->regular_price]);
+        }
+
+        if (session()->has('coupon_')) {
+            $this->discount = session()->get('coupon_')['discount_amount'];
+            $this->couponCode = session()->get('coupon_')['code'];
         }
     }
 };
@@ -93,7 +157,7 @@ new class extends Component
                     
                         <div class=" primary-color fs-16 kodchasan-regular d-flex justify-content-between">
                     
-                            <a href="{{route('product.details',$item->options->slug)}}" class=" un-link">{{$item->name}}</a>
+                            <a href="{{route('product.details',$item->options->slug.'/'.$item->options->sku)}}" class=" un-link">{{$item->name}}</a>
                         </div>
                     
                         <div class=" flex-md-column gap-2 primary-color fs-16 kodchasan-regular d-flex justify-content-between">
@@ -141,12 +205,50 @@ new class extends Component
                             <span>Sub total</span>
                             <span>TK {{ShoppingCart::instance('default')->subtotal()}}</span>
                         </div>
-    
-                        <div
-                            class=" d-flex justify-content-between kodchasan-medium fs-18 border-bottom border-1 border-info">
-                            <span>Total</span>
-                            <span>TK {{ShoppingCart::instance('default')->total()}}</span>
-                        </div>
+
+                        @if ($this->discount)
+                            <div
+                                class=" d-flex justify-content-between align-items-center kodchasan-medium fs-18 border-bottom border-1 border-info">
+                                <div class=" d-flex flex-column gap-2">
+                                    <span class=" d-inline-block">
+                                        <label>Discount</label>
+                                    </span>
+                                    <div>
+                                        <span>coupon code: {{$this->couponCode}}</span>
+                                        <button wire:click='remove_coupon' class="btn">Remove coupon</button>
+                                    </div>
+                                </div>
+                                <span>TK {{number_format($this->discount,2)}}</span>
+                            </div>
+                            
+                            <div class=" d-flex justify-content-between kodchasan-medium fs-18 border-bottom border-1 border-info">
+                                <span>Total after discount</span>
+                                <span>TK {{number_format((ShoppingCart::instance('default')->total() - $this->discount),2)}}</span>
+                            </div>
+                        @else
+                            
+                            <div
+                                class=" d-flex justify-content-between align-items-center kodchasan-medium fs-18 border-bottom border-1 border-info">
+                                <div class=" d-flex flex-column gap-2">
+                                    <span class=" d-inline-block">
+                                        <input wire:model.live="useCoupon" type="checkbox" >
+                                        <label>Use cupon code</label>
+                                    </span>
+                                    <div wire:show="useCoupon">
+                                        <input wire:model.live.blur="couponCode" type="text" placeholder="coupon code">
+                                        <button class="btn" wire:click='coupon_applay'>Applay</button>
+                                    </div>
+                                </div>
+                                
+                            </div>
+        
+                            <div
+                                class=" d-flex justify-content-between kodchasan-medium fs-18 border-bottom border-1 border-info">
+                                <span>Total</span>
+                                <span>TK {{ShoppingCart::instance('default')->total()}}</span>
+                            </div>
+                        @endif
+
     
                         <div
                             class=" d-flex justify-content-between align-items-center kodchasan-medium fs-18 border-bottom border-1 border-info gap-3 pb-1">
@@ -203,10 +305,3 @@ new class extends Component
     <!-- /cart -->
 
 </main>
-
-<style>
-    .single_img_cart{
-    width: 100px;
-    height: 100px;
-    }
-</style>

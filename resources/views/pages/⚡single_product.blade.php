@@ -126,6 +126,8 @@ new class extends Component
         $cart->add(['id'=>$this->product->id,'name'=>$this->product->name,'price'=>$this->product->product2sku->first()?->regular_price,'sales_price'=>$this->product->product2sku->first()?->sales_price,'qty'=>1]);
         $this->whshList = $cart->search(function($cartItem,$rowId){return $cartItem->id == $this->product->id;})->first()->rowId;
         }
+        $this->dispatch('wishlist-counter');
+        
     
     }
 
@@ -135,6 +137,7 @@ new class extends Component
             if ($this->shoppingCart) {
                 ShoppingCart::remove($this->shoppingCart);
                 $this->shoppingCart = '';
+                $this->dispatch('cart-counter');
             } else {
                 ShoppingCart::add(
                     [
@@ -148,8 +151,8 @@ new class extends Component
                 );
 
                 $this->shoppingCart = ShoppingCart::search(function($cartItem,$rowId){return $cartItem->id == $this->product_sku_id;})->first()->rowId;
+                $this->dispatch('cart-counter');
             }
-            $this->dispatch('cart-counter');
         } else {
             $this->dispatch("swal.alete", title: '!', message: "Please select fetures and attributs", icon: 'error');
         }
@@ -158,7 +161,8 @@ new class extends Component
         
     }
 
-    public function mount($slug){
+    public function mount($slug,$p_sku = ''){
+        
         $this->product = Product::where('slug',$slug)->first();
         $this->displayPhoto = $this->product->img;
         $this->sales_price = $this->product->product2sku->max('sales_price');
@@ -171,7 +175,7 @@ new class extends Component
             $this->product_sku_id = $F_sku?->id;
             $this->product_sku = $F_sku?->SKU;
             if ($F_sku?->img) {
-            $this->displayPhoto = $F_sku->img;
+                $this->displayPhoto = $F_sku->img;
             }
             $this->regular_price = $F_sku?->regular_price;
             $this->sales_price = $F_sku?->sales_price;
@@ -185,6 +189,25 @@ new class extends Component
             
         }
 
+        if ($p_sku && $selectedSku = Sku::where('SKU',$p_sku)->first()) {
+           $this->product_sku_id = $selectedSku?->id;
+           $this->product_sku = $selectedSku?->SKU;
+           if ($selectedSku?->img) {
+                $this->displayPhoto = $selectedSku->img;
+            }
+            $this->regular_price = $selectedSku?->regular_price;
+            $this->sales_price = $selectedSku?->sales_price;
+            $this->available = $selectedSku?->quantity;
+
+            $hasCart = ShoppingCart::search(function($cartItem,$rowId){return $cartItem->id == $this->product_sku_id;});
+            if ($cart_item = $hasCart->first()) {
+                $this->shoppingCart = $cart_item->rowId;
+                $this->quantity = $cart_item->qty;
+                $this->selected_p_attr = $cart_item->options->attr;
+            }
+            // dd($selectedSku);
+        }
+
         $on_sale = on_sale::first();
         $this->is_on_sale_date = strtotime($on_sale->sale_date)>strtotime(Carbon::now());
         $this->is_on_sale_status = $on_sale->status;
@@ -195,15 +218,15 @@ new class extends Component
             $this->whshList = $wis_item->rowId;
         }
 
-        
-        
     }
+
+    
 };
 ?>
 
 <main>
-    
-    <section>
+    <!--  product details -->
+    <section class=" py-2">
         <div class="container">
             <div class="row">
                 <!-- product img -->
@@ -220,7 +243,7 @@ new class extends Component
     
                     <!-- product img slide -->
                     @island
-                    <div class="mt-2">
+                    <div wire:show="{{count($product->product2photos)>0}}" class="mt-2">
                         
                         <div class="product_imgs splide" aria-label="Splide Basic HTML Example">
                             <div class="splide__track">
@@ -242,6 +265,7 @@ new class extends Component
                 </div>
                 <!-- product img -->
     
+                @push('scripts')
                 <script>
                     const img = document.querySelector("#img");
     
@@ -289,7 +313,8 @@ new class extends Component
                     });
                   });
                 </script>
-    
+                @endpush
+                
                 <!-- pridct details -->
                 <div class="col-md-7">
                     <div>
@@ -584,59 +609,3 @@ new class extends Component
     </script>
     <!-- product discription -->
 </main>
-
-<style>
-    /* display product */
-    
-    .img,
-    .preview {
-    
-    background-repeat: no-repeat;
-    }
-    .img {
-    cursor: pointer;
-    border: 1px solid var(--primary-color);
-    }
-    
-    .preview {
-    visibility: hidden;
-    /* visibility: visible; */
-    background-size: cover;
-    
-    position: absolute;
-    top: 0;
-    left: 100%;
-    }
-    /* -/ display product */
-    
-    /* products carosul */
-    .product_img_holde{
-    max-width: 170px;
-    }
-    /* -/ products carosul */
-    
-    /* product discription */
-    .add_to_favorite_btn{
-    width: 30px;
-    height: 30px;
-    }
-    
-    @media screen and (max-width: 768px){
-    .discription_content.disc_hide_content{
-    height: 0;
-    overflow: hidden;
-    }
-    }
-    
-    /* product discription */
-    
-    .single_img_cart{
-    width: 100px;
-    height: 100px;
-    }
-
-    .color_bar{
-        width: 20px;
-        height: 15px;
-    }
-</style>

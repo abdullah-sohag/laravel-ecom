@@ -38,6 +38,12 @@
     <livewire:section.footer />
     <!-- -/ footer -->
 
+    @livewireScripts
+    @stack('scripts')
+    
+    <script src="/js/bootstrap.min.js"></script>
+    <script src="/js/header.js"></script>
+    <script src="/js/main.js"></script>
     <script>
         document.addEventListener('swal.alete', e=>{
                 Swal.fire({
@@ -47,11 +53,7 @@
                 })
             })
     </script>
-
-    <script src="/js/header.js"></script>
-    <script src="/js/bootstrap.min.js"></script>
-    <script src="/js/main.js"></script>
-    @livewireScripts
+    
 </body>
 
 </html>
