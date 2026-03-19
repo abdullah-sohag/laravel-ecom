@@ -88,6 +88,8 @@ class extends Component
     
     public $brand_id = 0;
     #[Rule('required')]
+    public $isActive;
+    #[Rule('required')]
     public $short_description = '';
     #[Rule('required')]
     public $description = '';
@@ -99,6 +101,7 @@ class extends Component
     public function refresh(){
         $this->name = '';
         $this->brand_id = 0;
+        $this->isActive = 1;
         $this->short_description = '';
         $this->description = '';
         $this->img = '';
@@ -114,28 +117,19 @@ class extends Component
         $this->category_id = $this->set_category_id;
         $this->validate();
 
+        $product = new Product();
+        $product->name = $this->name;
+        $product->brand_id = $this->brand_id;
+        $product->isActive = $this->isActive;
+        $product->short_description = $this->short_description;
+        $product->description = $this->description;
+        $product->category_id = $this->category_id;
         if ($this->img) {
             $imgName = 'product-'.time().'-'.$this->img->getClientOriginalName();
             $imgPath = $this->img->storeAs('images',$imgName);
-
-            Product::create([
-            'name'=>$this->name,
-            'brand_id'=>$this->brand_id,
-            'short_description'=>$this->short_description,
-            'description'=>$this->description,
-            'img'=>$imgName,
-            'category_id'=>$this->category_id,
-            ]);
-        }else {
-            Product::create([
-            'name'=>$this->name,
-            'brand_id'=>$this->brand_id,
-            'short_description'=>$this->short_description,
-            'description'=>$this->description,
-            'category_id'=>$this->category_id,
-            ]);
+            $product->img = $imgName;
         }
-
+        $product->save();
         $this->refresh();        
         $this->js("alert('Product is uploaded')");
     }
@@ -163,6 +157,7 @@ class extends Component
         $product = Product::where('id',$this->updateId)->first();
         $product->name = $this->name;
         $product->brand_id = $this->brand_id;
+        $product->isActive = $this->isActive;
         $product->short_description = $this->short_description;
         $product->description = $this->description;
         $product->category_id = $this->set_category_id;
@@ -190,6 +185,18 @@ class extends Component
             $product->delete();
             $this->js("alert('Product is Delete success')");
         }
+    }
+
+    public function is_active($id,$bol){
+        $product = Product::where('id',$id)->first();
+        if ($bol) {
+            $product->isActive = 0;
+        } else {
+            $product->isActive = 1;
+        }
+        
+        $product->update();
+        
     }
 
     #[Computed]
@@ -293,7 +300,7 @@ class extends Component
                         <div class="form-group">
                             <label class=" kodchasan-regular fs-18">Select Brand</label>
                             <select class="form-control" wire:model.live='brand_id'>
-                                <option value="0">Select Brand</option>
+                                <option value="">Select Brand</option>
                                 @foreach ($this->brandtList() as $item)
                                 <option value="{{$item->id}}" wire:key='{{$loop->index}}'> {{$item->brand}} </option>
                                 @endforeach
@@ -301,6 +308,19 @@ class extends Component
                             </select>
                         
                             @error('brand_id')
+                            <p class=" text-danger fs-16 kodchasan-bold"> {{$message}} </p>
+                            @enderror
+                        </div>
+
+                        <div class="form-group">
+                            <label class=" kodchasan-regular fs-18">isActive</label>
+                            <select class="form-control" wire:model.live='isActive'>
+                                <option value="">Select</option>
+                                <option value="1">Enable</option>
+                                <option value="0">Disable</option>                                
+                            </select>
+                        
+                            @error('isActive')
                             <p class=" text-danger fs-16 kodchasan-bold"> {{$message}} </p>
                             @enderror
                         </div>
@@ -393,14 +413,17 @@ class extends Component
                         <th scope="col">img</th>
                         <th scope="col">Category</th>
                         <th scope="col">Brand</th>
+                        <th scope="col">active</th>
                         <th scope="col">action</th>
                     </tr>
                 </thead>
 
                 @if (strlen($this->search) > 2)
+
                 <div wire:loading>
                     Searching...
                 </div>
+
                     <tbody>
                     
                         @foreach ($this->result_result() as $item)
@@ -427,6 +450,16 @@ class extends Component
                                     @else
                                     <span>No brand</span>
                                     @endif
+                                </td>
+
+                                <td>
+                                    <button wire:click="is_active({{$item->id}},{{$item->isActive}})">
+                                        @if ($item->isActive)
+                                        <span>Enable</span>
+                                        @else
+                                        <span>Disable</span>
+                                        @endif
+                                    </button>
                                 </td>
                         
                                 <td>
@@ -468,6 +501,16 @@ class extends Component
                                     @else
                                         <span>No brand</span>
                                     @endif
+                                </td>
+
+                                <td>
+                                    <button wire:click="is_active({{$item->id}},{{$item->isActive}})">
+                                        @if ($item->isActive)
+                                            <span>Enable</span>
+                                        @else
+                                            <span>Disable</span>
+                                        @endif
+                                    </button>
                                 </td>
 
                                 <td>

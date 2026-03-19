@@ -53,9 +53,10 @@ new class extends Component
         return Category::where('parent_id',$this->parent_id)->get();
     }
 
+    
     public function callCategoryChild($id){
-        $this->parent_id = $id['id'];
-        $this->parentArray[] = $id['id'];
+        $this->parent_id = $id;
+        $this->parentArray[] = $id;
         
         $this->categorySet = [];
         $this->categoryArrange([$this->parentArray[(count($this->parentArray)-1)]]);
@@ -72,14 +73,13 @@ new class extends Component
             }else{
                 array_splice($this->parentArray,($i+1),($c-$i));
             }
-        
+        $this->categoryArrange([$this->parentArray[(count($this->parentArray)-1)]]);
         
         }else{
             $this->parentArray = [];
         }
         
         $this->parent_id = $id;
-    
     
     
     }
@@ -122,7 +122,8 @@ new class extends Component
     #[Computed()]
     public function products(){
         
-        return Product::when($this->brand_id,function($q){
+        return Product::where('isActive','1')
+        ->when($this->brand_id,function($q){
             $q->whereIn('brand_id',$this->brand_id);
             $this->resetPage();
         })
@@ -151,11 +152,11 @@ new class extends Component
         ->paginate(8);
     }
 
+
 };
 ?>
 
 <main class="secondary-bg pb-5 pb-lg-0 default">
-    
     <!-- page Head -->
     <section class="container-fluid text-center py-5 primary-color">
         <div class="kodchasan-regular h2">All Brands</div>
@@ -262,7 +263,7 @@ new class extends Component
                                         <div class=" kodchasan-regular primary-color d-flex gap-2 align-items-center flex-wrap">
                                             
                                             @foreach ($this->callParent() as $k=>$v)
-                                                <button wire:key='{{$v->id}}' wire:click="asinParent({{$v->parent_id }})" type="button" class="btn btn-primary fs-14">
+                                                <button wire:key='{{$v->id}}' wire:click="asinParent({{$v->parent_id}})" type="button" class="btn btn-info fs-14">
                                                      <
                                                     {{$v->name}}
 
@@ -275,7 +276,7 @@ new class extends Component
                                     <div class=" d-flex flex-column gap-1 justify-content-center align-items-center">
                                         @foreach ($this->categories() as $item)
                                         
-                                            <button wire:key='{{$item->id}}' wire:click="callCategoryChild({id:{{$item->id}}})" for="snakers" class="fs-16 text-capitalize btn btn-primary"> {{$item->name}} </button>
+                                            <button wire:key='{{$item->id}}' wire:click="callCategoryChild({{$item->id}})" for="snakers" class="fs-16 text-capitalize btn btn-primary"> {{$item->name}} </button>
                                       
                                         @endforeach
                                     </div>

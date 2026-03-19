@@ -36,6 +36,8 @@ class extends Component
     public $regular_price = '';
     #[Validate('required',onUpdate:true)]
     public $sales_price = '';
+    #[Validate('numeric',onUpdate:true)]
+    public $product_weight = '';
     #[Validate('required',onUpdate:true)]
     public $quantity = '';
     #[Validate('image|max:1024')]
@@ -47,6 +49,7 @@ class extends Component
         $this->SKU='';
         $this->regular_price='';
         $this->sales_price='';
+        $this->product_weight='';
         $this->quantity='';
         $this->img='';
         $this->skuUpdateImg = '';
@@ -65,30 +68,19 @@ class extends Component
 
     public function skuAdd(){
         $this->validate();
-        
+        $newSku = new Sku();
+        $newSku->SKU = $this->SKU;
+        $newSku->regular_price = $this->regular_price;
+        $newSku->sales_price = $this->sales_price;
+        $newSku->weight = $this->product_weight;
+        $newSku->quantity = $this->quantity;
+        $newSku->product_id = $this->product->id;
         if ($this->img) {
             $imgName = 'Sku-'.time().'-'.$this->img->getClientOriginalName();
             $imgPath = $this->img->storeAs('images',$imgName);
-
-            Sku::create([
-            'SKU'=>$this->SKU,
-            'regular_price'=>$this->regular_price,
-            'sales_price'=>$this->sales_price,
-            'quantity'=>$this->quantity,
-            'img'=>$imgName,
-            'product_id'=>$this->product->id,
-            ]);
-
-        } else {
-            Sku::create([
-            'SKU'=>$this->SKU,
-            'regular_price'=>$this->regular_price,
-            'sales_price'=>$this->sales_price,
-            'quantity'=>$this->quantity,
-            'product_id'=>$this->product->id,
-            ]);
-        }
-                
+            $newSku->img = $imgName;            
+        } 
+        $newSku->save(); 
 
         $this->skuRefresh();
         $this->reset('SKU');
@@ -106,6 +98,7 @@ class extends Component
         $this->SKU=$sku->SKU;
         $this->regular_price=$sku->regular_price;
         $this->sales_price=$sku->sales_price;
+        $this->product_weight=$sku->weight;
         $this->quantity=$sku->quantity;
         $this->skuUpdateImg=$sku->img;
         $this->skuPopup = true;
@@ -114,8 +107,8 @@ class extends Component
 
     public function sku_validate($id){
         $validated = Validator::make(
-            ['SKU'=>$this->SKU,'regular_price'=>$this->regular_price,'sales_price'=>$this->sales_price,'quantity'=>$this->quantity,'img'=>$this->img,],
-            ['SKU'=>['required',Rule::unique('skus')->ignore($id)],'regular_price'=>'required','sales_price'=>'required','quantity'=>'required','img'=>'image|max:1024',],
+            ['SKU'=>$this->SKU,'regular_price'=>$this->regular_price,'sales_price'=>$this->sales_price,'weight'=>$this->product_weight,'quantity'=>$this->quantity,'img'=>$this->img,],
+            ['SKU'=>['required',Rule::unique('skus')->ignore($id)],'regular_price'=>'required','sales_price'=>'required','weight'=>'numeric','quantity'=>'required','img'=>'image|max:1024',],
         )->validate();
     }
 
@@ -125,6 +118,7 @@ class extends Component
         $upSku->SKU = $this->SKU;
         $upSku->regular_price = $this->regular_price;
         $upSku->sales_price = $this->sales_price;
+        $upSku->weight = $this->product_weight;
         $upSku->quantity = $this->quantity;
 
         if ($this->img) {
@@ -435,6 +429,15 @@ class extends Component
                         </div>
 
                         <div class="form-group">
+                            <label class=" kodchasan-regular fs-18">Product weight in kg</label>
+                            <input type="number" class="form-control" wire:model.live.blur='product_weight'
+                                placeholder="Product weight in kg">
+                            @error('product_weight')
+                            <p class=" text-danger fs-16 kodchasan-bold"> {{$message}} </p>
+                            @enderror
+                        </div>
+
+                        <div class="form-group">
                             <label class=" kodchasan-regular fs-18">Product Quantity</label>
                             <input type="number" class="form-control" wire:model.live.blur='quantity'
                                 placeholder="Product Quantity">
@@ -496,10 +499,11 @@ class extends Component
                         <th scope="col">#</th>
                         <th scope="col">SKU</th>
                         <th scope="col">Price</th>
-                        <th scope="col">sales price</th>
-                        <th scope="col">quantity</th>
-                        <th scope="col">img</th>
-                        <th scope="col">action</th>
+                        <th scope="col">Sales price</th>
+                        <th scope="col">Weight (kg)</th>
+                        <th scope="col">Quantity</th>
+                        <th scope="col">Img</th>
+                        <th scope="col">Action</th>
                     </tr>
                 </thead>
 
@@ -511,6 +515,7 @@ class extends Component
                         <td class=" primary-color"> {{$item->SKU}} </td>
                         <td class=" primary-color"> {{$item->regular_price}} </td>
                         <td class=" primary-color"> {{$item->sales_price}} </td>
+                        <td class=" primary-color"> {{$item->weight}} </td>
                         <td class=" primary-color"> {{$item->quantity}} </td>
                         <td class=" primary-color"> 
                             <div class="list_product_img">

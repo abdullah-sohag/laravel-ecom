@@ -42,8 +42,8 @@ new class extends Component
         }
 
         $on_sale = on_sale::first();
-        $this->is_on_sale_date = strtotime($on_sale->sale_date)>strtotime(Carbon::now());
-        $this->is_on_sale_status = $on_sale->status;
+        $this->is_on_sale_date = strtotime($on_sale?->sale_date)>strtotime(Carbon::now());
+        $this->is_on_sale_status = $on_sale?->status;
         
     }
 

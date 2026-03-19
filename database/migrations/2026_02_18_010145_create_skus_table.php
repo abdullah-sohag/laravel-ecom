@@ -16,6 +16,7 @@ return new class extends Migration
             $table->string('SKU')->unique();
             $table->decimal('regular_price');
             $table->decimal('sales_price')->nullable();
+            $table->decimal('weight')->nullable();
             $table->unsignedInteger('quantity')->default('0');
             $table->text('img')->nullable();
             $table->bigInteger('product_id')->unsigned();

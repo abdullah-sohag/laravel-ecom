@@ -42,15 +42,15 @@ new class extends Component
     }
 
     public function mount(){
-        $this->slide_baner = slide_baner::get()->random(3);
-        $this->category = Category::where('parent_id',null)->get()->random(4);
-        $this->promotion_baner = promotion_baner::get()->random(1);
-        $this->brands = Product_Brand::get()->random(5);
+        $this->slide_baner = slide_baner::inRandomOrder()->limit(3)->get();
+        $this->category = Category::where('parent_id',null)->inRandomOrder()->limit(4)->get();
+        $this->promotion_baner = promotion_baner::inRandomOrder()->limit(1)->get();
+        $this->brands = Product_Brand::inRandomOrder()->limit(5)->get();
 
         $on_sale = on_sale::first();
-        $this->on_sale_date = $on_sale->sale_date;
-        $this->is_on_sale_date = (strtotime($on_sale->sale_date) > strtotime(Carbon::now()));
-        $this->is_on_sale_status = $on_sale->status;
+        $this->on_sale_date = $on_sale?->sale_date;
+        $this->is_on_sale_date = (strtotime($on_sale?->sale_date) > strtotime(Carbon::now()));
+        $this->is_on_sale_status = $on_sale?->status;
         
     }
 
@@ -58,7 +58,8 @@ new class extends Component
 
     #[Computed]
     public function latest_product(){
-        return Product::orderBy('created_at','DESC')
+        return Product::where('isActive','1')
+        ->orderBy('created_at','DESC')
         ->when($this->select_brand,function($q){
             $q->where('brand_id',$this->select_brand);
         })
@@ -71,7 +72,8 @@ new class extends Component
         
 
         if ($this->is_on_sale_date && $this->is_on_sale_status) {
-            return Product::whereHas('product2sku',function($q){
+            return Product::where('isActive','1')
+            ->whereHas('product2sku',function($q){
             $q->where('sales_price', '>', 0);
             })
             ->inRandomOrder()
@@ -141,8 +143,8 @@ new class extends Component
             <div class="row">
                 @foreach ($category as $item)
                     <div class="col-6 col-sm-3 p-1">
-                        <a class="un-link d-block" href="#"><img class="img-full" src="{{route('img',$item->image)}}"
-                                alt="" /></a>
+                        <a class="un-link d-block" href="{{route('category.product',$item->slug)}}"><img class="img-full" src="{{route('img',$item->image)}}"
+                                alt="{{$item->name}}" /></a>
                     </div>
                 @endforeach
 
@@ -158,7 +160,7 @@ new class extends Component
     <section class="py-2">
         <div class="container">
             <a href="" class="baner_img un-link d-block">
-                <img class="img-full" src="{{route('img',$promotion_baner->first()->img)}}" alt="promotion" />
+                <img class="img-full" src="{{route('img',$promotion_baner->first()?->img)}}" alt="promotion" />
             </a>
         </div>
     </section>

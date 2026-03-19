@@ -7,6 +7,7 @@ use App\Models\on_sale;
 use App\Models\Sku;
 use Carbon\Carbon;
 use App\Models\coupon;
+use Illuminate\Support\Facades\Validator;
 
 new class extends Component
 {
@@ -14,6 +15,8 @@ new class extends Component
     public $useCoupon = false;
     public $couponCode = '';
     public $discount = '';
+
+    public $country, $town_city, $zip_code, $address, $name, $contactNo, $email;
 
     public function cartRemove($rId){
         ShoppingCart::instance('default')->remove($rId);
@@ -107,6 +110,41 @@ new class extends Component
         $this->dispatch("swal.alete", title: 'Opps', message: "Removed coupon", icon: 'error');
     }
 
+    public function procide_to_checkout(){
+        $valid_check = Validator::make(
+            [
+                'country' => $this->country,
+                'town_city' => $this->town_city,
+                'zip_code' => $this->zip_code,
+                'address' => $this->address,
+                'name' => $this->name,
+                'contactNo' => $this->contactNo,
+                'email' => $this->email,
+            ],
+            [
+                'country' => 'required',
+                'town_city' => 'required',
+                'zip_code' => 'required',
+                'address' => 'required',
+                'name' => 'required',
+                'contactNo' => 'required|numeric',
+                'email' => 'required|email',
+            ]
+        );
+
+        $valid_check->validate();
+
+        session()->put('shippingAddress_',[
+        'country' => $this->country,
+        'town_city' => $this->town_city,
+        'zip_code' => $this->zip_code,
+        'address' => $this->address,
+        'name' => $this->name,
+        'contactNo' => $this->contactNo,
+        'email' => $this->email,
+        ]);
+    }
+
     public function mount(){
         $on_sale = on_sale::first();
         $this->is_on_sale_date = strtotime($on_sale->sale_date)>strtotime(Carbon::now());
@@ -120,6 +158,16 @@ new class extends Component
         if (session()->has('coupon_')) {
             $this->discount = session()->get('coupon_')['discount_amount'];
             $this->couponCode = session()->get('coupon_')['code'];
+        }
+
+        if (session()->has('shippingAddress_') && ShoppingCart::instance('default')->content()->count()) {
+            $this->country = session()->get('shippingAddress_')['country'];
+            $this->town_city = session()->get('shippingAddress_')['town_city'];
+            $this->zip_code = session()->get('shippingAddress_')['zip_code'];
+            $this->address = session()->get('shippingAddress_')['address'];
+            $this->name = session()->get('shippingAddress_')['name'];
+            $this->contactNo = session()->get('shippingAddress_')['contactNo'];
+            $this->email = session()->get('shippingAddress_')['email'];
         }
     }
 };
@@ -151,7 +199,7 @@ new class extends Component
                     
                         <div class=" center-flex">
                             <div class="single_img_cart">
-                                <img class=" img-full" src="{{route('img',$item->options->img)}}" alt="{{$item->options->img}}">
+                                <img class=" img-full" src="{{route('img',$item->options->img)}}" alt="{{$item->name}}">
                             </div>
                         </div>
                     
@@ -182,7 +230,7 @@ new class extends Component
                     
                     </div>
                 @empty
-                    <h3>Add to cart product</h3>
+                    <h3>NO Item In The Cart</h3>
                 @endforelse
     
                 
@@ -194,111 +242,167 @@ new class extends Component
     
             <div class="row">
                 <div class="col-md-6"></div>
-                <div class="col-md-6">
-                    <div class=" secondary-bg primary-color mt-2">
-                        <div>
-                            <span class=" h1 kodchasan-bold">Cart Total</span>
-                        </div>
-    
-                        <div
-                            class=" d-flex justify-content-between kodchasan-medium fs-18 border-bottom border-1 border-info">
-                            <span>Sub total</span>
-                            <span>TK {{ShoppingCart::instance('default')->subtotal()}}</span>
-                        </div>
-
-                        @if ($this->discount)
-                            <div
-                                class=" d-flex justify-content-between align-items-center kodchasan-medium fs-18 border-bottom border-1 border-info">
-                                <div class=" d-flex flex-column gap-2">
-                                    <span class=" d-inline-block">
-                                        <label>Discount</label>
-                                    </span>
-                                    <div>
-                                        <span>coupon code: {{$this->couponCode}}</span>
-                                        <button wire:click='remove_coupon' class="btn">Remove coupon</button>
-                                    </div>
-                                </div>
-                                <span>TK {{number_format($this->discount,2)}}</span>
-                            </div>
-                            
-                            <div class=" d-flex justify-content-between kodchasan-medium fs-18 border-bottom border-1 border-info">
-                                <span>Total after discount</span>
-                                <span>TK {{number_format((ShoppingCart::instance('default')->total() - $this->discount),2)}}</span>
-                            </div>
-                        @else
-                            
-                            <div
-                                class=" d-flex justify-content-between align-items-center kodchasan-medium fs-18 border-bottom border-1 border-info">
-                                <div class=" d-flex flex-column gap-2">
-                                    <span class=" d-inline-block">
-                                        <input wire:model.live="useCoupon" type="checkbox" >
-                                        <label>Use cupon code</label>
-                                    </span>
-                                    <div wire:show="useCoupon">
-                                        <input wire:model.live.blur="couponCode" type="text" placeholder="coupon code">
-                                        <button class="btn" wire:click='coupon_applay'>Applay</button>
-                                    </div>
-                                </div>
-                                
+                @if (ShoppingCart::instance('default')->content()->count())                    
+                    <div class="col-md-6">
+                        <div class=" secondary-bg primary-color mt-2">
+                            <div>
+                                <span class=" h1 kodchasan-bold">Cart Total</span>
                             </div>
         
                             <div
                                 class=" d-flex justify-content-between kodchasan-medium fs-18 border-bottom border-1 border-info">
-                                <span>Total</span>
-                                <span>TK {{ShoppingCart::instance('default')->total()}}</span>
+                                <span>Sub total</span>
+                                <span>TK {{ShoppingCart::instance('default')->subtotal()}}</span>
                             </div>
-                        @endif
 
-    
-                        <div
-                            class=" d-flex justify-content-between align-items-center kodchasan-medium fs-18 border-bottom border-1 border-info gap-3 pb-1">
-                            <span>Shipping</span>
-    
-                            <div class=" d-flex flex-column gap-1">
-                                <p>Chose address</p>
-    
-                                <div>
-                                    <label>Region/Division</label>
-                                    <br>
-                                    <select name="" id="">
-                                        <option value="">Dhaka</option>
-                                        <option value="">Shylate</option>
-                                    </select>
+                            @if ($this->discount)
+                                <div
+                                    class=" d-flex justify-content-between align-items-center kodchasan-medium fs-18 border-bottom border-1 border-info">
+                                    <div class=" d-flex flex-column gap-2">
+                                        <span class=" d-inline-block">
+                                            <label>Discount</label>
+                                        </span>
+                                        <div>
+                                            <span>coupon code: {{$this->couponCode}}</span>
+                                            <button wire:click='remove_coupon' class="btn">Remove coupon</button>
+                                        </div>
+                                    </div>
+                                    <span>TK {{number_format($this->discount,2)}}</span>
                                 </div>
-    
-                                <div>
-                                    <label>City</label>
-                                    <br>
-                                    <select name="" id="">
-                                        <option value="">Gazipur</option>
-                                        <option value="">Narayangonj</option>
-                                    </select>
+                                
+                                <div class=" d-flex justify-content-between kodchasan-medium fs-18 border-bottom border-1 border-info">
+                                    <span>Total after discount</span>
+                                    <span>TK {{number_format((ShoppingCart::instance('default')->total() - $this->discount),2)}}</span>
                                 </div>
-    
-                                <div>
-                                    <label for="">Zip Code</label>
-                                    <br>
-                                    <input type="text">
+                            @else
+                                
+                                <div
+                                    class=" d-flex justify-content-between align-items-center kodchasan-medium fs-18 border-bottom border-1 border-info">
+                                    <div class=" d-flex flex-column gap-2">
+                                        <span class=" d-inline-block">
+                                            <input wire:model.live="useCoupon" type="checkbox" >
+                                            <label>Use cupon code</label>
+                                        </span>
+                                        <div wire:show="useCoupon">
+                                            <input wire:model.live.blur="couponCode" type="text" placeholder="coupon code">
+                                            <button class="btn" wire:click='coupon_applay'>Applay</button>
+                                        </div>
+                                    </div>
+                                    
                                 </div>
-    
-                                <div>
-                                    <label for="">Contact No</label>
-                                    <br>
-                                    <input type="text">
+            
+                                <div
+                                    class=" d-flex justify-content-between kodchasan-medium fs-18 border-bottom border-1 border-info">
+                                    <span>Total Weight</span>
+                                    <span>{{ShoppingCart::instance('default')->weight()}} KG</span>
                                 </div>
-    
+                                <div
+                                    class=" d-flex justify-content-between kodchasan-medium fs-18 border-bottom border-1 border-info">
+                                    <span>Total</span>
+                                    <span>TK {{ShoppingCart::instance('default')->total()}}</span>
+                                </div>
+                            @endif
+
+        
+                            <div
+                                class=" d-flex justify-content-between align-items-center kodchasan-medium fs-18 border-bottom border-1 border-info gap-3 pb-1">
+                                <span>Shipping / Dalivery Address</span>
+        
+                                <div class=" d-flex flex-column gap-1">
+                                    <p>Chose address</p>
+        
+                                    <div class=" py-2">
+                                        <label class=" kodchasan-medium fs-16 secondary-bg primary-color">Country</label>
+                                        <br>
+                                        <select wire:model.live='country' class="kodchasan-light fs-14 p-1">
+                                            <option value="">Select One</option>
+                                            <option value="bangladesh">Bangladesh</option>
+                                            <option value="india">India</option>
+                                        </select>
+
+                                        @error('country')
+                                        <p class=" text-danger fs-16 kodchasan-bold"> {{$message}} </p>
+                                        @enderror
+                                    </div>
+        
+                                    <div class=" py-2">
+                                        <label class=" kodchasan-medium fs-16 secondary-bg primary-color">Town / City</label>
+                                        <br>
+                                        <select wire:model.live='town_city' class="kodchasan-light fs-14 p-1">
+                                            <option value="">Select One</option>
+                                            <option value="gazipur">Gazipur</option>
+                                            <option value="narayangonj">Narayangonj</option>
+                                        </select>
+
+                                        @error('town_city')
+                                        <p class=" text-danger fs-16 kodchasan-bold"> {{$message}} </p>
+                                        @enderror
+                                    </div>
+        
+                                    <div class=" py-2">
+                                        <label class=" kodchasan-medium fs-16 secondary-bg primary-color" for="">Zip Code</label>
+                                        <br>
+                                        <input wire:model.live.blur='zip_code' class="kodchasan-light fs-14 p-1" type="text">
+
+                                        @error('zip_code')
+                                        <p class=" text-danger fs-16 kodchasan-bold"> {{$message}} </p>
+                                        @enderror
+                                    </div>
+
+                                    <div class=" py-2">
+                                        <label class=" kodchasan-medium fs-16 secondary-bg primary-color" for="">Address</label>
+                                        <br>
+                                        <textarea wire:model.live.blur='address' class=" kodchasan-light fs-14 p-1" cols="30" rows="4"></textarea>
+
+                                        @error('address')
+                                        <p class=" text-danger fs-16 kodchasan-bold"> {{$message}} </p>
+                                        @enderror
+                                    </div>
+
+                                    <div class=" py-2">
+                                        <label class=" kodchasan-medium fs-16 secondary-bg primary-color" for="">Name</label>
+                                        <br>
+                                        <input wire:model.live.blur='name' class="kodchasan-light fs-14 p-1" type="text">
+
+                                        @error('name')
+                                        <p class=" text-danger fs-16 kodchasan-bold"> {{$message}} </p>
+                                        @enderror
+                                    </div>
+        
+                                    <div class=" py-2">
+                                        <label class=" kodchasan-medium fs-16 secondary-bg primary-color" for="">Contact No</label>
+                                        <br>
+                                        <input wire:model.live.blur='contactNo' class="kodchasan-light fs-14 p-1" type="text">
+
+                                        @error('contactNo')
+                                        <p class=" text-danger fs-16 kodchasan-bold"> {{$message}} </p>
+                                        @enderror
+                                    </div>
+
+                                    <div class=" py-2">
+                                        <label class=" kodchasan-medium fs-16 secondary-bg primary-color" for="">Email</label>
+                                        <br>
+                                        <input wire:model.live.blur='email' class="kodchasan-light fs-14 p-1" type="email">
+
+                                        @error('email')
+                                        <p class=" text-danger fs-16 kodchasan-bold"> {{$message}} </p>
+                                        @enderror
+                                    </div>
+        
+                                </div>
+        
                             </div>
-    
+        
+                            <div class=" d-flex justify-content-between kodchasan-medium fs-18 ">
+                                <button wire:click='procide_to_checkout'
+                                    class="btn kodchasan-bold fs-18 border border-1 border-success primary-bg secondary-color mt-2">Proceed
+                                    To Checkout</button>
+                            </div>
+        
                         </div>
-    
-                        <div class=" d-flex justify-content-between kodchasan-medium fs-18 ">
-                            <button
-                                class="btn kodchasan-bold fs-18 border border-1 border-success primary-bg secondary-color mt-2">Proceed
-                                To Checkout</button>
-                        </div>
-    
                     </div>
-                </div>
+                @endif
+
             </div>
         </div>
     </section>

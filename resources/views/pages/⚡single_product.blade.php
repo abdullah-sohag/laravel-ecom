@@ -19,6 +19,7 @@ new class extends Component
     public $selected_p_attr = [];
     public $product_sku_id = '';
     public $product_sku = '';
+    public $product_weight = '';
     public $available = null;
     public $quantity = 1;
     public $whshList = '';
@@ -91,6 +92,7 @@ new class extends Component
            if ($product_attr) {
                 $this->product_sku_id = $product_attr?->id;
                 $this->product_sku = $product_attr?->SKU;
+                $this->product_weight = $product_attr?->weight;
             if ($product_attr?->img) {
                 $this->displayPhoto = $product_attr->img;
             }
@@ -146,6 +148,7 @@ new class extends Component
                     'qty'=>$this->quantity,
                     'price'=>($this->sales_price > 0 && $this->is_on_sale_date && $this->is_on_sale_status) ? $this->sales_price:$this->regular_price,                    
                     'options'=>['product_id'=>$this->product->id,'slug'=>$this->product->slug,'sku'=>$this->product_sku,'img'=>$this->displayPhoto,'attr'=>$this->selected_p_attr],
+                    'weight'=>$this->product_weight
                     
                     ]
                 );
@@ -163,7 +166,7 @@ new class extends Component
 
     public function mount($slug,$p_sku = ''){
         
-        $this->product = Product::where('slug',$slug)->first();
+        $this->product = Product::where('isActive','1')->where('slug',$slug)->first();
         $this->displayPhoto = $this->product->img;
         $this->sales_price = $this->product->product2sku->max('sales_price');
         $this->regular_price = $this->product->product2sku->max('regular_price');
@@ -174,6 +177,7 @@ new class extends Component
             $F_sku = $sku->first();
             $this->product_sku_id = $F_sku?->id;
             $this->product_sku = $F_sku?->SKU;
+            $this->product_weight = $F_sku?->weight;
             if ($F_sku?->img) {
                 $this->displayPhoto = $F_sku->img;
             }
@@ -192,6 +196,7 @@ new class extends Component
         if ($p_sku && $selectedSku = Sku::where('SKU',$p_sku)->first()) {
            $this->product_sku_id = $selectedSku?->id;
            $this->product_sku = $selectedSku?->SKU;
+           $this->product_weight = $selectedSku?->weight;
            if ($selectedSku?->img) {
                 $this->displayPhoto = $selectedSku->img;
             }
@@ -357,6 +362,16 @@ new class extends Component
                                         @endif
                                     </td>
                                 </tr>
+                                @if ($this->product_weight)
+                                    <tr>
+                                        <th class="primary-color kodchasan-bole fs-18">
+                                            Weight :
+                                        </th>
+                                        <td class="primary-color kodchasan-regular fs-18">
+                                            {{$this->product_weight}} KG
+                                        </td>
+                                    </tr>
+                                @endif
                             </table>
                         </div>
     

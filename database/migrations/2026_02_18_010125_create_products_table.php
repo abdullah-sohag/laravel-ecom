@@ -18,6 +18,7 @@ return new class extends Migration
             $table->string('short_description')->nullable();
             $table->text('description')->nullable();
             $table->text('img')->nullable();
+            $table->boolean('isActive')->default(true);
             $table->bigInteger('category_id')->unsigned();
             $table->bigInteger('brand_id')->nullable();
             $table->timestamps();
