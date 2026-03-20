@@ -40,23 +40,21 @@ class extends Component
 
     public function promotion_add(){
         $this->validate([
-            'img'=>'image|required|max:1024',
+            'img'=>'image|required|max:5024',
             'url'=>'required|unique:promotion_baners'
         ]);
+
+        $new_promotion_baner = new promotion_baner();
+        $new_promotion_baner->url = $this->url;
 
         if ($this->img) {
             $imgName = 'Promotion-'.time().'-'.$this->img->getClientOriginalName();
             $imgPath = $this->img->storeAs('images',$imgName);
-            promotion_baner::create([
-            'img'=>$imgName,
-            'url'=>$this->url
-            ]);
-        } else {
-            promotion_baner::create([
-            'url'=>$this->url
-            ]);
-        }
+            $new_promotion_baner->img = $imgName;
 
+        } 
+        $new_promotion_baner->save();
+        
         $this->reseter();
         $this->popup = false;
         $this->dispatch("swal.alete", title: 'Success', message: "Promotion is Add successfuly", icon: 'sucess');
@@ -80,7 +78,7 @@ class extends Component
         
         $valid_check = Validator::make(
             ['img'=>$this->img,'url'=>$this->url],
-           ['img'=>['max:1024','image'],'url'=>['required',Rule::unique('promotion_baners')->ignore($this->update_id)]],
+           ['img'=>['max:5024','image'],'url'=>['required',Rule::unique('promotion_baners')->ignore($this->update_id)]],
         );
         $valid_check->validate();
 

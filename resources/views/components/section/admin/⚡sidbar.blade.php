@@ -24,12 +24,12 @@ new class extends Component
         <div class=" kodchasan-regular fs-16 fw-bold">Dashboard</div>
     </div>
 
-    <livewire:utility.admin.side_options title='Ecommerce' icon='setting.svg' :items="[ ['name'=>'Ecommerce', 'options'=>[['category','Category'],['brand','Brand'],['product','Product'],['on.sale','On Sale'],['coupon.set','Coupon']]] ]" />
+    <livewire:utility.admin.side_options title='Ecommerce' :items="[ ['name'=>'Ecommerce', 'icon'=>'setting.svg', 'options'=>[['category','Category'],['brand','Brand'],['product','Product'],['on.sale','On Sale'],['coupon.set','Coupon']]] ]" />
 
     <hr class="hr-line text-white-50">
 
-    <livewire:utility.admin.side_options title="Configaration" icon="controle.svg" :items="[ ['name'=>'Appearance', 'options'=>[['slider.baner','Baner'],['promotion.baner','Promotions']]] ]" />
-
-
+    <livewire:utility.admin.side_options title="Configaration"  :items="[ ['name'=>'Appearance', 'icon'=>'controle.svg', 'options'=>[['slider.baner','Baner'],['promotion.baner','Promotions'],['footer.gallery','Footer Images'],['footer.contact','Footer Contacts']]],['name'=>'Site Options', 'icon'=>'controle.svg', 'options'=>[['admin.mailconfigure','Mail'],['google.auth','Google Auth']]] ]" />
+        
+    
 
 </div>

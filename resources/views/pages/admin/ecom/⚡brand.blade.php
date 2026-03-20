@@ -41,20 +41,15 @@ new
     public function brand_add(){
         $this->validate();
 
+        $new_brand = new Product_Brand();
+        $new_brand->brand = $this->brand;
         if ($this->image) {
             $imgName = 'Brand-'.time().'-'.$this->image->getClientOriginalName();
             $imgPath = $this->image->storeAs('images',$imgName);
-
-            Product_Brand::create([
-                'brand'=>$this->brand,
-                'image'=>$imgName
-            ]);
-        } else {
-            Product_Brand::create([
-            'brand'=>$this->brand,
-            ]);
-        }
-
+            $new_brand->image = $imgName;
+            
+        } 
+        $new_brand->save();
         $this->pull(['brand','image']);
         $this->popup = false;
         $this->dispatch("swal.alete", title: 'Success', message: "Brand is created successfuly", icon: 'sucess');
@@ -74,8 +69,14 @@ new
     public function update_brand(){
         
         $valid_check = Validator::make(
-            ['brand'=>$this->brand,'image'=>$this->image],
-            ['brand'=>['required',Rule::unique('product__brands')->ignore($this->update_brand_id)],'image'=>'image|max:1024'],
+            [
+                'brand'=>$this->brand,
+                'image'=>$this->image
+            ],
+            [
+                'brand'=>['required',Rule::unique('product__brands')->ignore($this->update_brand_id)],
+                'image'=>'image|max:1024'
+            ],
         );
         $valid_check->validate();
         $brand = Product_Brand::where('id',$this->update_brand_id)->first();

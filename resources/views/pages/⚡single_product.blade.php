@@ -1,6 +1,7 @@
 <?php
 
 use Livewire\Component;
+use Livewire\Attributes\Title;
 use App\Models\Product;
 use App\Models\Sku;
 use App\Models\on_sale;
@@ -13,6 +14,7 @@ use Carbon\Carbon;
 new class extends Component
 {
     public Product $product;
+    
     public $displayPhoto;
     public $sales_price;
     public $regular_price;
@@ -214,8 +216,8 @@ new class extends Component
         }
 
         $on_sale = on_sale::first();
-        $this->is_on_sale_date = strtotime($on_sale->sale_date)>strtotime(Carbon::now());
-        $this->is_on_sale_status = $on_sale->status;
+        $this->is_on_sale_date = strtotime($on_sale?->sale_date)>strtotime(Carbon::now());
+        $this->is_on_sale_status = $on_sale?->status;
 
         $cart = ShoppingCart::instance('wishlist');
         $hasItem = $cart->search(function($cartItem,$rowId){return $cartItem->id == $this->product->id;});
@@ -225,6 +227,7 @@ new class extends Component
 
     }
 
+    
     
 };
 ?>

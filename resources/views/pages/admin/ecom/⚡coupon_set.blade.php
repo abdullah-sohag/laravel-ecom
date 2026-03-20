@@ -63,15 +63,13 @@ class extends Component
 
         $valid_check->validate();
 
-        coupon::create(
-            [
-                'coupon_code'=>$this->coupon_code,
-                'coupon_type'=>$this->coupon_type,
-                'coupon_value'=>$this->coupon_value,
-                'cart_value'=>$this->cart_value,
-                'expiry_date'=>$this->expiry_date,
-            ]
-        );
+        $new_coupon = new coupon();
+        $new_coupon->coupon_code = $this->coupon_code;
+        $new_coupon->coupon_type = $this->coupon_type;
+        $new_coupon->coupon_value = $this->coupon_value;
+        $new_coupon->cart_value = $this->cart_value;
+        $new_coupon->expiry_date = $this->expiry_date;
+        $new_coupon->save();
 
         $this->popup = false;
         $this->refresh();

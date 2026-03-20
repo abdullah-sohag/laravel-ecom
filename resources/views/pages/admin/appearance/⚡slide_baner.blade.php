@@ -40,23 +40,20 @@ class extends Component
 
     public function slider_add(){
         $this->validate([
-            'img'=>'image|required|max:1024',
+            'img'=>'image|required|max:5024',
             'url'=>'required|unique:slide_baners'
         ]);
 
+        $new_slide_baner = new slide_baner();
+        $new_slide_baner->url = $this->url;
         if ($this->img) {
             $imgName = 'Slider-'.time().'-'.$this->img->getClientOriginalName();
             $imgPath = $this->img->storeAs('images',$imgName);
-            slide_baner::create([
-            'img'=>$imgName,
-            'url'=>$this->url
-            ]);
-        } else {
-            slide_baner::create([
-            'url'=>$this->url
-            ]);
-        }
-
+            $new_slide_baner->img = $imgName;
+            
+        } 
+        $new_slide_baner->save();
+        
         $this->reseter();
         $this->popup = false;
         $this->dispatch("swal.alete", title: 'Success', message: "Slider is created successfuly", icon: 'sucess');
@@ -80,7 +77,7 @@ class extends Component
         
         $valid_check = Validator::make(
             ['img'=>$this->img,'url'=>$this->url],
-           ['img'=>['max:1024','image'],'url'=>['required',Rule::unique('slide_baners')->ignore($this->update_id)]],
+           ['img'=>['max:5024','image'],'url'=>['required',Rule::unique('slide_baners')->ignore($this->update_id)]],
         );
         $valid_check->validate();
 

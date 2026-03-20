@@ -24,7 +24,7 @@ new class extends Component
             class="position-relative position-md-static center-flex flex-column gap-md-2 pointer menu-container">
             <div class=" center-flex flex-column flex-md-row gap-2">
                 <div class="side_option_icon">
-                    <img class=" img-full" src="/img/icon/{{$icon}}" alt="">
+                    <img class=" img-full" src="/img/icon/{{$item['icon']}}" alt="">
                 </div>
                 <span class=" kodchasan-regular text-white-50 fs-15">{{$item['name']}}</span>
             </div>

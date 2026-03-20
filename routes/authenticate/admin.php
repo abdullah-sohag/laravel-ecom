@@ -12,3 +12,7 @@ Route::livewire('/admin/coupon', 'pages::admin.ecom.coupon_set')->name('coupon.s
 
 Route::livewire('/admin/slider-banner', 'pages::admin.appearance.slide_baner')->name('slider.baner');
 Route::livewire('/admin/promotion-banner', 'pages::admin.appearance.promotion_baner')->name('promotion.baner');
+Route::livewire('/admin/footer-images', 'pages::admin.appearance.footer.gallery_images')->name('footer.gallery');
+Route::livewire('/admin/footer-contacts', 'pages::admin.appearance.footer.contacts')->name('footer.contact');
+Route::livewire('/admin/mail-configure', 'pages::admin.site_option.mail_settings')->name('admin.mailconfigure');
+Route::livewire('/admin/google-auth', 'pages::admin.site_option.google_auth')->name('google.auth');
