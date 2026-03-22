@@ -9,6 +9,9 @@ Route::livewire('/admin/product', 'pages::admin.ecom.product')->name('product');
 Route::livewire('/admin/product/{id}', 'pages::admin.ecom.product_single')->name('product.single');
 Route::livewire('/admin/on-sale', 'pages::admin.ecom.on_sale')->name('on.sale');
 Route::livewire('/admin/coupon', 'pages::admin.ecom.coupon_set')->name('coupon.set');
+Route::livewire('/admin/service-area', 'pages::admin.ecom.service_area')->name('service.area');
+Route::livewire('/admin/service-area-state/{id}', 'pages::admin.ecom.service_area_state')->name('service.area.state');
+Route::livewire('/admin/shippings/{id}', 'pages::admin.ecom.shipping')->name('shippings');
 
 Route::livewire('/admin/slider-banner', 'pages::admin.appearance.slide_baner')->name('slider.baner');
 Route::livewire('/admin/promotion-banner', 'pages::admin.appearance.promotion_baner')->name('promotion.baner');

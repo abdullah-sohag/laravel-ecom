@@ -5,6 +5,8 @@ use Soap\ShoppingCart\Facades\ShoppingCart;
 use App\Models\Product;
 use App\Models\on_sale;
 use App\Models\Sku;
+use App\Models\service_country_state;
+use App\Models\service_country;
 use Carbon\Carbon;
 use App\Models\coupon;
 use Illuminate\Support\Facades\Validator;
@@ -16,7 +18,7 @@ new class extends Component
     public $couponCode = '';
     public $discount = '';
 
-    public $country, $town_city, $zip_code, $address, $name, $contactNo, $email;
+    public $country, $state, $zip_code, $address, $name, $contactNo, $email;
 
     public function cartRemove($rId){
         ShoppingCart::instance('default')->remove($rId);
@@ -110,11 +112,18 @@ new class extends Component
         $this->dispatch("swal.alete", title: 'Opps', message: "Removed coupon", icon: 'error');
     }
 
+    public function CountryList(){
+        return service_country::where('status','1')->get();
+    }
+    public function StateList(){
+        return service_country_state::where('status','1')->where('service_country_id',$this->country)->get();
+    }
+
     public function procide_to_checkout(){
         $valid_check = Validator::make(
             [
                 'country' => $this->country,
-                'town_city' => $this->town_city,
+                'state' => $this->state,
                 'zip_code' => $this->zip_code,
                 'address' => $this->address,
                 'name' => $this->name,
@@ -123,7 +132,7 @@ new class extends Component
             ],
             [
                 'country' => 'required',
-                'town_city' => 'required',
+                'state' => 'required',
                 'zip_code' => 'required',
                 'address' => 'required',
                 'name' => 'required',
@@ -135,20 +144,21 @@ new class extends Component
         $valid_check->validate();
 
         session()->put('shippingAddress_',[
-        'country' => $this->country,
-        'town_city' => $this->town_city,
-        'zip_code' => $this->zip_code,
-        'address' => $this->address,
-        'name' => $this->name,
-        'contactNo' => $this->contactNo,
-        'email' => $this->email,
+            'country' => $this->country,
+            'state' => $this->state,
+            'zip_code' => $this->zip_code,
+            'address' => $this->address,
+            'name' => $this->name,
+            'contactNo' => $this->contactNo,
+            'email' => $this->email,
         ]);
     }
 
     public function mount(){
+        
         $on_sale = on_sale::first();
-        $this->is_on_sale_date = strtotime($on_sale->sale_date)>strtotime(Carbon::now());
-        $this->is_on_sale_status = $on_sale->status;
+        $this->is_on_sale_date = strtotime($on_sale?->sale_date)>strtotime(Carbon::now());
+        $this->is_on_sale_status = $on_sale?->status;
 
         foreach (ShoppingCart::instance('default')->content() as $item) {
             $getSku = Sku::where('SKU',$item->options->sku)->first();
@@ -162,13 +172,15 @@ new class extends Component
 
         if (session()->has('shippingAddress_') && ShoppingCart::instance('default')->content()->count()) {
             $this->country = session()->get('shippingAddress_')['country'];
-            $this->town_city = session()->get('shippingAddress_')['town_city'];
+            $this->state = session()->get('shippingAddress_')['state'];
             $this->zip_code = session()->get('shippingAddress_')['zip_code'];
             $this->address = session()->get('shippingAddress_')['address'];
             $this->name = session()->get('shippingAddress_')['name'];
             $this->contactNo = session()->get('shippingAddress_')['contactNo'];
             $this->email = session()->get('shippingAddress_')['email'];
         }
+
+        
     }
 };
 ?>
@@ -316,8 +328,9 @@ new class extends Component
                                         <br>
                                         <select wire:model.live='country' class="kodchasan-light fs-14 p-1">
                                             <option value="">Select One</option>
-                                            <option value="bangladesh">Bangladesh</option>
-                                            <option value="india">India</option>
+                                            @foreach ($this->CountryList() as $item)
+                                            <option wire:key='{{$item->id}}' value="{{$item->id}}">{{$item->country_name}}</option>
+                                            @endforeach
                                         </select>
 
                                         @error('country')
@@ -328,13 +341,14 @@ new class extends Component
                                     <div class=" py-2">
                                         <label class=" kodchasan-medium fs-16 secondary-bg primary-color">Town / City</label>
                                         <br>
-                                        <select wire:model.live='town_city' class="kodchasan-light fs-14 p-1">
+                                        <select wire:model.live='state' class="kodchasan-light fs-14 p-1">
                                             <option value="">Select One</option>
-                                            <option value="gazipur">Gazipur</option>
-                                            <option value="narayangonj">Narayangonj</option>
+                                            @foreach ($this->StateList() as $item)
+                                                <option wire:key="$item->id" value="{{$item->id}}">{{$item->state}}</option>
+                                            @endforeach
                                         </select>
 
-                                        @error('town_city')
+                                        @error('state')
                                         <p class=" text-danger fs-16 kodchasan-bold"> {{$message}} </p>
                                         @enderror
                                     </div>

@@ -9,6 +9,7 @@ use App\Models\on_sale;
 use App\Models\Product_Brand;
 use Livewire\Attributes\On;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\Request;
 
 new class extends Component
 {
@@ -87,7 +88,10 @@ new class extends Component
         
     }
 
-   
+   public function check(){
+    $a = Request::ip();
+    dd($a);
+   }
 
 
 };

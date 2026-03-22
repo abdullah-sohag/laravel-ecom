@@ -2,10 +2,47 @@
 
 use Livewire\Component;
 use Soap\ShoppingCart\Facades\ShoppingCart;
+use App\Models\f_shipping_methods;
+use App\Models\w_shipping_methods;
 
 new class extends Component
 {
-    //
+    public $isBillingAddress = false;
+    public $shippingCharge;
+
+    public function mount(){
+        if (session()->has('shippingAddress_')) {
+            $sate_id = session()->get('shippingAddress_')['state'];
+            $shippingMethod = f_shipping_methods::where('state_id',$sate_id)->first();
+            
+            if ($shippingMethod->is_weight_class) { 
+                $shippingWeightClass = w_shipping_methods::where('state_id',$sate_id)->orderBY('charge','ASC')->get();               
+                if ($shippingWeightClass->count()>0) {
+                    $cartWeight = ShoppingCart::instance('default')->weight();
+                    $i = 0;
+                    $coutinueLoop = true;
+                    do {
+                        
+                        if ($cartWeight <= $shippingWeightClass[$i]->weight) {
+                            $this->shippingCharge = $shippingWeightClass[$i]->charge;
+                            $coutinueLoop = false;
+                        }
+                        $i++;
+                    } while ($i <= $shippingWeightClass->count() && $coutinueLoop);
+                }
+            }elseif ($shippingMethod->cart_amount > 0 && ShoppingCart::instance('default')->subtotal() >= $shippingMethod->cart_amount) {
+                $this->shippingCharge = 0;
+            }elseif ($shippingMethod->charge > 0 && !$shippingMethod->qty) {
+                $this->shippingCharge = $shippingMethod->charge;
+            }elseif ($shippingMethod->charge > 0 && $shippingMethod->qty) {
+                $this->shippingCharge = ($shippingMethod->charge * ShoppingCart::instance('default')->count());
+            }
+
+            
+        }
+
+        
+    }
 };
 ?>
 
@@ -59,7 +96,7 @@ new class extends Component
                         <div
                             class=" my-1 primary-color kodchasan-bold d-flex justify-content-between fs-18 align-items-center border-bottom border-1 border-info">
                             <span>Shipping</span>
-                            <span>100</span>
+                            <span>{{$this->shippingCharge}}</span>
                         </div>
     
                         <div
@@ -72,12 +109,33 @@ new class extends Component
                 </div>
     
                 <div class=" col-md-6">
-                    <div>
-                        <div class=" my-1"><span class=" h2 kodchasan-bold">User Information</span></div>
-                        <div class="my-1 kodchasan-bold fs-18">
-                            <label for="">Email</label><br>
-                            <input type="email" name="" id="">
-                        </div>
+                    <div class=" d-flex flex-column gap-2">
+                        <div class=" my-1"><input wire:model.live='isBillingAddress' type="checkbox" class=" pointer"> <span class=" h4 kodchasan-bold">Use Difrent Billing Information</span></div>
+                        @if ($this->isBillingAddress)                            
+                            <div  class=" d-flex flex-column gap-3" >
+                                <div class="my-1 kodchasan-bold fs-18">
+                                    <label for="">Full Name</label><br>
+                                    <input type="text" >
+                                </div>
+                                <div class="my-1 kodchasan-bold fs-18">
+                                    <label for="">Email</label><br>
+                                    <input type="email" >
+                                </div>
+                                <div class="my-1 kodchasan-bold fs-18">
+                                    <label for="">Phone</label><br>
+                                    <input type="text" >
+                                </div>
+                                <div class="my-1 kodchasan-bold fs-18">
+                                    <label for="">Full Address</label><br>
+                                    <textarea cols="30" rows="3"></textarea>
+                                </div>
+
+                                <div class="my-1 kodchasan-bold fs-18">
+                                    <label for="">Zip Code</label><br>
+                                    <input type="text">
+                                </div>
+                            </div>
+                        @endif
     
                         <div class="my-1">
                             <div class="h4 kodchasan-bold">Shipping And Billing Address</div>
