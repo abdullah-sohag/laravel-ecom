@@ -15,6 +15,7 @@ return new class extends Migration
         Schema::create('coupons', function (Blueprint $table) {
             $table->id();
             $table->string('coupon_code')->unique();
+            $table->boolean('is_active')->default(true);
             $table->enum('coupon_type',['percent','flat']);
             $table->decimal('coupon_value');
             $table->decimal('cart_value');

@@ -18,7 +18,7 @@ new class extends Component
     public $couponCode = '';
     public $discount = '';
 
-    public $country, $state, $zip_code, $address, $name, $contactNo, $email;
+    public $country, $state, $town, $zip_code, $address, $name, $contactNo, $email;
 
     public function cartRemove($rId){
         ShoppingCart::instance('default')->remove($rId);
@@ -80,7 +80,7 @@ new class extends Component
     public function coupon_applay(){
         if ($this->useCoupon && $this->couponCode) {
 
-            if ($coupon = coupon::where('coupon_code',$this->couponCode)->first()) {
+            if ($coupon = coupon::where('is_active',1)->where('coupon_code',$this->couponCode)->first()) {
                 if (strtotime(Carbon::now()->format('Y-m-d')) <= strtotime($coupon->expiry_date)) {
                     if ($coupon->cart_value <= ShoppingCart::instance('default')->total()) {
                         if ($coupon->coupon_type == 'flat') {
@@ -124,6 +124,7 @@ new class extends Component
             [
                 'country' => $this->country,
                 'state' => $this->state,
+                'town' => $this->town,
                 'zip_code' => $this->zip_code,
                 'address' => $this->address,
                 'name' => $this->name,
@@ -133,6 +134,7 @@ new class extends Component
             [
                 'country' => 'required',
                 'state' => 'required',
+                'town' => 'required',
                 'zip_code' => 'required',
                 'address' => 'required',
                 'name' => 'required',
@@ -146,12 +148,15 @@ new class extends Component
         session()->put('shippingAddress_',[
             'country' => $this->country,
             'state' => $this->state,
+            'town' => $this->town,
             'zip_code' => $this->zip_code,
             'address' => $this->address,
             'name' => $this->name,
             'contactNo' => $this->contactNo,
             'email' => $this->email,
         ]);
+
+        return redirect()->route('checkout');
     }
 
     public function mount(){
@@ -173,6 +178,7 @@ new class extends Component
         if (session()->has('shippingAddress_') && ShoppingCart::instance('default')->content()->count()) {
             $this->country = session()->get('shippingAddress_')['country'];
             $this->state = session()->get('shippingAddress_')['state'];
+            $this->town = session()->get('shippingAddress_')['town'];
             $this->zip_code = session()->get('shippingAddress_')['zip_code'];
             $this->address = session()->get('shippingAddress_')['address'];
             $this->name = session()->get('shippingAddress_')['name'];
@@ -339,7 +345,7 @@ new class extends Component
                                     </div>
         
                                     <div class=" py-2">
-                                        <label class=" kodchasan-medium fs-16 secondary-bg primary-color">Town / City</label>
+                                        <label class=" kodchasan-medium fs-16 secondary-bg primary-color">State</label>
                                         <br>
                                         <select wire:model.live='state' class="kodchasan-light fs-14 p-1">
                                             <option value="">Select One</option>
@@ -353,6 +359,16 @@ new class extends Component
                                         @enderror
                                     </div>
         
+                                    <div class=" py-2">
+                                        <label class=" kodchasan-medium fs-16 secondary-bg primary-color" for="">City / Town</label>
+                                        <br>
+                                        <input wire:model.live.blur='town' class="kodchasan-light fs-14 p-1" type="text">
+
+                                        @error('town')
+                                        <p class=" text-danger fs-16 kodchasan-bold"> {{$message}} </p>
+                                        @enderror
+                                    </div>
+
                                     <div class=" py-2">
                                         <label class=" kodchasan-medium fs-16 secondary-bg primary-color" for="">Zip Code</label>
                                         <br>

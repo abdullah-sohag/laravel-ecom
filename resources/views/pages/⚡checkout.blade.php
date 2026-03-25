@@ -4,18 +4,157 @@ use Livewire\Component;
 use Soap\ShoppingCart\Facades\ShoppingCart;
 use App\Models\f_shipping_methods;
 use App\Models\w_shipping_methods;
+use App\Models\service_country;
+use App\Models\service_country_state;
+use App\Models\order;
+use App\Models\order_item;
+use App\Models\shipping_address;
+use App\Models\transaction;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
+use Livewire\Attributes\Computed;
 
 new class extends Component
 {
     public $isBillingAddress = false;
+    public $discount;
+    public $shipping_country, $shipping_state, $shipping_town, $shipping_zip_code, $shipping_address, $shipping_name, $shipping_contactNo, $shipping_email;
+    public $billing_name, $billing_mail, $billing_phone, $billing_address, $billing_zip, $billing_country, $billing_state, $billing_city;
     public $shippingCharge;
+    public $mode;
+
+    public function shippingAddressChange(){
+        return redirect()->route('shopping.cart');
+    }
+
+    public function checkOut(){
+        if ($this->mode) {
+        
+        $valid_check_biling = Validator::make(
+            [
+                'billing_name'=>$this->billing_name,
+                'billing_mail'=>$this->billing_mail,
+                'billing_phone'=>$this->billing_phone,
+                'billing_address'=>$this->billing_address,
+                'billing_zip'=>$this->billing_zip,
+                'billing_country'=>$this->billing_country,
+                'billing_state'=>$this->billing_state,
+                'billing_city'=>$this->billing_city,
+            ],
+            [
+                'billing_name'=>'required',
+                'billing_mail'=>'required',
+                'billing_phone'=>'required',
+                'billing_address'=>'required',
+                'billing_zip'=>'required',
+                'billing_country'=>'required',
+                'billing_state'=>'required',
+                'billing_city'=>'required',
+            ]
+        );
+
+        $order = new order();
+        if (auth()->user()) {
+           $order->user_id = auth()->user()->id;
+        }
+        $order->subtotal = ShoppingCart::instance('default')->subtotal();
+        $order->discount = $this->discount;
+        $order->tax = ShoppingCart::instance('default')->tax();
+        $order->shipping_cost = number_format($this->shippingCharge,2);
+        $order->total = number_format((ShoppingCart::instance('default')->total() + $this->shippingCharge -
+        $this->discount),2);
+
+        if ($this->isBillingAddress) {
+
+            $valid_check_biling->validate();
+
+            $order->name = $this->billing_name;
+            $order->phone = $this->billing_phone;
+            $order->email = $this->billing_mail;
+            $order->address = $this->billing_address;
+            $order->city = $this->billing_city;
+            $order->zip = $this->billing_zip;
+            $order->state = $this->billing_state;
+            $order->country = $this->billing_country;
+            $order->is_shipping_different = true;
+        } else {
+            $order->name = $this->shipping_name;
+            $order->phone = $this->shipping_contactNo;
+            $order->email = $this->shipping_email;
+            $order->address = $this->shipping_address;
+            $order->city = $this->shipping_town;
+            $order->zip = $this->shipping_zip_code;
+            $order->state = $this->shipping_state;
+            $order->country = $this->shipping_country;
+            $order->is_shipping_different = false;
+        }        
+        $order->status = 'ordered';
+        $order->save();
+
+        foreach (ShoppingCart::instance('default')->content() as $item) {
+            $orderItem = new order_item();
+            $orderItem->product_id = $item->options->product_id;
+            $orderItem->sku_id = $item->id;
+            $orderItem->order_id = $order->id;
+            $orderItem->price = $item->price;
+            $orderItem->qty = $item->qty;
+            $orderItem->save();
+        }
+
+        if ($this->isBillingAddress) {
+            $shipping_address = new shipping_address();
+
+            $shipping_address->order_id = $order->id;
+            $shipping_address->name = $this->shipping_name;
+            $shipping_address->phone = $this->shipping_contactNo;
+            $shipping_address->email = $this->shipping_email;
+            $shipping_address->address = $this->shipping_address;
+            $shipping_address->city = $this->shipping_town;
+            $shipping_address->zip = $this->shipping_zip_code;
+            $shipping_address->state = $this->shipping_state;
+            $shipping_address->country = $this->shipping_country;
+            $shipping_address->save();
+        }
+        
+        $transaction = new transaction();
+
+        if (auth()->user()) {
+            $transaction->user_id = auth()->user()->id;
+        }
+        $transaction->order_id = $order->id;
+        if ($this->mode == 'cod') {
+            $transaction->mode = 'cod';
+        }
+        $transaction->status = 'pending';
+        $transaction->save();
+
+        ShoppingCart::instance('default')->destroy();
+        session()->forget('shippingAddress_');
+        session()->forget('coupon_');
+        return redirect()->route('thenkyou');
+      }else {
+        $this->dispatch("swal.alete", title: 'Warning', message: "please select payment method", icon: 'error');
+      }
+    }
 
     public function mount(){
+
+        if (!session()->has('shippingAddress_') || ShoppingCart::instance('default')->count()<1) {
+            return redirect()->route('shopping.cart');
+        }
+
+        if (session()->has('coupon_')) {
+            $this->discount = session()->get('coupon_')['discount_amount'];
+        } else {
+            $this->discount = 0;
+        }
+        
+
         if (session()->has('shippingAddress_')) {
             $sate_id = session()->get('shippingAddress_')['state'];
             $shippingMethod = f_shipping_methods::where('state_id',$sate_id)->first();
             
-            if ($shippingMethod->is_weight_class) { 
+            if ($shippingMethod?->is_weight_class) { 
                 $shippingWeightClass = w_shipping_methods::where('state_id',$sate_id)->orderBY('charge','ASC')->get();               
                 if ($shippingWeightClass->count()>0) {
                     $cartWeight = ShoppingCart::instance('default')->weight();
@@ -30,15 +169,24 @@ new class extends Component
                         $i++;
                     } while ($i <= $shippingWeightClass->count() && $coutinueLoop);
                 }
-            }elseif ($shippingMethod->cart_amount > 0 && ShoppingCart::instance('default')->subtotal() >= $shippingMethod->cart_amount) {
+            }elseif ($shippingMethod?->cart_amount > 0 && ShoppingCart::instance('default')->subtotal() >= $shippingMethod->cart_amount) {
                 $this->shippingCharge = 0;
-            }elseif ($shippingMethod->charge > 0 && !$shippingMethod->qty) {
+            }elseif ($shippingMethod?->charge > 0 && !$shippingMethod->qty) {
                 $this->shippingCharge = $shippingMethod->charge;
-            }elseif ($shippingMethod->charge > 0 && $shippingMethod->qty) {
+            }elseif ($shippingMethod?->charge > 0 && $shippingMethod->qty) {
                 $this->shippingCharge = ($shippingMethod->charge * ShoppingCart::instance('default')->count());
+            }else {
+                $this->shippingCharge = 0;
             }
 
-            
+            $this->shipping_country = service_country::find(session()->get('shippingAddress_')['country'])->country_name;
+            $this->shipping_state = service_country_state::find(session()->get('shippingAddress_')['state'])->state;
+            $this->shipping_town = session()->get('shippingAddress_')['town'];
+            $this->shipping_zip_code = session()->get('shippingAddress_')['zip_code'];
+            $this->shipping_address = session()->get('shippingAddress_')['address'];
+            $this->shipping_name = session()->get('shippingAddress_')['name'];
+            $this->shipping_contactNo = session()->get('shippingAddress_')['contactNo'];
+            $this->shipping_email = session()->get('shippingAddress_')['email'];
         }
 
         
@@ -90,20 +238,38 @@ new class extends Component
                             <b>Sub total</b>
                             <b>TK {{ShoppingCart::instance('default')->subtotal()}}</b>
                         </div>
-    
+
+                        <div class=" primary-color kodchasan-bold d-flex justify-content-between fs-18 border-bottom border-1 border-info">
+                            <span>Discount</span>
+                            <span>TK {{$this->discount}}</span>
+                        </div>
                         
+                        <div
+                            class=" my-1 primary-color kodchasan-bold d-flex justify-content-between fs-18 align-items-center border-bottom border-1 border-info">
+                            <span>Total Weight</span>
+                            <span>{{ShoppingCart::instance('default')->weight()}} KG</span>
+                        </div>                        
     
                         <div
                             class=" my-1 primary-color kodchasan-bold d-flex justify-content-between fs-18 align-items-center border-bottom border-1 border-info">
                             <span>Shipping</span>
-                            <span>{{$this->shippingCharge}}</span>
+                            <span>{{number_format($this->shippingCharge,2)}}</span>
                         </div>
+
+                        @if (session()->has('coupon_'))
+                            <div
+                                class=" my-1 primary-color kodchasan-bold d-flex justify-content-between fs-18 align-items-center border-bottom border-1 border-info">
+                                <span>Total</span>
+                                <span>TK {{number_format((ShoppingCart::instance('default')->total() + $this->shippingCharge - $this->discount),2)}}</span>
+                            </div>
+                        @else                            
+                            <div
+                                class=" my-1 primary-color kodchasan-bold d-flex justify-content-between fs-18 align-items-center border-bottom border-1 border-info">
+                                <span>Total</span>
+                                <span>TK {{number_format((ShoppingCart::instance('default')->total() + $this->shippingCharge),2)}}</span>
+                            </div>
+                        @endif
     
-                        <div
-                            class=" my-1 primary-color kodchasan-bold d-flex justify-content-between fs-18 align-items-center border-bottom border-1 border-info">
-                            <span>Total</span>
-                            <span>TK {{ShoppingCart::instance('default')->total()}}</span>
-                        </div>
     
                     </div>
                 </div>
@@ -111,89 +277,118 @@ new class extends Component
                 <div class=" col-md-6">
                     <div class=" d-flex flex-column gap-2">
                         <div class=" my-1"><input wire:model.live='isBillingAddress' type="checkbox" class=" pointer"> <span class=" h4 kodchasan-bold">Use Difrent Billing Information</span></div>
+                        
                         @if ($this->isBillingAddress)                            
                             <div  class=" d-flex flex-column gap-3" >
                                 <div class="my-1 kodchasan-bold fs-18">
                                     <label for="">Full Name</label><br>
-                                    <input type="text" >
+                                    <input wire:model.live.blur='billing_name' type="text" >
+                                    @error('billing_name')
+                                    <p class=" text-danger fs-16 kodchasan-bold"> {{$message}} </p>
+                                    @enderror
                                 </div>
                                 <div class="my-1 kodchasan-bold fs-18">
                                     <label for="">Email</label><br>
-                                    <input type="email" >
+                                    <input wire:model.live.blur='billing_mail' type="email" >
+                                    @error('billing_mail')
+                                    <p class=" text-danger fs-16 kodchasan-bold"> {{$message}} </p>
+                                    @enderror
                                 </div>
                                 <div class="my-1 kodchasan-bold fs-18">
                                     <label for="">Phone</label><br>
-                                    <input type="text" >
+                                    <input wire:model.live.blur='billing_phone' type="text" >
+                                    @error('billing_phone')
+                                    <p class=" text-danger fs-16 kodchasan-bold"> {{$message}} </p>
+                                    @enderror
                                 </div>
                                 <div class="my-1 kodchasan-bold fs-18">
                                     <label for="">Full Address</label><br>
-                                    <textarea cols="30" rows="3"></textarea>
+                                    <textarea wire:model.live.blur='billing_address' cols="30" rows="3"></textarea>
+                                    @error('billing_address')
+                                    <p class=" text-danger fs-16 kodchasan-bold"> {{$message}} </p>
+                                    @enderror
                                 </div>
 
                                 <div class="my-1 kodchasan-bold fs-18">
                                     <label for="">Zip Code</label><br>
-                                    <input type="text">
+                                    <input wire:model.live.blur='billing_zip' type="text">
+                                    @error('billing_zip')
+                                    <p class=" text-danger fs-16 kodchasan-bold"> {{$message}} </p>
+                                    @enderror
                                 </div>
+
+                                <div class="my-1 kodchasan-bold fs-18">
+                                    <label for="">City</label><br>
+                                    <input wire:model.live.blur='billing_city' type="text">
+                                    @error('billing_city')
+                                    <p class=" text-danger fs-16 kodchasan-bold"> {{$message}} </p>
+                                    @enderror
+                                </div>
+                                <div class="my-1 kodchasan-bold fs-18">
+                                    <label for="">state</label><br>
+                                    <input wire:model.live.blur='billing_state' type="text">
+                                    @error('billing_state')
+                                    <p class=" text-danger fs-16 kodchasan-bold"> {{$message}} </p>
+                                    @enderror
+                                </div>
+
+                                <div class="my-1 kodchasan-bold fs-18">
+                                    <label for="">country</label><br>
+                                    <input wire:model.live.blur='billing_country' type="text">
+                                    @error('billing_country')
+                                    <p class=" text-danger fs-16 kodchasan-bold"> {{$message}} </p>
+                                    @enderror
+                                </div>
+
                             </div>
                         @endif
     
                         <div class="my-1">
-                            <div class="h4 kodchasan-bold">Shipping And Billing Address</div>
+                            <div class="h4 kodchasan-bold">Shipping <span wire:show='!isBillingAddress'>And Billing</span> Address</div>
     
                             <div class="">
                                 <address class=" kodchasan-bold fs-16">
-                                    Region/Divition: Dhaka,
+                                    Country: {{$this->shipping_country}},
                                     <br>
-                                    City: Gazipur,
+                                    Region/Divition: {{$this->shipping_state}},
                                     <br>
-                                    Zip: 1235,
+                                    City / Town: {{$this->shipping_town}},
                                     <br>
-                                    Contact No: 01235488
+                                    Zip: {{$this->shipping_zip_code}},
+                                    <br>
+                                    Address: {{$this->shipping_address}}.
+                                    <br>
+                                    Name: {{$this->shipping_name}}.
+                                    <br>
+                                    Contact No: {{$this->shipping_contactNo}}.
+                                    <br>
+                                    Email: {{$this->shipping_email}}.
                                 </address>
-                                <button class="btn kodchasan-bold fs-16 border border-2 border-info">Change address</button>
+                                <button wire:click='shippingAddressChange' class="btn kodchasan-bold fs-16 border border-2 border-info">Change shipping address</button>
                             </div>
     
-                            <div class="d-hide">
-                                <div class=" d-flex flex-column gap-2">
-                                    <div class=" kodchasan-bold primary-color fs-16">
-                                        <label for="">Region/Divition</label>
-                                        <select name="" id="">
-                                            <option value="">Dhaka</option>
-                                            <option value="">Shylate</option>
-                                        </select>
-                                    </div>
-                                    <div class=" kodchasan-bold primary-color fs-16">
-                                        <label for="">City</label>
-                                        <select name="" id="">
-                                            <option value="">Gazipur</option>
-                                            <option value="">Narasingdi</option>
-                                        </select>
-                                    </div>
-                                    <div class=" kodchasan-bold primary-color fs-16">
-                                        <label for="">Zip code</label>
-                                        <input type="text">
-                                    </div>
-                                    <div class=" kodchasan-bold primary-color fs-16">
-                                        <label for="">Contact No</label>
-                                        <input type="text">
-                                    </div>
-                                    <div>
-                                        <button class="btn kodchasan-bold fs-16 primary-bg secondary-color">submit</button>
-                                    </div>
-                                </div>
-                            </div>
+                            
     
     
                             <div class=" py-3">
                                 <div><span class=" h3 kodchasan-bold primary-color">Payment</span></div>
-    
+                                
                                 <div>
                                     <div class=" kodchasan-bold fs-16">
-                                        <input type="checkbox" name="" id="">
-                                        <label for="">Cash on Delivery</label>
+                                        <input wire:model.live='mode' type="radio" name="payment_method" value="cod">
+                                        <label >Cash on Delivery</label>
                                     </div>
-                                    <div>
-                                        Pay with cash upon delivery.
+                                    <div class=" kodchasan-bold fs-16">
+                                        <input wire:model.live='mode' type="radio" name="payment_method" value="card">
+                                        <label>Pay With Card</label>
+                                    </div>
+                                    <div class=" kodchasan-bold fs-16">
+                                        <input wire:model.live='mode' type="radio" name="payment_method" value="paypal">
+                                        <label>Pay With Paypal</label>
+                                    </div>
+
+                                    <div class=" pt-2">
+                                        <button wire:click='checkOut' class="btn btn-primary">Check Out</button>
                                     </div>
                                 </div>
                             </div>

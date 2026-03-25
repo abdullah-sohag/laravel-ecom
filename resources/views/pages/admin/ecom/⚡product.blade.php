@@ -113,6 +113,8 @@ class extends Component
         $this->update = false;
     }
 
+ 
+
     public function add(){
         $this->category_id = $this->set_category_id;
         $this->validate();
@@ -148,7 +150,8 @@ class extends Component
         $this->set_category_id = $product->category->id;
         $this->popUp = true;
         $this->update = true;
-        
+
+        $this->dispatch("quill.load",  content: $this->description);
     }
 
     public function updateData(){
@@ -230,8 +233,8 @@ class extends Component
 };
 ?>
 
+
 <section>
-   
     <!-- page title -->
     <livewire:utility.admin.page_title name='Product' />
     <!-- -/page title -->
@@ -333,15 +336,32 @@ class extends Component
                             <p class=" text-danger fs-16 kodchasan-bold"> {{$message}} </p>
                             @enderror
                         </div>
-
-                        <div class="form-group">
+                        
+                        
+                        <div 
+                            wire:ignore
+                            x-data="{
+                                description: @entangle('description'),
+                                endpoint: null
+                            }"
+                            x-init="
+                                endpoint = new Quill($refs.quillEditor,{
+                                    theme:'snow'
+                                });
+                                endpoint.root.innerHTML = description;
+                                endpoint.on('text-change', function(){
+                                   description = endpoint.root.innerHTML; 
+                                });
+                            "
+                         class="form-group">
                             <label class=" kodchasan-regular fs-18">Discription</label>
-                            <textarea class="form-control" wire:model.live.blur='description' id="" cols="30"
-                                rows="5"></textarea>
+                            <div id="quilContent" x-ref="quillEditor">{!! $description !!}</div>    
+
+                              
                             @error('description')
                             <p class=" text-danger fs-16 kodchasan-bold"> {{$message}} </p>
                             @enderror
-                        </div>
+                        </div>                        
 
                         <div class="form-group">
                             <label class=" kodchasan-regular fs-18">Product Image</label>
@@ -548,8 +568,16 @@ class extends Component
 
 </section>
 
+<script>
+    let quilContent = document.querySelector('#quilContent .ql-editor');
+    document.addEventListener('quill.load',e=>{
+        quilContent.innerHTML = e.detail.content
+    })
+</script>
+
 <style>
     .popup{
         z-index: 4;
     }
 </style>
+

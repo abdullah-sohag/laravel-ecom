@@ -72,7 +72,7 @@ class User extends Authenticatable implements MustVerifyEmail
         
         static::creating(function($model){
            if(empty($model->uuid)){
-            $model->uuid = Str::uuid();
+                $model->uuid = Str::uuid();
            } 
         });
     }

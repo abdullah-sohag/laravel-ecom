@@ -20,7 +20,7 @@ class extends Component
     public $popup = false;
     public $update = false;
 
-    public $coupon_code, $coupon_type, $coupon_value, $cart_value, $expiry_date, $update_id;
+    public $coupon_code, $coupon_type, $coupon_value, $cart_value, $is_active, $expiry_date, $update_id;
 
     public function add(){
         $this->popup = true;
@@ -51,13 +51,15 @@ class extends Component
                 'coupon_value'=>$this->coupon_value,
                 'cart_value'=>$this->cart_value,
                 'expiry_date'=>$this->expiry_date,
+                'is_active'=>$this->is_active,
             ],
             [
                 'coupon_code'=>'required|unique:coupons',
                 'coupon_type'=>'required',
                 'coupon_value'=>'required',
                 'cart_value'=>'required',
-                'expiry_date'=>'required'
+                'expiry_date'=>'required',
+                'is_active'=>'required',
             ]
         );
 
@@ -68,6 +70,7 @@ class extends Component
         $new_coupon->coupon_type = $this->coupon_type;
         $new_coupon->coupon_value = $this->coupon_value;
         $new_coupon->cart_value = $this->cart_value;
+        $new_coupon->is_active = $this->is_active;
         $new_coupon->expiry_date = $this->expiry_date;
         $new_coupon->save();
 
@@ -86,6 +89,7 @@ class extends Component
         $this->coupon_type = $update_coupon->coupon_type;
         $this->coupon_value = $update_coupon->coupon_value;
         $this->cart_value = $update_coupon->cart_value;
+        $this->is_active = $update_coupon->is_active;
         $this->expiry_date = $update_coupon->expiry_date;
         
     }
@@ -98,13 +102,15 @@ class extends Component
             'coupon_value'=>$this->coupon_value,
             'cart_value'=>$this->cart_value,
             'expiry_date'=>$this->expiry_date,
+            'is_active'=>$this->is_active,
             ],
             [
             'coupon_code'=>['required',Rule::unique('coupons')->ignore($this->update_id)],
             'coupon_type'=>'required',
             'coupon_value'=>'required',
             'cart_value'=>'required',
-            'expiry_date'=>'required'
+            'expiry_date'=>'required',
+            'is_active'=>'required',
             ]
         );        
         $valid_check->validate();
@@ -115,6 +121,7 @@ class extends Component
          $update_coupon->coupon_value = $this->coupon_value;
          $update_coupon->cart_value = $this->cart_value;
          $update_coupon->expiry_date = $this->expiry_date;
+         $update_coupon->is_active = $this->is_active;
 
          $update_coupon->update();
          $this->update = false;
@@ -201,6 +208,18 @@ class extends Component
                         </div>
 
                         <div class="form-group p-2">
+                            <label class=" kodchasan-regular fs-18">Coupon Active Status</label>
+                            <select class="form-control" wire:model.live='is_active'>
+                                <option value="">select</option>
+                                <option value="0">Disable</option>
+                                <option value="1">Enable</option>
+                            </select>
+                            @error('is_active')
+                            <p class=" text-danger fs-16 kodchasan-bold"> {{$message}} </p>
+                            @enderror
+                        </div>
+
+                        <div class="form-group p-2">
                             <label class=" kodchasan-regular fs-18">Coupon Value</label>
                             <input type="number" class="form-control" wire:model.live.blur='coupon_value' placeholder="Coupon Value">
                             @error('coupon_value')
@@ -249,6 +268,7 @@ class extends Component
                         <th scope="col">Coupon Type</th>
                         <th scope="col">Coupon Value</th>
                         <th scope="col">Cart Value</th>
+                        <th scope="col">Active Status</th>
                         <th scope="col">Expire Date</th>
                         <th scope="col">action</th>
                     </tr>
@@ -267,6 +287,13 @@ class extends Component
                                 <td class=" primary-color"> {{$item->coupon_type}} </td>
                                 <td class=" primary-color"> {{$item->coupon_value}} </td>
                                 <td class=" primary-color"> {{$item->cart_value}} </td>
+                                <td class=" primary-color">
+                                    @if ($item->is_active)
+                                        <span>Enable</span>
+                                    @else
+                                        <span>Disable</span>
+                                    @endif
+                                </td>
                                 <td class=" primary-color"> {{$item->expiry_date}} </td>
                             
                                 <td class=" primary-color">
@@ -296,6 +323,13 @@ class extends Component
                             <td class=" primary-color"> {{$item->coupon_type}} </td>
                             <td class=" primary-color"> {{$item->coupon_value}} </td>
                             <td class=" primary-color"> {{$item->cart_value}} </td>
+                            <td class=" primary-color">
+                                @if ($item->is_active)
+                                <span>Enable</span>
+                                @else
+                                <span>Disable</span>
+                                @endif
+                            </td>
                             <td class=" primary-color"> {{$item->expiry_date}} </td>
                             
                             <td class=" primary-color">

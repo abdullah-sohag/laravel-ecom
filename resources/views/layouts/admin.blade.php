@@ -11,10 +11,12 @@
     <link rel="stylesheet" href="/css/splide.min.css" />
     <link rel="stylesheet" href="/css/style.css">
     <link rel="stylesheet" href="/css/dashboardStyle.css">
+    <link rel="stylesheet" href="/css/quill.snow.css">
 
     <script src="/js/splide.min.js"></script>
     <script src="/js/typed.umd.js"></script>
     <script src="/js/sweetalert2.all.min.js"></script>
+    <script src="/js/quill.js"></script>
 
     @livewireStyles
 </head>
