@@ -15,6 +15,7 @@ return new class extends Migration
             $table->id();
             $table->string('uuid')->unique();
             $table->bigInteger('user_id')->unsigned()->nullable();
+            $table->string('user_ip')->nullable();
             $table->decimal('subtotal');
             $table->decimal('discount')->default(0);
             $table->decimal('tax');
@@ -28,7 +29,7 @@ return new class extends Migration
             $table->string('zip');
             $table->string('state');
             $table->string('country');
-            $table->enum('status',['ordered','delivered','canceled'])->default('ordered');
+            $table->enum('status',['pending','processing','shipped','delivered','canceled'])->default('pending');
             $table->boolean('is_shipping_different')->default(false);
             $table->date('delivered_date')->nullable();
             $table->date('cancel_date')->nullable();

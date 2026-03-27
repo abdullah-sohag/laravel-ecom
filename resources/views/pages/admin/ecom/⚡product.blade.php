@@ -220,7 +220,7 @@ class extends Component
     #[Computed]
     public function result_result(){
         if (strlen($this->search) > 2) {
-            return Product::where('name','like','%'.$this->search.'%')->get();
+            return Product::where('name','like','%'.$this->search.'%')->paginate(6);
         
         }else {
             return [];
@@ -452,7 +452,7 @@ class extends Component
                                 <td><a wire:navigate href="{{route('product.single',$item->id)}}" class="btn primary-color"> {{$item->name}}
                                     </a></td>
                                 <td class=" primary-color"> {{$item->short_description}} </td>
-                                <td class=" primary-color"> {{$item->description}} </td>
+                                <td class=" primary-color"> {!! $item->description !!} </td>
                                 <td class=" primary-color">
                                     <div class="list_product_img">
                                         @if ($item->img)
@@ -503,7 +503,7 @@ class extends Component
                                 <th scope="row">{{$loop->index + 1}}</th>
                                 <td><a wire:navigate href="{{route('product.single',$item->id)}}" class="btn primary-color"> {{$item->name}} </a></td>
                                 <td class=" primary-color"> {{$item->short_description}} </td>
-                                <td class=" primary-color"> {{$item->description}} </td>
+                                <td class=" primary-color"> {!! $item->description !!} </td>
                                 <td class=" primary-color">
                                     <div class="list_product_img">
                                         @if ($item->img)

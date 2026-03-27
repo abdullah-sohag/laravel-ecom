@@ -439,7 +439,7 @@ new class extends Component
                                 <div
                                     class=" px-2 mt-2 kodchasan-regular primary-color secondary-bg d-flex justify-content-between">
                                     <b>Total</b>
-                                    <span>TK {{ShoppingCart::instance('default')->subtotal()}}</span>
+                                    <span class="amount">{{ShoppingCart::instance('default')->subtotal()}}</span>
                                 </div>
 
                                 <div class=" d-flex flex-column  gap-2 p-2">
@@ -489,6 +489,3 @@ new class extends Component
 
 </header>
 
-<style>
-   
-</style>

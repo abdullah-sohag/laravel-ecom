@@ -28,6 +28,7 @@ new class extends Component
     public $shoppingCart = '';
     public $is_on_sale_date;
     public $is_on_sale_status;
+    public $get_sku;
 
     public function attributes(){
         $arr = [];
@@ -174,7 +175,7 @@ new class extends Component
         $this->regular_price = $this->product->product2sku->max('regular_price');
 
         $sku = Sku::where('product_id',$this->product->id)->get();
-        
+        $this->get_sku = $sku;
         if (count($sku) == 1) {
             $F_sku = $sku->first();
             $this->product_sku_id = $F_sku?->id;
@@ -227,12 +228,31 @@ new class extends Component
 
     }
 
+    public function orderBtn(){
+        if (count($this->get_sku)==1) {
+            ShoppingCart::add(
+                [
+                'id'=>$this->get_sku->first()->id,
+                'name'=>$this->product->name,
+                'qty'=>$this->quantity,
+                'price'=>($this->get_sku->first()->sales_price > 0 && $this->is_on_sale_date && $this->is_on_sale_status) ?
+                $this->get_sku->first()->sales_price:$this->get_sku->first()->regular_price,
+                'options'=>['product_id'=>$this->product->id,'slug'=>$this->product->slug,'sku'=>$this->get_sku->first()->SKU,'img'=>$this->product->img,'attr'=>[]],
+                'weight'=>$this->get_sku->first()->weight
+                
+                ]
+            );
+        return redirect()->route('checkout');
+        }
+    }
+
     
     
 };
 ?>
 
-<main>
+<main class="secondary-bg pb-5 pb-lg-0 default">
+    @push('D_title') - {{$product->name}} @endpush
     <!--  product details -->
     <section class=" py-2">
         <div class="container">
@@ -381,13 +401,13 @@ new class extends Component
                         @if ($this->product?->product2sku->count()==1)
                             @if ($this->product?->product2sku->first()->sales_price > 0 && $this->is_on_sale_date && $this->is_on_sale_status)
                                 <div class="d-flex gap-3 my-1">
-                                    <span class="kodchasan-semibold h2 text-decoration-line-through">TK
+                                    <span class="kodchasan-semibold h2 text-decoration-line-through amount">
                                         {{$this->product?->product2sku->first()->regular_price}}</span>
-                                    <span class="kodchasan-bold h2">TK {{$this->product?->product2sku->first()->sales_price}}</span>
+                                    <span class="kodchasan-bold h2 amount">{{$this->product?->product2sku->first()->sales_price}}</span>
                                 </div>
                             @else
                                 <div class="d-flex gap-3 my-1">
-                                    <span class="kodchasan-bold h2">TK {{$this->product?->product2sku->first()->regular_price}}</span>
+                                    <span class="kodchasan-bold h2 amount">{{$this->product?->product2sku->first()->regular_price}}</span>
                                 </div>
                             @endif
                             
@@ -395,27 +415,27 @@ new class extends Component
                             @if ($this->product_sku)
                                 @if ($this->sales_price > 0 && $this->is_on_sale_date && $this->is_on_sale_status)
                                     <div class="d-flex gap-3 my-1">
-                                        <span class="kodchasan-semibold h2 text-decoration-line-through">TK
+                                        <span class="kodchasan-semibold h2 text-decoration-line-through amount">
                                             {{$this->regular_price}}</span>
-                                        <span class="kodchasan-bold h2">TK {{$this->sales_price}}</span>
+                                        <span class="kodchasan-bold h2 amount">{{$this->sales_price}}</span>
                                     </div>
                                 @else
                                     <div class="d-flex gap-3 my-1">
-                                         <span class="kodchasan-bold h2">TK {{$this->regular_price}}</span>
+                                         <span class="kodchasan-bold h2 amount">{{$this->regular_price}}</span>
                                     </div>
                                 @endif
                                 
                             @else
                                 @if ($this->product?->product2sku->max('sales_price') > 0 && $this->is_on_sale_date && $this->is_on_sale_status)
                                     <div class="d-flex gap-3 my-1">
-                                        <span class="kodchasan-semibold h2 text-decoration-line-through">TK
+                                        <span class="kodchasan-semibold h2 text-decoration-line-through amount">
                                             {{$this->product?->product2sku->min('regular_price')}} -
                                             {{$this->product?->product2sku->max('regular_price')}}</span>
-                                        <span class="kodchasan-bold h2">TK {{$this->product?->product2sku->min('sales_price')}} -
+                                        <span class="kodchasan-bold h2 amount">{{$this->product?->product2sku->min('sales_price')}} -
                                             {{$this->product?->product2sku->max('sales_price')}}</span>
                                     </div>
                                 @else
-                                    <span class="kodchasan-bold h2">TK {{$this->product?->product2sku->min('regular_price')}} -
+                                    <span class="kodchasan-bold h2 amount">{{$this->product?->product2sku->min('regular_price')}} -
                                         {{$this->product?->product2sku->max('regular_price')}}</span>
                                 @endif
                                 
@@ -549,11 +569,14 @@ new class extends Component
                                 </button>
                             </div>
     
+                            @if (count($this->get_sku)==1)
                             <div class="my-3">
-                                <button class="btn primary-bg secondary-color kodchasan-bold fs-16 px-4">
-                                    By Now
+                                <button wire:click='orderBtn' class="btn primary-bg secondary-color kodchasan-bold fs-16 px-4">
+                                    Buy Now
                                 </button>
                             </div>
+                            @endif
+                            
                         </div>
                     </div>
     
@@ -577,7 +600,7 @@ new class extends Component
                             <span class="kodchasan-medium fs-20">Description</span>
                         </div>
                         <div class="discription_content disc_hide_content kodchasan-regular fs-18 mt-2">
-                            {{$product->description}}
+                            {!! $product->description !!}
                         </div>
                     </div>
     
@@ -587,6 +610,7 @@ new class extends Component
                             <span class="kodchasan-medium fs-20">Terms and Conditions</span>
                         </div>
                         <div class="discription_content disc_hide_content kodchasan-regular fs-18 mt-2">
+                            
                             <p>
                                 Dear Customer, we try our best from our end to provide you
                                 the best customer experience.
@@ -612,6 +636,7 @@ new class extends Component
                                 provide your issue details after selecting the proper issue
                                 section in our Report Issue Section.
                             </p>
+                            
                         </div>
                     </div>
                 </div>
@@ -622,7 +647,7 @@ new class extends Component
     <script>
         function checkDisc(e) {
               e.parentElement.children[1].classList.toggle("disc_hide_content");
-              console.log(e.parentElement.children[1]);
+            //   console.log(e.parentElement.children[1]);
             }
     </script>
     <!-- product discription -->

@@ -80,9 +80,10 @@ new class extends Component
     public function coupon_applay(){
         if ($this->useCoupon && $this->couponCode) {
 
-            if ($coupon = coupon::where('is_active',1)->where('coupon_code',$this->couponCode)->first()) {
+            if ($coupon = coupon::where('is_active',true)->where('coupon_code',$this->couponCode)->first()) {
                 if (strtotime(Carbon::now()->format('Y-m-d')) <= strtotime($coupon->expiry_date)) {
-                    if ($coupon->cart_value <= ShoppingCart::instance('default')->total()) {
+                    if ($coupon->cart_value <= (int)ShoppingCart::instance('default')->total()) {
+                        
                         if ($coupon->coupon_type == 'flat') {
                             $this->discount_session($coupon->coupon_code,$coupon->coupon_type,$coupon->coupon_value,$coupon->cart_value,$coupon->coupon_value);
                         } else {
@@ -228,7 +229,7 @@ new class extends Component
                     
                         <div class=" flex-md-column gap-2 primary-color fs-16 kodchasan-regular d-flex justify-content-between">
                             <b class=" ">Price</b>
-                            <span>Tk {{$item->price}}</span>
+                            <span class="amount">{{$item->price}}</span>
                         </div>
                     
                         <div
@@ -243,7 +244,7 @@ new class extends Component
                     
                         <div class=" flex-md-column gap-2 primary-color fs-16 kodchasan-regular d-flex justify-content-between">
                             <b class=" ">Subtotal</b>
-                            <span>Tk {{$item->subtotal()}}</span>
+                            <span class="amount">{{$item->subtotal()}}</span>
                         </div>
                     
                     </div>
@@ -270,7 +271,7 @@ new class extends Component
                             <div
                                 class=" d-flex justify-content-between kodchasan-medium fs-18 border-bottom border-1 border-info">
                                 <span>Sub total</span>
-                                <span>TK {{ShoppingCart::instance('default')->subtotal()}}</span>
+                                <span class="amount">{{ShoppingCart::instance('default')->subtotal()}}</span>
                             </div>
 
                             @if ($this->discount)
@@ -285,12 +286,12 @@ new class extends Component
                                             <button wire:click='remove_coupon' class="btn">Remove coupon</button>
                                         </div>
                                     </div>
-                                    <span>TK {{number_format($this->discount,2)}}</span>
+                                    <span class="amount">{{number_format($this->discount,2)}}</span>
                                 </div>
                                 
                                 <div class=" d-flex justify-content-between kodchasan-medium fs-18 border-bottom border-1 border-info">
                                     <span>Total after discount</span>
-                                    <span>TK {{number_format((ShoppingCart::instance('default')->total() - $this->discount),2)}}</span>
+                                    <span class="amount">{{number_format((ShoppingCart::instance('default')->total() - $this->discount),2)}}</span>
                                 </div>
                             @else
                                 
@@ -317,7 +318,7 @@ new class extends Component
                                 <div
                                     class=" d-flex justify-content-between kodchasan-medium fs-18 border-bottom border-1 border-info">
                                     <span>Total</span>
-                                    <span>TK {{ShoppingCart::instance('default')->total()}}</span>
+                                    <span class="amount">{{ShoppingCart::instance('default')->total()}}</span>
                                 </div>
                             @endif
 

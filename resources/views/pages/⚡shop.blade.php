@@ -23,11 +23,19 @@ new class extends Component
         })->distinct()->pluck('value');
     }
 
+    public $colorList = [];
+    public function colors(){
+        return Product_attribute_sku::whereHas('product_attribute',function($q){
+            $q->where('name','color');
+        })->distinct()->pluck('value');
+    }
+
     public $brand_id = [];
     public function brands(){
         return Product_Brand::all();
     }
 
+    public $search;
     public $sortPrice = '';
     public $max_price;
     public $min_price;
@@ -123,6 +131,10 @@ new class extends Component
     public function products(){
         
         return Product::where('isActive','1')
+        ->when($this->search,function($q){
+            $q->where('name','like','%'.$this->search.'%');
+        
+        })
         ->when($this->brand_id,function($q){
             $q->whereIn('brand_id',$this->brand_id);
             $this->resetPage();
@@ -132,11 +144,18 @@ new class extends Component
             $this->resetPage();
         })
         ->whereHas('product2sku',function($q){
-            $q->whereBetween('regular_price',[$this->min_price,$this->max_price]);            
+            $q->where('quantity','>',2)
+            ->whereBetween('regular_price',[$this->min_price,$this->max_price]);            
         })
         ->when($this->sizeList,function($q){
             $q->whereHas('product2attribute2sku',function($p){
                 $p->whereIn('value',$this->sizeList);
+                $this->resetPage();
+            });
+        })
+        ->when($this->colorList,function($q){
+            $q->whereHas('product2attribute2sku',function($p){
+                $p->whereIn('value',$this->colorList);
                 $this->resetPage();
             });
         })
@@ -157,6 +176,8 @@ new class extends Component
 ?>
 
 <main class="secondary-bg pb-5 pb-lg-0 default">
+
+    
     <!-- page Head -->
     <section class="container-fluid text-center py-5 primary-color">
         <div class="kodchasan-regular h2">All Brands</div>
@@ -174,6 +195,14 @@ new class extends Component
                 <!-- shop sideer -->
                 <div class="col-md-3">
                     <div class="d-flex flex-column gap-2">
+
+                        {{-- search --}}
+                        <div class=" py-2 mt-2">
+                            <div>
+                                <input type="search" wire:model.live.debounce.700ms='search' placeholder="Search by product name">
+                            </div>
+                        </div>
+                        {{-- search --}}
 
                         <!-- price range -->
                         <div class="filter_content secondary-bg primary-color shadow">
@@ -219,6 +248,8 @@ new class extends Component
                             </div>
                         </div>
                         <!-- -/ price range -->
+
+                        
 
                         <!-- Brand -->
                         <div class="filter_content secondary-bg primary-color shadow">
@@ -308,6 +339,30 @@ new class extends Component
                             </div>
                         </div>
                         <!-- -/ size -->
+
+                        <!-- color -->
+                        <div class="filter_content secondary-bg primary-color shadow">
+                            <div
+                                class="filter_head d-flex justify-content-between align-items-center border-1 border-bottom border-info">
+                                <span class="kodchasan-bold h4">Color</span>
+                                <button onclick="showItem(this)" class="btn primary-color fs-18 fw-bold d-md-none">
+                                    <span>+</span>
+                                    <span class="d-hide">-</span>
+                                </button>
+                            </div>
+                            <div class="filter_items filters_items_hide d-flex flex-row flex-wrap gap-3">
+                                @foreach ($this->colors() as $item)
+                                    
+                                <div class="d-flex gap-2 kodchasan-semibold">
+                                    <input type="checkbox" wire:model.live='colorList' value="{{$item}}" >
+                                    <label style="background-color: {{$item}}; width: 15px; height: 15px;" class="fs-16 text-capitalize"> </label>
+                                </div>
+                                @endforeach
+
+                                
+                            </div>
+                        </div>
+                        <!-- -/ color -->
 
                     </div>
                 </div>

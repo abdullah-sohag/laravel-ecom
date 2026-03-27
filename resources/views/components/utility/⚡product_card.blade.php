@@ -5,6 +5,8 @@ use Livewire\Attributes\Lazy;
 
 use App\Models\Product_attribute;
 use App\Models\Product_attribute_sku;
+use App\Models\Sku;
+use App\Models\Product;
 use App\Models\on_sale;
 use Soap\ShoppingCart\Facades\ShoppingCart;
 use Carbon\Carbon;
@@ -17,10 +19,12 @@ new class extends Component
     public $brand;
     public $name;
     public $sku;
+    public $slug;
     public $product_link;     
     public $wishListInc = '';
     public $is_on_sale_date;
     public $is_on_sale_status;
+    public $cartIMg;
 
     public function add_remove_wishList(){
         $cart = ShoppingCart::instance('wishlist');
@@ -44,9 +48,31 @@ new class extends Component
         $on_sale = on_sale::first();
         $this->is_on_sale_date = strtotime($on_sale?->sale_date)>strtotime(Carbon::now());
         $this->is_on_sale_status = $on_sale?->status;
-        
+
+        $product = Product::find($this->id);
+        $this->slug = $product?->slug;
+        $this->cartIMg = $product?->img;
     }
 
+    public function orderBtn(){
+        if (count($this->sku)==1) {
+            ShoppingCart::add(
+                [
+                    'id'=>$this->sku->first()->id,
+                    'name'=>$this->name,
+                    'qty'=>1,
+                    'price'=>($this->sku->first()->sales_price > 0 && $this->is_on_sale_date && $this->is_on_sale_status) ?
+                    $this->sku->first()->sales_price:$this->sku->first()->regular_price,
+                    'options'=>['product_id'=>$this->id,'slug'=>$this->slug,'sku'=>$this->sku->first()->SKU,'img'=>$this->cartIMg,'attr'=>[]],
+                    'weight'=>$this->sku->first()->weight
+                
+                ]
+            );
+            return redirect()->route('checkout');
+        }
+    }
+
+   
     
     #[Computed]
     public function size(){
@@ -80,7 +106,7 @@ new class extends Component
 ?>
 <div class="">
 
-
+    <button wire:click='check'>ok</button>
     @island
     @placeholder
     <div class=" w-100 h-100">
@@ -160,11 +186,11 @@ new class extends Component
                                 class=" kodchasan-medium"
                                 @endif
                                 >
-                                TK {{$sku->min('regular_price')}} - {{$sku->max('regular_price')}}
+                                 <span class="amount">{{$sku->min('regular_price')}} - {{$sku->max('regular_price')}}</span>
                             </span>
-                            <span class="accent-color kodchasan-medium">TK {{$sku->min('sales_price')}} - {{$sku->max('sales_price')}}</span>
+                            <span class="accent-color kodchasan-medium amount"> {{$sku->min('sales_price')}} - {{$sku->max('sales_price')}}</span>
                         @else
-                            <span class="accent-color kodchasan-medium">TK {{$sku->min('regular_price')}} - {{$sku->max('regular_price')}}</span>
+                            <span class="accent-color kodchasan-medium amount"> {{$sku->min('regular_price')}} - {{$sku->max('regular_price')}}</span>
                         @endif
                         
                     </div>
@@ -179,11 +205,11 @@ new class extends Component
                             class=" kodchasan-medium"
                             @endif
                             >
-                            TK {{$sku->first()?->regular_price}}
+                             <span class="amount">{{$sku->first()?->regular_price}}</span>
                         </span>
-                        <span class="accent-color kodchasan-medium">TK {{$sku->first()?->sales_price}}</span>
+                        <span class="accent-color kodchasan-medium amount">{{$sku->first()?->sales_price}}</span>
                     @else
-                        <span class="accent-color kodchasan-medium">TK {{$sku->first()?->regular_price}}</span>
+                        <span class="accent-color kodchasan-medium amount">{{$sku->first()?->regular_price}}</span>
                     @endif
                      
                 </div>
@@ -192,17 +218,21 @@ new class extends Component
                 
             @endif
 
-            <div class="action_buttons center-flex py-2">
-                <a class="un-link primary-color py-2 px-3 bg-info kodchasan-bold text-uppercase d-inline-block"
+            <div class="action_buttons center-flex py-2 gap-2">
+                <a class="un-link primary-color py-2 px-3 bg-info kodchasan-bold text-uppercase d-inline-block btn"
                     href="{{$product_link}}">shop
                     now</a>
+
+                    @if ($sku && count($sku)==1)                        
+                        <button wire:click='orderBtn' class="btn btn-outline-success">Buy Now</button>
+                    @endif
             </div>
 
             <div class="product_colors center-flex gap-2">
 
                 @foreach ($this->color() as $item)
 
-                <span class="Product_colors d-inline-block rounded-circle pointer" style="background-color: {{$item}};"
+                    <span class="Product_colors d-inline-block rounded-circle pointer" style="background-color: {{$item}};"
                     wire:key='{{$loop->index}}'></span>
                 @endforeach
 

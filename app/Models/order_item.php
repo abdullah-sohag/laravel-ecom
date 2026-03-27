@@ -13,4 +13,10 @@ class order_item extends Model
     public function order(){
         return $this->belongsTo(order::class);
     }
+    public function product(){
+        return $this->belongsTo(Product::class);
+    }
+    public function sku(){
+        return $this->belongsTo(Sku::class);
+    }
 }

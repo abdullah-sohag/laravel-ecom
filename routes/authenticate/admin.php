@@ -13,6 +13,9 @@ Route::livewire('/admin/service-area', 'pages::admin.ecom.service_area')->name('
 Route::livewire('/admin/service-area-state/{id}', 'pages::admin.ecom.service_area_state')->name('service.area.state');
 Route::livewire('/admin/shippings/{id}', 'pages::admin.ecom.shipping')->name('shippings');
 
+Route::livewire('/admin/orders', 'pages::admin.ecom.orde_list')->name('orders');
+Route::livewire('/admin/orders-details/{uid}', 'pages::admin.ecom.orde_details')->name('orders.details');
+
 Route::livewire('/admin/slider-banner', 'pages::admin.appearance.slide_baner')->name('slider.baner');
 Route::livewire('/admin/promotion-banner', 'pages::admin.appearance.promotion_baner')->name('promotion.baner');
 Route::livewire('/admin/footer-images', 'pages::admin.appearance.footer.gallery_images')->name('footer.gallery');

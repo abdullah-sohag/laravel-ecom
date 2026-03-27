@@ -13,6 +13,7 @@ use App\Models\transaction;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Computed;
+use Illuminate\Support\Facades\Request;
 
 new class extends Component
 {
@@ -20,7 +21,7 @@ new class extends Component
     public $discount;
     public $shipping_country, $shipping_state, $shipping_town, $shipping_zip_code, $shipping_address, $shipping_name, $shipping_contactNo, $shipping_email;
     public $billing_name, $billing_mail, $billing_phone, $billing_address, $billing_zip, $billing_country, $billing_state, $billing_city;
-    public $shippingCharge;
+    public $shippingMethod,$cartAmontFree,$shippingWeightClass,$unitChargeShipping,$shippingCharge;
     public $mode;
 
     public function shippingAddressChange(){
@@ -57,12 +58,13 @@ new class extends Component
         if (auth()->user()) {
            $order->user_id = auth()->user()->id;
         }
+        $order->user_ip = Request::ip();
         $order->subtotal = ShoppingCart::instance('default')->subtotal();
         $order->discount = $this->discount;
         $order->tax = ShoppingCart::instance('default')->tax();
         $order->shipping_cost = number_format($this->shippingCharge,2);
-        $order->total = number_format((ShoppingCart::instance('default')->total() + $this->shippingCharge -
-        $this->discount),2);
+        $order->total = ((int)ShoppingCart::instance('default')->total() + $this->shippingCharge -
+        $this->discount);
 
         if ($this->isBillingAddress) {
 
@@ -88,7 +90,7 @@ new class extends Component
             $order->country = $this->shipping_country;
             $order->is_shipping_different = false;
         }        
-        $order->status = 'ordered';
+        $order->status = 'pending';
         $order->save();
 
         foreach (ShoppingCart::instance('default')->content() as $item) {
@@ -155,28 +157,41 @@ new class extends Component
             $shippingMethod = f_shipping_methods::where('state_id',$sate_id)->first();
             
             if ($shippingMethod?->is_weight_class) { 
-                $shippingWeightClass = w_shipping_methods::where('state_id',$sate_id)->orderBY('charge','ASC')->get();               
-                if ($shippingWeightClass->count()>0) {
+                $this->shippingWeightClass = w_shipping_methods::where('state_id',$sate_id)->orderBY('charge','ASC')->get();               
+                if ($this->shippingWeightClass->count()>0) { 
+                    //weight class shipping
+                    $this->shippingMethod = 'Weight';
                     $cartWeight = ShoppingCart::instance('default')->weight();
                     $i = 0;
                     $coutinueLoop = true;
                     do {
                         
-                        if ($cartWeight <= $shippingWeightClass[$i]->weight) {
-                            $this->shippingCharge = $shippingWeightClass[$i]->charge;
+                        if ($cartWeight <= $this->shippingWeightClass[$i]->weight) {
+                            $this->shippingCharge = number_format($this->shippingWeightClass[$i]->charge,2);
                             $coutinueLoop = false;
                         }
                         $i++;
-                    } while ($i <= $shippingWeightClass->count() && $coutinueLoop);
+                    } while ($i <= $this->shippingWeightClass->count() && $coutinueLoop);
                 }
             }elseif ($shippingMethod?->cart_amount > 0 && ShoppingCart::instance('default')->subtotal() >= $shippingMethod->cart_amount) {
-                $this->shippingCharge = 0;
+                //free shipping condition on order amount
+                $this->shippingMethod = 'conditionalFree';
+                $this->cartAmontFree = $shippingMethod->cart_amount;
+                $this->shippingCharge = number_format(0,2);
             }elseif ($shippingMethod?->charge > 0 && !$shippingMethod->qty) {
-                $this->shippingCharge = $shippingMethod->charge;
+                //flat rate shipping
+                $this->shippingMethod = 'flatRate';
+                $this->unitChargeShipping = $shippingMethod->charge;
+                $this->shippingCharge = number_format($shippingMethod->charge,2);
             }elseif ($shippingMethod?->charge > 0 && $shippingMethod->qty) {
-                $this->shippingCharge = ($shippingMethod->charge * ShoppingCart::instance('default')->count());
+                //per quantity flat rate
+                $this->shippingMethod = 'perItem';
+                $this->unitChargeShipping = $shippingMethod->charge;
+                $this->shippingCharge = number_format($shippingMethod->charge * ShoppingCart::instance('default')->count(),2);
             }else {
-                $this->shippingCharge = 0;
+                //free shipping
+                $this->shippingMethod = 'Free';
+                $this->shippingCharge = number_format(0,2);
             }
 
             $this->shipping_country = service_country::find(session()->get('shippingAddress_')['country'])->country_name;
@@ -215,7 +230,7 @@ new class extends Component
                         </div>
     
                         @foreach (ShoppingCart::instance('default')->content() as $item)                           
-                            <div class=" d-flex gap-2 justify-content-between shadow mb-1">
+                            <div class=" d-flex gap-2 justify-content-between shadow mb-1 p-1 rounded">
                                 <div class=" d-flex gap-1">
                                     <div class="checkout_product_img">
                                         <img class=" img-full" src="{{route('img',$item->options->img)}}" alt="">
@@ -224,11 +239,11 @@ new class extends Component
                                         <a class=" un-link kodchasan-bold fs-14 primary-color" href="{{route('product.details',$item->options->slug.'/'.$item->options->sku)}}">{{$item->name}}</a>
         
                                         <div class=" kodchasan-bold fs-16">
-                                            <span>Tk {{$item->price}}</span> * <span>{{$item->qty}}</span>
+                                            <span class="amount">{{$item->price}}</span> * <span>{{$item->qty}}</span>
                                         </div>
                                     </div>
                                 </div>
-                                <div class=" kodchasan-bold fs-18">TK {{$item->subtotal()}}</div>
+                                <div class=" kodchasan-bold fs-18"><span class="amount">{{$item->subtotal()}}</span></div>
                             </div>
                         @endforeach
     
@@ -236,12 +251,12 @@ new class extends Component
                         <div
                             class=" primary-color kodchasan-bold d-flex justify-content-between fs-18 border-bottom border-1 border-info">
                             <b>Sub total</b>
-                            <b>TK {{ShoppingCart::instance('default')->subtotal()}}</b>
+                            <b> <span class="amount">{{ShoppingCart::instance('default')->subtotal()}}</span></b>
                         </div>
 
                         <div class=" primary-color kodchasan-bold d-flex justify-content-between fs-18 border-bottom border-1 border-info">
                             <span>Discount</span>
-                            <span>TK {{$this->discount}}</span>
+                            <span class="amount">{{$this->discount}}</span>
                         </div>
                         
                         <div
@@ -253,24 +268,43 @@ new class extends Component
                         <div
                             class=" my-1 primary-color kodchasan-bold d-flex justify-content-between fs-18 align-items-center border-bottom border-1 border-info">
                             <span>Shipping</span>
-                            <span>{{number_format($this->shippingCharge,2)}}</span>
+                            <span class="amount">{{number_format($this->shippingCharge,2)}}</span>
                         </div>
 
                         @if (session()->has('coupon_'))
                             <div
                                 class=" my-1 primary-color kodchasan-bold d-flex justify-content-between fs-18 align-items-center border-bottom border-1 border-info">
                                 <span>Total</span>
-                                <span>TK {{number_format((ShoppingCart::instance('default')->total() + $this->shippingCharge - $this->discount),2)}}</span>
+                                <span class="amount">{{number_format(((int)ShoppingCart::instance('default')->total() + (int)$this->shippingCharge - (int)$this->discount),2)}}</span>
                             </div>
                         @else                            
                             <div
                                 class=" my-1 primary-color kodchasan-bold d-flex justify-content-between fs-18 align-items-center border-bottom border-1 border-info">
                                 <span>Total</span>
-                                <span>TK {{number_format((ShoppingCart::instance('default')->total() + $this->shippingCharge),2)}}</span>
+                                <span class="amount">{{number_format(((int)ShoppingCart::instance('default')->total() + (int)$this->shippingCharge),2)}}</span>
                             </div>
                         @endif
     
     
+                    </div>
+
+                    <div class=" pt-2">
+                        <p>Shipping</p>
+                        @if ($shippingMethod == 'Free')
+                            <p>Free shipping</p>
+                        @elseif($shippingMethod == 'perItem')
+                            <p>Shipping Per item * <span class="amount">{{$this->unitChargeShipping}}</span></p>
+                        @elseif($shippingMethod == 'flatRate')
+                            <p>Shipping Flat rate * <span class="amount">{{$this->unitChargeShipping}}</span></p>
+                        @elseif($shippingMethod == 'conditionalFree')
+                            <p>Order amount <span class="amount">{{$cartAmontFree}}</span> or more The shipping charge is free</p>
+                        @elseif($shippingMethod == 'Weight')
+                            <ul>
+                            @foreach ($shippingWeightClass as $item)
+                                <li>Weight {{$item->weight}}KG shipping cost <span class=" amount">{{$item->charge}}</span></li>
+                            @endforeach
+                            </ul>
+                        @endif
                     </div>
                 </div>
     

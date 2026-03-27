@@ -8,11 +8,14 @@ use App\Models\Product;
 use App\Models\on_sale;
 use App\Models\Product_Brand;
 use Livewire\Attributes\On;
+use Livewire\Attributes\Title;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Request;
 
 new class extends Component
 {
+    
+    
     public $slide_baner, $category,$promotion_baner, $brands, $select_brand, $on_sale_date, $is_on_sale_date, $is_on_sale_status;
 
     public function brandSelect($id){
@@ -61,6 +64,9 @@ new class extends Component
     public function latest_product(){
         return Product::where('isActive','1')
         ->orderBy('created_at','DESC')
+        ->whereHas('product2sku',function($q){
+            $q->where('quantity','>',2);
+        })
         ->when($this->select_brand,function($q){
             $q->where('brand_id',$this->select_brand);
         })
@@ -75,7 +81,7 @@ new class extends Component
         if ($this->is_on_sale_date && $this->is_on_sale_status) {
             return Product::where('isActive','1')
             ->whereHas('product2sku',function($q){
-            $q->where('sales_price', '>', 0);
+                $q->where('sales_price', '>', 0);
             })
             ->inRandomOrder()
             ->get()
@@ -87,11 +93,6 @@ new class extends Component
         
         
     }
-
-   public function check(){
-    $a = Request::ip();
-    dd($a);
-   }
 
 
 };

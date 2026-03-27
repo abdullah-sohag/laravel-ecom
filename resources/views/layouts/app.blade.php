@@ -5,7 +5,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>{{ $title ?? config('app.name') }}</title>
+    <title>{{ $title ?? config('app.name') }} @stack('D_title')</title>
     <link rel="stylesheet" href="/css/bootstrap.min.css">
     <link rel="stylesheet" href="/css/sweetalert2.min.css" />
     <link rel="stylesheet" href="/css/splide.min.css" />
@@ -16,6 +16,12 @@
 
     @livewireStyles
 </head>
+
+<style>
+    .amount::before {
+        content: 'TK ';
+    }
+</style>
 
 <body class="theme position-relative">
     <!-- up layer -->
