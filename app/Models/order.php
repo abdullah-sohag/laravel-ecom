@@ -11,7 +11,7 @@ class order extends Model
     use HasFactory;
     protected $table = 'orders';
 
-    public function users(){
+    public function user(){
         return $this->belongsTo(User::class);
     }
 

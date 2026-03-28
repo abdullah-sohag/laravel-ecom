@@ -22,6 +22,7 @@ new class extends Component
     public $slug;
     public $product_link;     
     public $wishListInc = '';
+    public $cartInc = '';
     public $is_on_sale_date;
     public $is_on_sale_status;
     public $cartIMg;
@@ -38,9 +39,45 @@ new class extends Component
        $this->dispatch('wishlist-counter'); 
     }
 
+    public function add_remove_cart(){
+        $cart = ShoppingCart::instance('default');
+        if ($this->cartInc) {
+           $cart->remove($this->cartInc);
+            $this->cartInc = '';
+        } else {
+            $cart->add(
+                [
+                'id'=>$this->sku->first()->id,
+                'name'=>$this->name,
+                'qty'=>1,
+                'price'=>($this->sku->first()->sales_price > 0 && $this->is_on_sale_date && $this->is_on_sale_status) ?
+                $this->sku->first()->sales_price:$this->sku->first()->regular_price,
+                'options'=>['product_id'=>$this->id,'slug'=>$this->slug,'sku'=>$this->sku->first()->SKU,'img'=>$this->cartIMg,'attr'=>[]],
+                'weight'=>$this->sku->first()->weight
+                
+                ]
+            );
+
+            $this->cartInc = $cart->search(function($cartItem,$rowId){return $cartItem->id == $this->sku->first()->id;})->first()->rowId;;
+        }
+        $this->dispatch('cart-counter');
+        
+    }
+
+    public function check(){        
+        $cart = ShoppingCart::instance('default')->content();
+        $hasCart = $cart->search(function($cartItem,$rowId){return $cartItem->id == $this->sku->first()->id;});
+        dd($hasCart);
+    }
+
     public function mount(){
-        $cart = ShoppingCart::instance('wishlist');
-        $hasItem = $cart->search(function($cartItem,$rowId){return $cartItem->id == $this->id;});
+        if ($this->sku && count($this->sku)==1) {
+            $cart = ShoppingCart::instance('default')->content();
+            $this->cartInc = $cart->search(function($cartItem,$rowId){return $cartItem->id == $this->sku->first()->id;});
+        }
+
+        $wish = ShoppingCart::instance('wishlist');
+        $hasItem = $wish->search(function($cartItem,$rowId){return $cartItem->id == $this->id;});
         if ($hasItem->first()) {
             $this->wishListInc = $hasItem->first()->rowId;
         }
@@ -106,7 +143,6 @@ new class extends Component
 ?>
 <div class="">
 
-    <button wire:click='check'>ok</button>
     @island
     @placeholder
     <div class=" w-100 h-100">
@@ -116,6 +152,36 @@ new class extends Component
     <div class="product_card">
         <div class="card_img position-relative">
             <img class="img-full" src="{{$this->img}}" alt="{{$name}}" />
+
+            @if ($sku && count($sku)==1)                
+                <span wire:click='add_remove_cart' class="cart_icon d-inline-block pointer position-absolute">
+                    @if ($this->cartInc)                    
+                        <svg width="100%" height="100%" viewBox="0 0 576 512">
+                            <path
+                                style="
+                                                fill: var(--accent-color);
+                                                stroke: var(--accent-color);
+                                                stroke-linecap: round;
+                                                stroke-linejoin: round;
+                                                stroke-width: 32px;
+                                            "
+                                d="M504.717 320H211.572l6.545 32h268.418c15.401 0 26.816 14.301 23.403 29.319l-5.517 24.276C523.112 414.668 536 433.828 536 456c0 31.202-25.519 56.444-56.824 55.994-29.823-.429-54.35-24.631-55.155-54.447-.44-16.287 6.085-31.049 16.803-41.548H231.176C241.553 426.165 248 440.326 248 456c0 31.813-26.528 57.431-58.67 55.938-28.54-1.325-51.751-24.385-53.251-52.917-1.158-22.034 10.436-41.455 28.051-51.586L93.883 64H24C10.745 64 0 53.255 0 40V24C0 10.745 10.745 0 24 0h102.529c11.401 0 21.228 8.021 23.513 19.19L159.208 64H551.99c15.401 0 26.816 14.301 23.403 29.319l-47.273 208C525.637 312.246 515.923 320 504.717 320zM408 168h-48v-40c0-8.837-7.163-16-16-16h-16c-8.837 0-16 7.163-16 16v40h-48c-8.837 0-16 7.163-16 16v16c0 8.837 7.163 16 16 16h48v40c0 8.837 7.163 16 16 16h16c8.837 0 16-7.163 16-16v-40h48c8.837 0 16-7.163 16-16v-16c0-8.837-7.163-16-16-16z" />
+                        </svg>
+                    @else
+                        <svg width="100%" height="100%" viewBox="0 0 576 512">
+                            <path
+                                style="
+                                                fill: none;
+                                                stroke: var(--accent-color);
+                                                stroke-linecap: round;
+                                                stroke-linejoin: round;
+                                                stroke-width: 32px;
+                                            "
+                                d="M504.717 320H211.572l6.545 32h268.418c15.401 0 26.816 14.301 23.403 29.319l-5.517 24.276C523.112 414.668 536 433.828 536 456c0 31.202-25.519 56.444-56.824 55.994-29.823-.429-54.35-24.631-55.155-54.447-.44-16.287 6.085-31.049 16.803-41.548H231.176C241.553 426.165 248 440.326 248 456c0 31.813-26.528 57.431-58.67 55.938-28.54-1.325-51.751-24.385-53.251-52.917-1.158-22.034 10.436-41.455 28.051-51.586L93.883 64H24C10.745 64 0 53.255 0 40V24C0 10.745 10.745 0 24 0h102.529c11.401 0 21.228 8.021 23.513 19.19L159.208 64H551.99c15.401 0 26.816 14.301 23.403 29.319l-47.273 208C525.637 312.246 515.923 320 504.717 320zM408 168h-48v-40c0-8.837-7.163-16-16-16h-16c-8.837 0-16 7.163-16 16v40h-48c-8.837 0-16 7.163-16 16v16c0 8.837 7.163 16 16 16h48v40c0 8.837 7.163 16 16 16h16c8.837 0 16-7.163 16-16v-40h48c8.837 0 16-7.163 16-16v-16c0-8.837-7.163-16-16-16z" />
+                        </svg>                    
+                    @endif
+                </span>
+            @endif
 
             <span wire:click='add_remove_wishList' class="heart_iocn d-inline-block pointer position-absolute">
                 @if ($this->wishListInc)

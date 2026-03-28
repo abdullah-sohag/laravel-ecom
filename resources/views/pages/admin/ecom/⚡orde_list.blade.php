@@ -219,6 +219,8 @@ class extends Component
                                     <b>State:</b> <span>{{$item?->state}}</span><br>
                                     <b>Country:</b> <span>{{$item?->country}}</span><br>
                                     <b>IP:</b> <span>{{$item?->user_ip}}</span><br>
+                                    <b>UserName:</b> <span>{{$item?->user?->username}}</span><br>
+
                                 </div>
                             </td>
                             <td>{{$item->status}}</td>

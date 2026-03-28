@@ -696,6 +696,11 @@ footer {
         height: 250px;
     }
 
+    .cart_icon{
+      width: 25px;
+      height: 25px;
+      right: 30px;
+    }
     .heart_iocn {
         width: 25px;
         height: 25px;

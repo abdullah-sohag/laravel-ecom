@@ -132,7 +132,8 @@ class extends Component
             $product->img = $imgName;
         }
         $product->save();
-        $this->refresh();        
+        $this->refresh(); 
+        $this->dispatch("quill.load", content: '');
         $this->js("alert('Product is uploaded')");
     }
 
@@ -176,6 +177,7 @@ class extends Component
         $product->update();
 
         $this->refresh();
+        $this->dispatch("quill.load", content: '');
         $this->js("alert('Product is update success')");
         
     }
@@ -303,7 +305,7 @@ class extends Component
                         <div class="form-group">
                             <label class=" kodchasan-regular fs-18">Select Brand</label>
                             <select class="form-control" wire:model.live='brand_id'>
-                                <option value="">Select Brand</option>
+                                <option>Select Brand</option>
                                 @foreach ($this->brandtList() as $item)
                                 <option value="{{$item->id}}" wire:key='{{$loop->index}}'> {{$item->brand}} </option>
                                 @endforeach
@@ -337,8 +339,8 @@ class extends Component
                             @enderror
                         </div>
                         
-                        
-                        <div 
+                        @island
+                        <div onload="getToolbar()"
                             wire:ignore
                             x-data="{
                                 description: @entangle('description'),
@@ -352,6 +354,7 @@ class extends Component
                                 endpoint.on('text-change', function(){
                                    description = endpoint.root.innerHTML; 
                                 });
+                                
                             "
                          class="form-group">
                             <label class=" kodchasan-regular fs-18">Discription</label>
@@ -361,7 +364,8 @@ class extends Component
                             @error('description')
                             <p class=" text-danger fs-16 kodchasan-bold"> {{$message}} </p>
                             @enderror
-                        </div>                        
+                        </div> 
+                        @endisland                     
 
                         <div class="form-group">
                             <label class=" kodchasan-regular fs-18">Product Image</label>
@@ -449,7 +453,7 @@ class extends Component
                         @foreach ($this->result_result() as $item)
                             <tr wire:key='{{$item->id}}'>
                                 <th scope="row">{{$loop->index + 1}}</th>
-                                <td><a wire:navigate href="{{route('product.single',$item->id)}}" class="btn primary-color"> {{$item->name}}
+                                <td><a target="new" href="{{route('product.single',$item->id)}}" class="primary-color un-link"> {{$item->name}}
                                     </a></td>
                                 <td class=" primary-color"> {{$item->short_description}} </td>
                                 <td class=" primary-color"> {!! $item->description !!} </td>
@@ -501,7 +505,7 @@ class extends Component
                         @foreach ($this->productList() as $item)
                             <tr wire:key='{{$item->id}}'>
                                 <th scope="row">{{$loop->index + 1}}</th>
-                                <td><a wire:navigate href="{{route('product.single',$item->id)}}" class="btn primary-color"> {{$item->name}} </a></td>
+                                <td><a target="new" href="{{route('product.single',$item->id)}}" class="primary-color un-link"> {{$item->name}} </a></td>
                                 <td class=" primary-color"> {{$item->short_description}} </td>
                                 <td class=" primary-color"> {!! $item->description !!} </td>
                                 <td class=" primary-color">
@@ -569,10 +573,16 @@ class extends Component
 </section>
 
 <script>
-    let quilContent = document.querySelector('#quilContent .ql-editor');
     document.addEventListener('quill.load',e=>{
-        quilContent.innerHTML = e.detail.content
+        let quilContent = document.querySelector('#quilContent .ql-editor');
+        quilContent.innerHTML = e.detail.content        
     })
+
+    let toolbars = document.querySelector('.ql-toolbar');
+    console.log(toolbars)
+    function getToolbar(){
+        console.log('ok')
+    }
 </script>
 
 <style>

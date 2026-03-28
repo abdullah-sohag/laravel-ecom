@@ -30,6 +30,10 @@ class Product extends Model
     public function product2photos(){
         return $this->hasMany(Product_photos::class);
     }
+    
+    public function orders(){
+        return $this->hasMany(order_item::class);
+    }
 
     use Sluggable;
     public function Sluggable():array

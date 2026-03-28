@@ -258,7 +258,7 @@ class extends Component
 
         <div class="card mt-2">
 
-            <div class=" card-header">
+            <div class="card-header">
                 <span>Billing Address</span>
             </div>
 
@@ -305,6 +305,31 @@ class extends Component
                
             </div>
         </div>
+
+        @if ($order->user)            
+            <div class="card mt-2">
+                <div class="card-header">User Details</div>
+            </div>
+
+            <div class=" card-body">
+
+                <table class=" table">
+                    <tr>
+                        <th>User Name:</th>
+                        <td>{{$order->user->username}}</td>
+                    </tr>
+                    <tr>
+                        <th>Name:</th>
+                        <td>{{$order->user->name}}</td>
+                    </tr>
+                    <tr>
+                        <th>Mail:</th>
+                        <td>{{$order->user->email}}</td>
+                    </tr>
+                </table>
+
+            </div>
+        @endif
 
         <div class="card my-2">
 

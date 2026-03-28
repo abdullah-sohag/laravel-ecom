@@ -15,14 +15,15 @@ return new class extends Migration
             $table->id();
             $table->string('uuid')->unique();
             $table->bigInteger('user_id')->unsigned();
-            $table->bigInteger('parent_id')->unsigned()->nullable();
-            $table->longText('content');
-            $table->enum('type',['post','comment','replay']);
-            $table->boolean('is_active')->default(true);
+            $table->bigInteger('category_posts_id')->unsigned()->nullable();
+            $table->string('title');
+            $table->string('slug')->unique()->nullable();
             $table->string('photo')->nullable();
+            $table->longText('content');
+            $table->boolean('is_active')->default(true);
             $table->timestamps();
             $table->foreign('user_id')->references('id')->on('users')->onDelete('cascade');
-            $table->foreign('parent_id')->references('id')->on('posts')->onDelete('cascade');
+            $table->foreign('category_posts_id')->references('id')->on('category_posts')->onDelete('cascade');
         });
     }
 

@@ -144,7 +144,7 @@ new class extends Component
             $this->resetPage();
         })
         ->whereHas('product2sku',function($q){
-            $q->where('quantity','>',2)
+            $q->where('quantity','>',0)
             ->whereBetween('regular_price',[$this->min_price,$this->max_price]);            
         })
         ->when($this->sizeList,function($q){

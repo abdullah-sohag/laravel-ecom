@@ -379,11 +379,11 @@ class extends Component
 
 
     <!-- back button -->
-    <div class=" kodchasan-regular primary-color d-flex gap-2 align-items-center">
+    <!--<div class=" kodchasan-regular primary-color d-flex gap-2 align-items-center">
         <button onclick="history.go(-1)" type="button" class="btn btn-primary"> Back
         </button>
 
-    </div>
+    </div>-->
     <!-- -/back button -->
 
     <div class=" row mt-2">

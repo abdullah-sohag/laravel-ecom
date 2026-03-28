@@ -67,13 +67,13 @@ new class extends Component
                     <div class="h2 kodchasan-bold mb-4">Contact</div>
 
                     <address>
-                        <p class="kodchasan-regular fs-18">{{$this->contactAddress->address}}</p>
+                        <p class="kodchasan-regular fs-18">{{$this->contactAddress?->address}}</p>
                         <p>
-                            <a class="un-link fs-18 text-white kodchasan-regular" href="{{$this->contactAddress->phone}}">{{$this->contactAddress->phone}}</a>
+                            <a class="un-link fs-18 text-white kodchasan-regular" href="{{$this->contactAddress?->phone}}">{{$this->contactAddress?->phone}}</a>
                         </p>
                         <p>
                             <a class="un-link fs-18 text-white kodchasan-regular"
-                                href="{{$this->contactAddress->email}}">{{$this->contactAddress->email}}</a>
+                                href="{{$this->contactAddress?->email}}">{{$this->contactAddress?->email}}</a>
                         </p>
                     </address>
 

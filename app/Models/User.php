@@ -16,6 +16,9 @@ class User extends Authenticatable implements MustVerifyEmail
     /** @use HasFactory<\Database\Factories\UserFactory> */
     use HasFactory, Notifiable,TwoFactorAuthenticatable;
 
+    public function orders(){
+        return $this->hasMany(order::class);
+    }
     /**
      * The attributes that are mass assignable.
      *
