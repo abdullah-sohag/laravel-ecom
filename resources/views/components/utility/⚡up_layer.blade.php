@@ -28,4 +28,22 @@ new class extends Component
             </svg>
         </a>
     </div>
+
+    @script
+    <script>
+        const toTop = document.querySelector("#toTop");
+        window.onscroll = () => {
+            if (window.scrollY >= 150) {
+                if (toTop.classList.contains("d-hide")) {
+                    toTop.classList.remove("d-hide");
+                }
+            } else {
+                if (!toTop.classList.contains("d-hide")) {
+                    toTop.classList.add("d-hide");
+                }
+            }
+        };
+    </script>
+    @endscript
+
 </div>

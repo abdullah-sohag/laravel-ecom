@@ -16,6 +16,9 @@ new
 {
     use WithFileUploads;
 
+    #[Url(history: true)]
+    public $search = '';
+
     public $popup = false;
     public $update = false;
     public $update_brand_img = '';
@@ -108,23 +111,14 @@ new
         }
     }
 
-    #[Url(history: true)]
-    public $search = '';
-    
-  
-    #[Computed]
-    public function search_result(){
-        if (strlen($this->search) > 2) {
-            return Product_Brand::where('brand','like','%'.$this->search.'%')->get();
-        
-        }else {
-            return [];
-        }
-    }
+   
 
     #[Computed]
     public function brand_list(){
-        return Product_Brand::get();
+        return Product_Brand::when($this->search,function($q){
+            $q->where('brand','like','%'.$this->search.'%');
+        })
+        ->get();
     }
 
 };
@@ -143,7 +137,7 @@ new
                 </p>
 
                 <div class=" search_input_box d-flex flex-row">
-                    <input type="search" wire:model.live="search" placeholder="search" class="w-100 p-2 fs-16 kodchasan-regular">
+                    <input type="search" wire:model.live.debounce.700ms="search" placeholder="search" class="w-100 p-2 fs-16 kodchasan-regular">
                     
                 </div>
 
@@ -224,31 +218,7 @@ new
         </thead>
     
         <tbody>
-    
-            @if (strlen($this->search) > 2)
-                <div wire:loading>
-                    Searching...
-                </div>
-                @foreach ($this->search_result() as $item)
-                    <tr wire:key='{{$item->id}}'>
-                        <th scope="row">{{$loop->index + 1}}</th>
-                        <td class=" primary-color"> {{$item->brand}} </td>
-                        <td class=" primary-color">
-                            <div class="list_product_img">
-                                @if ($item->image)
-                                <img class=" img-full" src="{{route('img',$item->image)}}" alt="">
-                                @endif
-                            </div>
-                        </td>
-                        <td class=" primary-color">
-                            <button wire:click="editBrand('{{$item->id}}')">Edit</button>
-                            <button wire:click="deleteBrand('{{$item->id}}')"
-                                wire:confirm='Are you sure you want to delete this ?'>Delete</button>
-                        </td>
-                    </tr>
-                @endforeach
-            @else
-                
+      
                 @foreach ($this->brand_list() as $item)
                     <tr wire:key='{{$item->id}}'>
                         <th scope="row">{{$loop->index + 1}}</th>
@@ -267,9 +237,7 @@ new
                         </td>
                     </tr>
                 @endforeach
-            @endif
-    
-    
+         
     
         </tbody>
     

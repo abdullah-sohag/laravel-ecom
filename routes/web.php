@@ -23,6 +23,7 @@ require __DIR__.'/authentication/google.php';
 require __DIR__.'/mails/mail.php';
 
 // user and admin
+require __DIR__.'/authenticate/user.php';
 require __DIR__.'/authenticate/admin.php';
 
 

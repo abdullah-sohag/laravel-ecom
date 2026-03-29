@@ -25,17 +25,18 @@ new class extends Component
 
     public function brandSelect($id){
         $this->select_brand = $id;
-        $this->call_new_p_slid();
+        $this->call_new_p_slid(true);
         
     }
 
-    public function call_new_p_slid(){        
+    public function call_new_p_slid($isActive = false){        
         $splidCount = count($this->latest_product());
         $this->dispatch(
             "newaribal.splid",
             perPage: $splidCount>2 ? 3:$splidCount,
             perPageM: $splidCount>1 ? 2:$splidCount,
             perPageS: $splidCount>0 ? 1:$splidCount,
+            isActive: $isActive,
         );
     }
 
@@ -85,25 +86,35 @@ new class extends Component
         </div>
     </div>
 
+    
     <script>
+        let activeNewAribal = true;
+
         document.addEventListener('newaribal.splid',e=>{
-        
-            new Splide("#newProduct", {
-                type: "loop",
-                perPage: e.detail.perPage,
-                perMove: 1,
-                drag: "free",
-                autoplay: false,
-                gap: "1rem",
-                breakpoints: {
-                    576: {
-                        perPage: e.detail.perPageS,
+            if (e.detail.isActive) {
+                activeNewAribal = e.detail.isActive
+            }
+            if (activeNewAribal) {                
+                new Splide("#newProduct", {
+                    type: "loop",
+                    perPage: e.detail.perPage,
+                    perMove: 1,
+                    drag: "free",
+                    autoplay: true,
+                    gap: "1rem",
+                    breakpoints: {
+                        576: {
+                            perPage: e.detail.perPageS,
+                        },
+                        769: {
+                            perPage: e.detail.perPageM,
+                        },
                     },
-                    769: {
-                        perPage: e.detail.perPageM,
-                    },
-                },
-            }).mount();
+                }).mount();
+
+                activeNewAribal = false;
+            }
         })
     </script>
+    
 </section>

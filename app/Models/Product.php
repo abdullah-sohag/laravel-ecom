@@ -35,6 +35,10 @@ class Product extends Model
         return $this->hasMany(order_item::class);
     }
 
+    public function reviews(){
+        return $this->hasMany(product_review::class);
+    }
+
     use Sluggable;
     public function Sluggable():array
     {

@@ -19,6 +19,9 @@ new
     public $up_img = '';
     public $parent_id = null;
     public $parentArray = [];
+
+    #[Url(history: true)]
+    public $search = '';
    
     #[Rule('required')]
     public $name = '';
@@ -131,23 +134,15 @@ new
         
     }
 
-    #[Url(history: true)]
-    public $search = '';
-
-
-    #[Computed]
-    public function result_result(){
-        if (strlen($this->search) > 2) {
-            return Category::where('name','like','%'.$this->search.'%')->get();
-        
-        }else {
-            return [];
-        }
-    }
+    
     
     #[Computed]
     public function categories(){
-        return Category::where('parent_id',$this->parent_id)->get();
+        return Category::where('parent_id',$this->parent_id)
+        ->when($this->search,function($q){
+            $q->where('name','like','%'.$this->search.'%');
+        })
+        ->get();
     }
 
     #[Computed]
@@ -244,7 +239,7 @@ new
                 </div>
 
                 <div class=" search_input_box d-flex flex-row">
-                    <input type="search" wire:model.live="search" placeholder="search" class="w-100 p-2 fs-16 kodchasan-regular" >
+                    <input type="search" wire:model.live.debounce.700ms="search" placeholder="search" class="w-100 p-2 fs-16 kodchasan-regular" >
                    
                 </div>
             </div>
@@ -261,31 +256,7 @@ new
                 </thead>
 
                 <tbody>
-                    @if (strlen($this->search) > 2)
-                        <div wire:loading>
-                            Searching...
-                        </div>
-                        @foreach ($this->result_result as $item)
-                            <tr wire:key='{{$item->id}}'>
-                                <th scope="row">{{$loop->index + 1}}</th>
-                                <td> <button wire:click="callChild({id:{{$item->id}}})"
-                                        class="btn primary-color">{{$item->name}}</button> </td>
-                                <td>
-                                    <div class="list_product_img">
-                                        @if ($item->image)
-                                        <img class=" img-full" src="{{route('img',$item->image)}}" alt="">
-                                        @endif
-                                    </div>
-                                </td>
-                                <td>{{$item->slug}}</td>
-                                <td>
-                                    <button wire:click="category_del({id:{{$item->id}}})"
-                                        wire:confirm='Are you sure you want to delete this Category?'>Delete</button>
-                                    <button wire:click="category_update({id:{{$item->id}}})">Up date</button>
-                                </td>
-                            </tr>
-                        @endforeach
-                    @else
+                    
                         @foreach ($this->categories as $item)
                             <tr wire:key='{{$item->id}}'>
                                 <th scope="row">{{$loop->index + 1}}</th>
@@ -307,8 +278,7 @@ new
                             </tr>
                         @endforeach
                         
-                    @endif
-
+                   
 
                 </tbody>
 

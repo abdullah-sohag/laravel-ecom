@@ -25,6 +25,9 @@ class extends Component
     public $updateId = '';
     public $updateImg = '';
 
+    #[Url(history: true)]
+    public $search = '';
+
     // category
     public $set_category_id = null;
     public function changeParent($id){
@@ -206,7 +209,11 @@ class extends Component
 
     #[Computed]
     public function productList(){
-        return Product::with("category")->with('brand')->paginate(6);
+        return Product::with("category")
+        ->when($this->search,function($q){
+            $q->where('name','like','%'.$this->search.'%');        
+        })
+        ->with('brand')->paginate(6);
         
     }
 
@@ -214,23 +221,6 @@ class extends Component
         return Product_Brand::get();
     }
 
-
-    #[Url(history: true)]
-    public $search = '';
-    
-    
-    #[Computed]
-    public function result_result(){
-        if (strlen($this->search) > 2) {
-            return Product::where('name','like','%'.$this->search.'%')->paginate(6);
-        
-        }else {
-            return [];
-        }
-    }
-
-   
-    
 
 };
 ?>
@@ -419,7 +409,7 @@ class extends Component
                 </div>
 
                 <div class=" search_input_box d-flex flex-row">
-                    <input type="search" wire:model.live="search" placeholder="search" class="w-100 p-2 fs-16 kodchasan-regular">
+                    <input type="search" wire:model.live.debounce.700ms="search" placeholder="search" class="w-100 p-2 fs-16 kodchasan-regular">
                     
                 </div>
 
@@ -442,63 +432,7 @@ class extends Component
                     </tr>
                 </thead>
 
-                @if (strlen($this->search) > 2)
-
-                <div wire:loading>
-                    Searching...
-                </div>
-
-                    <tbody>
-                    
-                        @foreach ($this->result_result() as $item)
-                            <tr wire:key='{{$item->id}}'>
-                                <th scope="row">{{$loop->index + 1}}</th>
-                                <td><a target="new" href="{{route('product.single',$item->id)}}" class="primary-color un-link"> {{$item->name}}
-                                    </a></td>
-                                <td class=" primary-color"> {{$item->short_description}} </td>
-                                <td class=" primary-color"> {!! $item->description !!} </td>
-                                <td class=" primary-color">
-                                    <div class="list_product_img">
-                                        @if ($item->img)
-                                        <img class=" img-full" src="{{route('img',$item->img)}}" alt="">
-                                        @endif
-                                    </div>
-                        
-                                </td>
-                                <td class=" primary-color">
-                                    {{$item->category->name}}
-                                </td>
-                                <td class=" primary-color">
-                                    @if ($item->brand)
-                                    <span>{{$item->brand->brand}}</span>
-                                    @else
-                                    <span>No brand</span>
-                                    @endif
-                                </td>
-
-                                <td>
-                                    <button wire:click="is_active({{$item->id}},{{$item->isActive}})">
-                                        @if ($item->isActive)
-                                        <span>Enable</span>
-                                        @else
-                                        <span>Disable</span>
-                                        @endif
-                                    </button>
-                                </td>
-                        
-                                <td>
-                                    <button wire:click="edit('{{$item->id}}')"
-                                        class="btn primary-color border border-1 border-info">Edit</button>
-                                    <button wire:click="delete('{{$item->id}}')" wire:confirm='Are you sure you want to delete this Product?'
-                                        class="btn primary-color border border-1 border-danger">Delate</button>
-                                </td>
-                        
-                            </tr>
-                        @endforeach
-                    
-                    
-                    </tbody>
-                @else
+                
                     
                     <tbody>
 
@@ -557,7 +491,7 @@ class extends Component
                             </td>
                         </tr>
                     </tfoot>
-                @endif
+                
 
             </table>
 

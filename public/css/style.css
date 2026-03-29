@@ -737,6 +737,20 @@ footer {
         background-color: var(--primary-color) !important;
         color: var(--secondary-color) !important;
     }
+
+    .sart_icon{
+    width: 25px;
+    height: 25px;
+    }
+    .review_avatar{
+        width: 40px;
+        height: 40px;
+    }
+
+    .product-img{
+        width: 80px;
+        height: 80px;
+    }
 /*ecomarce product page */
 
 /* sm */

@@ -22,6 +22,9 @@ class extends Component
 
     public $coupon_code, $coupon_type, $coupon_value, $cart_value, $is_active, $expiry_date, $update_id;
 
+    #[Url(history: true)]
+    public $search = '';
+
     public function add(){
         $this->popup = true;
         $this->update = false;
@@ -140,22 +143,13 @@ class extends Component
 
     #[Computed]
     public function coupon_list(){
-        return coupon::paginate(6);
+        return coupon::when($this->search,function($q){
+            $q->where('coupon_code','like','%'.$this->search.'%');
+        })
+        ->paginate(6);
     }
 
-    #[Url(history: true)]
-    public $search = '';
-
-    #[Computed]
-    public function search_result(){
-        if (strlen($this->search) > 2) {
-            $this->resetPage();
-            return coupon::where('coupon_code','like','%'.$this->search.'%')->paginate(6);
-        
-        }else {
-            return [];
-        }
-    }
+   
 };
 ?>
 
@@ -172,7 +166,7 @@ class extends Component
                 </p>
     
                 <div class=" search_input_box d-flex flex-row">
-                    <input type="search" wire:model.live="search" placeholder="search"
+                    <input type="search" wire:model.live.debounce.700ms="search" placeholder="search"
                         class="w-100 p-2 fs-16 kodchasan-regular">
                     
                 </div>
@@ -275,45 +269,7 @@ class extends Component
                 </thead>
             
                 
-                @if (strlen($this->search) > 2)
-                    <div wire:loading>
-                        Searching...
-                    </div>
-                    @foreach ($this->search_result() as $item)
-                        <tbody>
-                            <tr wire:key='{{$item->id}}'>
-                                <th scope="row">{{$loop->index + 1}}</th>
-                                <td class=" primary-color"> {{$item->coupon_code}} </td>
-                                <td class=" primary-color"> {{$item->coupon_type}} </td>
-                                <td class=" primary-color"> {{$item->coupon_value}} </td>
-                                <td class=" primary-color"> {{$item->cart_value}} </td>
-                                <td class=" primary-color">
-                                    @if ($item->is_active)
-                                        <span>Enable</span>
-                                    @else
-                                        <span>Disable</span>
-                                    @endif
-                                </td>
-                                <td class=" primary-color"> {{$item->expiry_date}} </td>
-                            
-                                <td class=" primary-color">
-                                    <button wire:click="editCoupon('{{$item->id}}')">Edit</button>
-                                    <button wire:click="deleteCoupon('{{$item->id}}')"
-                                        wire:confirm='Are you sure you want to delete this ?'>Delete</button>
-                                </td>
-                            </tr>
-                        </tbody>
-                        @endforeach
-                        <tfoot>
-                            <tr>
-                                <td colspan="7" class=" text-center">
-                                    <div class="pagination">
-                                        {{$this->search_result()->links()}}
-                                    </div>
-                                </td>
-                            </tr>
-                        </tfoot>
-                @else
+                
             
                     @foreach ($this->coupon_list() as $item)
                     <tbody>
@@ -339,7 +295,6 @@ class extends Component
                             </td>
                         </tr>
                     </tbody>
-
                     @endforeach
                     <tfoot>
                         <tr>
@@ -350,7 +305,7 @@ class extends Component
                             </td>
                         </tr>
                     </tfoot>
-                    @endif
+                   
             
             
             

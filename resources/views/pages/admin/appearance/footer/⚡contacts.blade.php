@@ -260,39 +260,39 @@ class extends Component
             <table class="table table-striped primary-color">
                 <tr>
                     <th>Address</th>
-                    <td>{{$this->address()->address}}</td>
+                    <td>{{$this->address()?->address}}</td>
                 </tr>
                 <tr>
                     <th>Phone No</th>
-                    <td>{{$this->address()->phone}}</td>
+                    <td>{{$this->address()?->phone}}</td>
                 </tr>
                 <tr>
                     <th>Mail</th>
-                    <td>{{$this->address()->email}}</td>
+                    <td>{{$this->address()?->email}}</td>
                 </tr>
                 <tr>
                     <th>Twiter</th>
-                    <td>{{$this->address()->twiter}}</td>
+                    <td>{{$this->address()?->twiter}}</td>
                 </tr>
                 <tr>
                     <th>Facebook</th>
-                    <td>{{$this->address()->facebook}}</td>
+                    <td>{{$this->address()?->facebook}}</td>
                 </tr>
                 <tr>
                     <th>YouTube</th>
-                    <td>{{$this->address()->youtube}}</td>
+                    <td>{{$this->address()?->youtube}}</td>
                 </tr>
                 <tr>
                     <th>LinkDin</th>
-                    <td>{{$this->address()->linkdin}}</td>
+                    <td>{{$this->address()?->linkdin}}</td>
                 </tr>
                 <tr>
                     <th>Telegram</th>
-                    <td>{{$this->address()->telegram}}</td>
+                    <td>{{$this->address()?->telegram}}</td>
                 </tr>
                 <tr>
                     <th>Instagram</th>
-                    <td>{{$this->address()->instagram}}</td>
+                    <td>{{$this->address()?->instagram}}</td>
                 </tr>
             </table>
 

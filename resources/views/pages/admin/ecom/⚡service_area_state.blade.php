@@ -20,6 +20,9 @@ class extends Component
 
     public $country_name,$service_country_id,$update_id,$state,$status;
 
+    #[Url(history: true)]
+    public $search = '';
+
     public function refresh(){
         $this->reset([
             'state',
@@ -86,21 +89,16 @@ class extends Component
     }
 
     public function StateList(){
-        return service_country_state::where('service_country_id',$this->service_country_id)->paginate(6);
+        return service_country_state::where('service_country_id',$this->service_country_id)
+        ->when($this->search,function($q){
+            $q->where('state','like','%'.$this->search.'%');
+        })
+        ->paginate(6);
     }
 
-    #[Url(history: true)]
-    public $search = '';
     
-    #[Computed]
-    public function search_result(){
-        if (strlen($this->search) > 2) {
-        $this->resetPage();
-            return service_country_state::where('service_country_id',$this->service_country_id)->where('state','like','%'.$this->search.'%')->paginate(6);        
-        }else {
-            return [];
-        }
-    }
+    
+    
 
     public function mount($id){
         $this->service_country_id = $id;
@@ -152,7 +150,7 @@ class extends Component
                 </div>
             
                 <div class=" search_input_box d-flex flex-row">
-                    <input type="search" wire:model.live="search" placeholder="search" class="w-100 p-2 fs-16 kodchasan-regular">
+                    <input type="search" wire:model.live.debounce.700ms="search" placeholder="search" class="w-100 p-2 fs-16 kodchasan-regular">
             
                 </div>
             
@@ -170,45 +168,7 @@ class extends Component
                     </tr>
                 </thead>
             
-                @if (strlen($this->search) > 2)
-                <tbody>
-                    @foreach ($this->search_result() as $item)
-            
-                    <tr wire:key='{{$item->id}}'>
-                        <td>{{$loop->index + 1}}</td>
-                        <td>{{$item->state}}</td>
-            
-                        <td>
-                            @if ($item->status)
-                            <span>Active</span>
-                            @else
-                            <span>Deactive</span>
-                            @endif
-                        </td>
-
-                        <td>
-                            <a href="{{route('shippings',$item->id)}}">Add Methods</a>
-                        </td>
-            
-                        <td>
-                            <button wire:click="edit({{$item->id}})">Edit</button>
-                            <button wire:confirm='Are you sure you want to delete this ?'
-                                wire:click='delete({{$item->id}})'>Delate</button>
-                        </td>
-                    </tr>
-                    @endforeach
-                </tbody>
-            
-                <tfoot>
-                    <tr>
-                        <td colspan="4" class=" text-center">
-                            <div class="pagination">
-                                {{$this->search_result()->links()}}
-                            </div>
-                        </td>
-                    </tr>
-                </tfoot>
-                @else
+                
                 <tbody>
                     @foreach ($this->StateList() as $item)
             
@@ -247,7 +207,7 @@ class extends Component
                     </tr>
                 </tfoot>
             
-                @endif
+                
             
             </table>
 

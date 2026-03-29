@@ -8,17 +8,9 @@ use App\Models\Product;
 
 new class extends Component
 {
-    public $is_on_sale_date, $on_sale_date, $is_on_sale_status;
+    public $is_on_sale_date, $on_sale_date, $is_on_sale_status, $perPage, $perPageM, $perPageS;
 
-    public function call_onsale_p_slid(){
-        $splidCount = count($this->onsale_products());
-        $this->dispatch(
-            "onSale.splid",
-            perPage: $splidCount>2 ? 3:$splidCount,
-            perPageM: $splidCount>1 ? 2:$splidCount,
-            perPageS: $splidCount>0 ? 1:$splidCount,
-        );
-    }
+    
 
     public function onsale_products(){    
     
@@ -43,13 +35,18 @@ new class extends Component
         $this->on_sale_date = $on_sale?->sale_date;
         $this->is_on_sale_date = (strtotime($on_sale?->sale_date) > strtotime(Carbon::now()));
         $this->is_on_sale_status = $on_sale?->status;
+
+        $splidCount = count($this->onsale_products());
+        $this->perPage = $splidCount>2 ? 3:$splidCount;
+        $this->perPageM = $splidCount>1 ? 2:$splidCount;
+        $this->perPageS = $splidCount>0 ? 1:$splidCount;
     }
 };
 ?>
 
 <section>
     @if ($this->is_on_sale_date && $this->is_on_sale_status)
-    <div x-init="$wire.call_onsale_p_slid()" class="primary-color py-3">
+    <div class="primary-color py-3">
         <div class="container">
     
             <div class=" py-1">
@@ -92,25 +89,37 @@ new class extends Component
     
         </div>
     
+        @script
         <script>
-            document.addEventListener('onSale.splid',e=>{
+            let activeOnSale = true;
+
+                            function onSaleSlide(){
+                                if (activeOnSale) {
+                                    
                                     new Splide("#onSale", {
                                         type: "loop",
-                                        perPage: e.detail.perPage ,
+                                        perPage: 3 ,
                                         perMove: 1,
                                         drag: "free",
-                                        autoplay: false,
+                                        autoplay: true,
                                         gap: "1rem",
                                         breakpoints: {
                                             576: {
-                                                perPage: e.detail.perPageS,
+                                                perPage: 1,
                                             },
                                             769: {
-                                                perPage: e.detail.perPageM,
+                                                perPage: 2,
                                             },
                                         },
                                     }).mount();
-                                })
+
+                                    activeOnSale = false;
+                                }
+                            }
+
+                            document.addEventListener('livewire:navigated',()=>{
+                                onSaleSlide()
+                            })
                     
                             
                             const timer = document.querySelector("#onTimer").getAttribute('time');
@@ -146,6 +155,7 @@ new class extends Component
                             
                             setInterval(countTime,1000);
         </script>
+        @endscript
     
     </div>
     @endif

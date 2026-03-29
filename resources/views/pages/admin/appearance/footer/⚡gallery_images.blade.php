@@ -22,6 +22,9 @@ class extends Component
 
     public $url, $img, $update_id, $update_footer_img ;
 
+    #[Url(history: true)]
+    public $search = '';
+
 
     public function add(){
         $this->popup = true;
@@ -124,22 +127,14 @@ class extends Component
 
     #[Computed]
     public function footer_images_list(){
-        return footer_images::paginate(6);
+        return footer_images::
+        when($this->search,function($q){
+            $q->where('url','like','%'.$this->search.'%');
+        })
+        ->paginate(6);
     }
 
-    #[Url(history: true)]
-    public $search = '';
-    
-    #[Computed]
-    public function search_result(){
-        if (strlen($this->search) > 2) {
-            $this->resetPage();
-            return footer_images::where('url','like','%'.$this->search.'%')->paginate(6);
-        
-        }else {
-            return [];
-        }
-    }
+   
 
     
 };
@@ -158,7 +153,7 @@ class extends Component
                 </p>
             
                 <div class=" search_input_box d-flex flex-row">
-                    <input type="search" wire:model.live="search" placeholder="search" class="w-100 p-2 fs-16 kodchasan-regular">
+                    <input type="search" wire:model.live.debounce.700ms="search" placeholder="search" class="w-100 p-2 fs-16 kodchasan-regular">
             
                 </div>
             
@@ -240,41 +235,7 @@ class extends Component
                 </thead>
             
             
-                @if (strlen($this->search) > 2)
-                <div wire:loading>
-                    Searching...
-                </div>
-                @foreach ($this->search_result() as $item)
-                <tbody>
-                    <tr wire:key='{{$item->id}}'>
-                        <th scope="row">{{$loop->index + 1}}</th>
-                        <td class=" primary-color"> {{$item->url}} </td>
-                        <td class=" primary-color"> 
-                            <div class="list_product_img">
-                                @if ($item->img)
-                                    <img class=" img-full" src="{{route('img',$item->img)}}" alt="">
-                                @endif
-                            </div>
-                         </td>
-            
-                        <td class=" primary-color">
-                            <button wire:click="editFooterImage('{{$item->id}}')">Edit</button>
-                            <button wire:click="deleteFooterImage('{{$item->id}}')"
-                                wire:confirm='Are you sure you want to delete this ?'>Delete</button>
-                        </td>
-                    </tr>
-                </tbody>
-                @endforeach
-                <tfoot>
-                    <tr>
-                        <td colspan="7" class=" text-center">
-                            <div class="pagination">
-                                {{$this->search_result()->links()}}
-                            </div>
-                        </td>
-                    </tr>
-                </tfoot>
-                @else
+                
             
                 @foreach ($this->footer_images_list() as $item)
                 <tbody>
@@ -307,7 +268,7 @@ class extends Component
                         </td>
                     </tr>
                 </tfoot>
-                @endif
+                
             
             
             

@@ -12,12 +12,18 @@ use Livewire\Attributes\Validate;
 use Livewire\Attributes\Computed;
 use Livewire\Component;
 use Livewire\WithFileUploads;
+use App\Models\product_review;
+use Livewire\WithPagination;
+use Livewire\WithoutUrlPagination;
 
 new
 #[Layout('layouts::admin')]
 class extends Component
 {
     use WithFileUploads;
+    use WithPagination, WithoutUrlPagination;
+    protected $paginationTheme = 'bootstrap';
+
     public Product $product;
     
     public function mount($id){
@@ -368,6 +374,61 @@ class extends Component
         return Product_photos::where('product_id',$this->product->id)->get();
     }
     // -/ Product photos/gelary
+
+    public $rating = [1,2,3,4,5], $commenter, $ratingCount = 0, $reviewComment;
+    public function productReviews(){
+        return product_review::where('product_id',$this->product->id)->orderBy('created_at','DESC')->paginate(5);
+    }
+
+    public function delete_review($id){
+        product_review::find($id)->delete();
+        $this->dispatch("swal.alete", title: 'Success', message: "Review Delete successfuly", icon: 'sucess');
+    
+    }
+
+    public function reviewActive_stats($id){
+        $reviewStats = product_review::find($id);
+        $reviewStats->is_active = !$reviewStats->is_active;
+        $reviewStats->save();
+        $this->dispatch("swal.alete", title: 'Success', message: "stus is change successfuly", icon: 'sucess');
+    }
+
+    public function setRating($r){
+        if ($this->ratingCount == $r) {
+            $this->ratingCount = 0;
+        }else {
+            $this->ratingCount = $r;
+        }
+    }
+
+    public function reviewSubmit(){
+        $valid_check = Validator::make(
+        [
+        'reviewComment'=>$this->reviewComment,
+        'commenter'=>$this->commenter,
+        ],
+        [
+        'reviewComment'=>'required',
+        'commenter'=>'required',
+        ]
+        );
+        $valid_check->validate();
+
+        $newReview = new product_review();
+        
+        $newReview->product_id = $this->product->id;
+        $newReview->commenter = $this->commenter;
+        $newReview->rating = $this->ratingCount;
+        $newReview->comment = $this->reviewComment;
+        $newReview->save();
+        
+        $this->ratingCount = 0;
+        $this->commenter = '';
+        $this->reviewComment = '';
+        $this->dispatch("swal.alete", title: 'Success', message: "Review is successfuly submited", icon: 'sucess');
+
+    }
+
 };
 ?>
 
@@ -617,12 +678,14 @@ class extends Component
         <!-- -/Attribute -->
     </div>
 
+    
     <div class=" row my-2">
-        
+
+        <!-- Attribute Value-->
         @if (count($this->att_list())>0 && count($this->skuList())>0)
         <div class=" col-6">
 
-            <p class=" h2">SKU Attribute
+            <p class=" h2">SKU Attribute value
                 <button wire:click="sku_attr_add_btn" class="btn btn-primary">Add</button>
             </p>
             
@@ -727,7 +790,9 @@ class extends Component
 
         </div>
         @endif
+        <!-- -/Attribute Value -->
 
+        <!-- Product gelary-->
         <div class="col-6"> 
             <p class=" h2">Product gelary
                 <button wire:click="gelary_add_btn" class="btn btn-primary">Add</button>
@@ -820,9 +885,140 @@ class extends Component
 
             </table>
         </div>
+        <!-- -/Product gelary-->
 
     </div>
+
+    <div class=" row my-2">
+
+        <div>
+            <p class=" h3">Product reviews</p>
+        </div>
+
+        <div class="discription_content disc_hide_content kodchasan-regular fs-18 mt-2">
+            @foreach ($this->productReviews() as $review)
+            <div class=" my-3">
+
+                <div class=" d-flex gap-1 mb-2 align-items-center">
+                    <div class="review_avatar">
+                        @if ($review?->user?->image)
+                        <img class="img-full rounded-circle" src="{{route('img',$review?->user?->image)}}" alt="">
+                        @else
+                        <img class="img-full rounded-circle" src="/img/undraw_profile.svg" alt="">
+                        @endif
+                    </div>
+                    @if ($review?->user?->name)
+                        
+                        <p class="h5">{{$review?->user?->name}}</p>
+                    @else
+                        <p class="h5">{{$review?->commenter}}</p>
+                        
+                    @endif
+                </div>
+
+                <div class=" ms-3 ps-3">
+        
+                    <div class=" d-flex">
+                        @foreach ($rating as $item)
+                        <div>
+                            @if ($item <= $review->rating)
+                                <div class="sart_icon d-inline-block">
+                                    <svg width="100%" height="100%" viewBox="0 0 512 512">
+                                        <path
+                                            d="M394,480a16,16,0,0,1-9.39-3L256,383.76,127.39,477a16,16,0,0,1-24.55-18.08L153,310.35,23,221.2A16,16,0,0,1,32,192H192.38l48.4-148.95a16,16,0,0,1,30.44,0l48.4,149H480a16,16,0,0,1,9.05,29.2L359,310.35l50.13,148.53A16,16,0,0,1,394,480Z" />
+                                    </svg>
+                                </div>
+                                @else
+                                <div class="sart_icon d-inline-block">
+                                    <svg width="100%" height="100%" viewBox="0 0 512 512">
+                                        <path d="M480,208H308L256,48,204,208H32l140,96L118,464,256,364,394,464,340,304Z"
+                                            style="fill:none;stroke:#000;stroke-linejoin:round;stroke-width:32px" />
+                                    </svg>
+                                </div>
+                                @endif
+        
+                        </div>
+                        @endforeach
+                    </div>
+                </div>
+                <div class=" ms-3 ps-3">
+                    <p>{{$review->comment}}</p>
+                </div>
+        
+                <div class=" ms-3 ps-3">
+                    <button class="btn btn-danger" wire:click="delete_review({{$review->id}})">Delete</button>
+                    <button wire:click="reviewActive_stats({{$review->id}})">
+                        @if ($review->is_active)
+                            Hide
+                        @else
+                            Show
+                        @endif
+                    </button>
+                </div>
+        
+            </div>
+            @endforeach
+        </div>
+
+        <div class=" row">
+            <div class=" col-md-8 col-lg-6">{{$this->productReviews()->links()}}</div>
+        </div>
+
+    </div>  
     
+    <div class=" row my-2">
+
+        <div>
+            <div class="h3">Name</div>
+            <input type="text" wire:model='commenter'>
+            @error('commenter')
+            <p class=" text-danger fs-16 kodchasan-bold"> {{$message}} </p>
+            @enderror
+        </div>
+
+        <div>
+            <div class=" h3">Rating</div>
+            <div class=" d-flex">
+                @foreach ($rating as $item)
+                <div wire:click="setRating({{$item}})">
+                    @if ($item <= $this->ratingCount)
+                        <div class="sart_icon d-inline-block pointer">
+                            <svg width="100%" height="100%" viewBox="0 0 512 512">
+                                <path
+                                    d="M394,480a16,16,0,0,1-9.39-3L256,383.76,127.39,477a16,16,0,0,1-24.55-18.08L153,310.35,23,221.2A16,16,0,0,1,32,192H192.38l48.4-148.95a16,16,0,0,1,30.44,0l48.4,149H480a16,16,0,0,1,9.05,29.2L359,310.35l50.13,148.53A16,16,0,0,1,394,480Z" />
+                            </svg>
+                        </div>
+                        @else
+                        <div class="sart_icon d-inline-block pointer">
+                            <svg width="100%" height="100%" viewBox="0 0 512 512">
+                                <path d="M480,208H308L256,48,204,208H32l140,96L118,464,256,364,394,464,340,304Z"
+                                    style="fill:none;stroke:#000;stroke-linejoin:round;stroke-width:32px" />
+                            </svg>
+                        </div>
+                        @endif
+            
+                </div>
+                @endforeach
+            </div>
+        </div>
+        
+        <div>
+            <div class="h3">Comment</div>
+            <div>
+                <textarea wire:model.live.blur='reviewComment' cols="50" rows="5"></textarea>
+                @error('reviewComment')
+                <p class=" text-danger fs-16 kodchasan-bold"> {{$message}} </p>
+                @enderror
+            </div>
+        </div>
+
+        <div>
+            <button wire:click='reviewSubmit' class="btn btn-primary">Submit</button>
+        </div>
+
+
+
+    </div>
 
 </section>
 

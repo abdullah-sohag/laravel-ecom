@@ -236,7 +236,7 @@ new class extends Component
             @endif
 
             <h3 class="product_title">
-                <a href="{{$product_link}}" 
+                <a wire:navigate href="{{$product_link}}" 
                     class="d-block un-link primary-color text-center kodchasan-bold h3 fs-20">{{$this->name}}</a>
             </h3>
 
@@ -285,7 +285,7 @@ new class extends Component
             @endif
 
             <div class="action_buttons center-flex py-2 gap-2">
-                <a class="un-link primary-color py-2 px-3 bg-info kodchasan-bold text-uppercase d-inline-block btn"
+                <a wire:navigate class="un-link primary-color py-2 px-3 bg-info kodchasan-bold text-uppercase d-inline-block btn"
                     href="{{$product_link}}">shop
                     now</a>
 

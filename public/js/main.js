@@ -13,18 +13,18 @@ window.addEventListener("load", () => {
     }
 });
 
-const toTop = document.querySelector("#toTop");
-window.onscroll = () => {
-    if (window.scrollY >= 150) {
-        if (toTop.classList.contains("d-hide")) {
-            toTop.classList.remove("d-hide");
-        }
-    } else {
-        if (!toTop.classList.contains("d-hide")) {
-            toTop.classList.add("d-hide");
-        }
-    }
-};
+// const toTop = document.querySelector("#toTop");
+// window.onscroll = () => {
+//     if (window.scrollY >= 150) {
+//         if (toTop.classList.contains("d-hide")) {
+//             toTop.classList.remove("d-hide");
+//         }
+//     } else {
+//         if (!toTop.classList.contains("d-hide")) {
+//             toTop.classList.add("d-hide");
+//         }
+//     }
+// };
 
 function setTheme() {
     let isDark = window.matchMedia("(prefers-color-scheme: dark)").matches;

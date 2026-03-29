@@ -14,6 +14,10 @@ new class extends Component
         ->take(5)
         ->get();        
     }
+
+   
+
+    
 };
 ?>
 
@@ -45,22 +49,40 @@ new class extends Component
         </div>
     </div>
 
+    @script
     <script>
-        new Splide(".best_slid", {
-            type: "loop",
-            perPage: 3 ,
-            perMove: 1,
-            drag: "free",
-            autoplay: true,
-            gap: "1rem",
-            breakpoints: {
-                576: {
-                  perPage: 1,
+        let activeBestSlide = true;
+
+        function bestSlide(){
+            if (activeBestSlide) {  
+            
+                new Splide(".best_slid", {
+                type: "loop",
+                perPage: 3 ,
+                perMove: 1,
+                drag: "free",
+                autoplay: true,
+                gap: "1rem",
+                breakpoints: {
+                    576: {
+                        perPage: 1,
+                    },
+                    769: {
+                        perPage: 2,
+                    },
                 },
-                769: {
-                  perPage: 2,
-                },
-              },
-          }).mount();
+                }).mount();
+
+            activeBestSlide = false;
+            }
+        }
+
+        
+
+        document.addEventListener('livewire:navigated',()=>{
+            bestSlide()
+        })
+        
     </script>
+    @endscript
 </section>

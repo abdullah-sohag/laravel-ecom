@@ -9,10 +9,16 @@ use App\Models\Product_attribute;
 use App\Models\Product_attribute_sku;
 use Soap\ShoppingCart\Facades\ShoppingCart;
 use Carbon\Carbon;
+use App\Models\product_review;
+use Livewire\WithPagination;
+use Livewire\WithoutUrlPagination;
 
 
 new class extends Component
 {
+    use WithPagination, WithoutUrlPagination;
+    protected $paginationTheme = 'bootstrap';
+
     public Product $product;
     
     public $displayPhoto;
@@ -30,6 +36,17 @@ new class extends Component
     public $is_on_sale_status;
     public $get_sku;
 
+    public $rating = [1,2,3,4,5];
+
+    public function avgRaging(){
+        if ($this->product->reviews->count()) {
+            return $this->product->reviews->sum('rating')/$this->product->reviews->count();
+        } else {   
+            return 0;         
+        }
+        
+    }
+
     public function attributes(){
         $arr = [];
         $attr = Product_attribute::where('product_id',$this->product->id)->get();
@@ -41,7 +58,9 @@ new class extends Component
         return $arr;
     }
 
-   
+   public function displayPhotoChange($img){
+    $this->displayPhoto = $img;
+   }
 
     public function quantity_plus(){
         if ($this->available != null) {
@@ -229,24 +248,28 @@ new class extends Component
     }
 
     public function orderBtn(){
-        if (count($this->get_sku)==1) {
-            ShoppingCart::add(
-                [
-                'id'=>$this->get_sku->first()->id,
-                'name'=>$this->product->name,
-                'qty'=>$this->quantity,
-                'price'=>($this->get_sku->first()->sales_price > 0 && $this->is_on_sale_date && $this->is_on_sale_status) ?
-                $this->get_sku->first()->sales_price:$this->get_sku->first()->regular_price,
-                'options'=>['product_id'=>$this->product->id,'slug'=>$this->product->slug,'sku'=>$this->get_sku->first()->SKU,'img'=>$this->product->img,'attr'=>[]],
-                'weight'=>$this->get_sku->first()->weight
-                
-                ]
-            );
-        return redirect()->route('checkout');
+        if ($this->shoppingCart || count($this->get_sku)==1) {            
+            if (count($this->get_sku)==1) {
+                    ShoppingCart::add(
+                        [
+                        'id'=>$this->get_sku->first()->id,
+                        'name'=>$this->product->name,
+                        'qty'=>$this->quantity,
+                        'price'=>($this->get_sku->first()->sales_price > 0 && $this->is_on_sale_date && $this->is_on_sale_status) ?
+                        $this->get_sku->first()->sales_price:$this->get_sku->first()->regular_price,
+                        'options'=>['product_id'=>$this->product->id,'slug'=>$this->product->slug,'sku'=>$this->get_sku->first()->SKU,'img'=>$this->product->img,'attr'=>[]],
+                        'weight'=>$this->get_sku->first()->weight
+                        
+                        ]
+                    );
+                }
+            return redirect()->route('checkout');
         }
     }
 
-    
+    public function productReviews(){
+        return product_review::where('product_id',$this->product->id)->orderBy('created_at','DESC')->paginate(4);
+    }
     
 };
 ?>
@@ -279,7 +302,7 @@ new class extends Component
                                     @foreach ($product->product2photos as $item)
                                         <li wire:key='{{$item->id}}' class="splide__slide center-flex">
                                             <div class="product_img_holde">
-                                                <img wire:click="$displayPhoto = $item->photo" class="img-full pointer" src="{{route('img',$item->photo)}}" alt="{{$item->photo}}" />
+                                                <img class="img-full pointer" src="{{route('img',$item->photo)}}" alt="{{$item->photo}}" />
                                             </div>
                                         </li>
                                     @endforeach                                    
@@ -293,7 +316,7 @@ new class extends Component
                 </div>
                 <!-- product img -->
     
-                @push('scripts')
+                @script
                 <script>
                     const img = document.querySelector("#img");
     
@@ -324,15 +347,26 @@ new class extends Component
                     preview.style.backgroundImage = `none`;
                   });
     
-                  new Splide(".product_imgs", {
-                    type: "loop",
-                    perPage: 3,
-                    perMove: 1,
-                    drag: "free",
-                    autoplay: false,
-                    gap: ".5rem",
-                    pagination: false,
-                  }).mount();
+                  let productImgSplid = true;
+                  function product_imgs(){
+                    if (productImgSplid) {                        
+                        new Splide(".product_imgs", {
+                            type: "loop",
+                            perPage: 3,
+                            perMove: 1,
+                            drag: "free",
+                            autoplay: false,
+                            gap: ".5rem",
+                            pagination: false,
+                        }).mount();
+                        productImgSplid = false;
+                    }
+                  }
+
+                  document.addEventListener('livewire:navigated',()=>{
+                      product_imgs()
+                    })
+
     
                   let clickedImg = document.querySelectorAll(".product_img_holde");
                   clickedImg.forEach((e) => {
@@ -340,8 +374,9 @@ new class extends Component
                       document.querySelector("#displayImg").src = f.target.src;
                     });
                   });
+
                 </script>
-                @endpush
+                @endscript
                 
                 <!-- pridct details -->
                 <div class="col-md-7">
@@ -350,6 +385,35 @@ new class extends Component
                             <h2 class="h1 kodchasan-bold text-uppercase primary-color">
                                 {{$product->name}}
                             </h2>
+                            @if ($this->avgRaging())                                
+                                <div>
+                                    <div class=" d-flex">
+                                        @foreach ($rating as $item)
+                                        <div>
+                                            @if ($item <= $this->avgRaging())
+                                                <div class="sart_icon d-inline-block">
+                                                    <svg width="100%" height="100%" viewBox="0 0 512 512">
+                                                        <path
+                                                            d="M394,480a16,16,0,0,1-9.39-3L256,383.76,127.39,477a16,16,0,0,1-24.55-18.08L153,310.35,23,221.2A16,16,0,0,1,32,192H192.38l48.4-148.95a16,16,0,0,1,30.44,0l48.4,149H480a16,16,0,0,1,9.05,29.2L359,310.35l50.13,148.53A16,16,0,0,1,394,480Z" />
+                                                    </svg>
+                                                </div>
+                                                @else
+                                                <div class="sart_icon d-inline-block">
+                                                    <svg width="100%" height="100%" viewBox="0 0 512 512">
+                                                        <path d="M480,208H308L256,48,204,208H32l140,96L118,464,256,364,394,464,340,304Z"
+                                                            style="fill:none;stroke:#000;stroke-linejoin:round;stroke-width:32px" />
+                                                    </svg>
+                                                </div>
+                                                @endif
+                                    
+                                        </div>
+                                        @endforeach
+                                    </div>
+
+                                    <p>({{$product->reviews->count()}}) review</p>
+                                </div>
+                            @endif
+
                         </div>
                         <div class="my-1">
                             <table class="primary-color tab-content table w-75">
@@ -569,7 +633,7 @@ new class extends Component
                                 </button>
                             </div>
     
-                            @if (count($this->get_sku)==1)
+                            @if (count($this->get_sku)==1 || $this->shoppingCart)
                             <div class="my-3">
                                 <button wire:click='orderBtn' class="btn primary-bg secondary-color kodchasan-bold fs-16 px-4">
                                     Buy Now
@@ -602,6 +666,69 @@ new class extends Component
                         <div class="discription_content disc_hide_content kodchasan-regular fs-18 mt-2">
                             {!! $product->description !!}
                         </div>
+                    </div>
+
+                    <div class="py-2 mt-1">
+                        <div class="discription_title border-bottom border-1 border-success pointer" onclick="checkDisc(this)">
+                            <span class="kodchasan-medium fs-20">Reviews</span>
+                        </div>
+
+                        <div class="discription_content disc_hide_content kodchasan-regular fs-18 mt-2">
+                            <div>
+                                @foreach ($this->productReviews() as $review)
+                                    <div>
+                                        <div class=" d-flex gap-1 mb-2 align-items-center">
+                                            <div class="review_avatar">
+                                                @if ($review?->user?->image)
+                                                    <img class="img-full rounded-circle" src="{{route('img',$review?->user?->image)}}" alt="">
+                                                @else
+                                                    <img class="img-full rounded-circle" src="/img/undraw_profile.svg" alt="">
+                                                @endif
+                                            </div>
+                                            @if ($review?->user?->name)                                                
+                                                <p class="h5">{{$review?->user?->name}}</p>
+                                            @else
+                                                <p class="h5">{{$review?->commenter}}</p>
+                                            @endif
+                                        </div>
+                                        <div class=" ms-3 ps-3">
+                                
+                                            <div class=" d-flex">
+                                                @foreach ($rating as $item)
+                                                <div>
+                                                    @if ($item <= $review->rating)
+                                                        <div class="sart_icon d-inline-block">
+                                                            <svg width="100%" height="100%" viewBox="0 0 512 512">
+                                                                <path
+                                                                    d="M394,480a16,16,0,0,1-9.39-3L256,383.76,127.39,477a16,16,0,0,1-24.55-18.08L153,310.35,23,221.2A16,16,0,0,1,32,192H192.38l48.4-148.95a16,16,0,0,1,30.44,0l48.4,149H480a16,16,0,0,1,9.05,29.2L359,310.35l50.13,148.53A16,16,0,0,1,394,480Z" />
+                                                            </svg>
+                                                        </div>
+                                                        @else
+                                                        <div class="sart_icon d-inline-block">
+                                                            <svg width="100%" height="100%" viewBox="0 0 512 512">
+                                                                <path d="M480,208H308L256,48,204,208H32l140,96L118,464,256,364,394,464,340,304Z"
+                                                                    style="fill:none;stroke:#000;stroke-linejoin:round;stroke-width:32px" />
+                                                            </svg>
+                                                        </div>
+                                                        @endif
+                                
+                                                </div>
+                                                @endforeach
+                                            </div>
+                                        </div>
+                                        <div class=" ms-3 ps-3">
+                                            <p>{{$review->comment}}</p>
+                                        </div>
+                                    </div>
+                                @endforeach
+                            </div>
+
+                            <div class=" row">
+                                <div class=" col-md-8 col-lg-6">{{$this->productReviews()->links()}}</div>
+                            </div>
+                        </div>
+
+
                     </div>
     
                     <div class="py-2 mt-1">
@@ -652,3 +779,5 @@ new class extends Component
     </script>
     <!-- product discription -->
 </main>
+
+

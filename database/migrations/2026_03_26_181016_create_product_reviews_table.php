@@ -14,9 +14,10 @@ return new class extends Migration
         Schema::create('product_reviews', function (Blueprint $table) {
             $table->id();
             $table->bigInteger('product_id')->unsigned();
-            $table->bigInteger('order_item_id')->unsigned();
-            $table->bigInteger('user_id')->unsigned();
+            $table->bigInteger('order_item_id')->nullable()->unsigned();
+            $table->bigInteger('user_id')->nullable()->unsigned();
             $table->boolean('is_active')->default(true);
+            $table->string('commenter')->nullable();
             $table->integer('rating');
             $table->text('comment');
             $table->timestamps();

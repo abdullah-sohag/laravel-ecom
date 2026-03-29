@@ -1,7 +1,7 @@
 <?php
 
 use Livewire\Component;
-use App\Models\slide_baner;
+
 use App\Models\Category;
 use App\Models\promotion_baner;
 use App\Models\Product;
@@ -16,14 +16,14 @@ new class extends Component
 {
     
     
-    public $slide_baner, $category,$promotion_baner;
+    public $category,$promotion_baner;
 
   
 
     
 
     public function mount(){
-        $this->slide_baner = slide_baner::inRandomOrder()->limit(3)->get();
+        
         $this->category = Category::where('parent_id',null)->inRandomOrder()->limit(4)->get();
         $this->promotion_baner = promotion_baner::inRandomOrder()->limit(1)->get();
         
@@ -42,44 +42,7 @@ new class extends Component
 <main class="secondary-bg pb-5 pb-lg-0 default">
     
     <!-- brand promotion baner -->
-    @island
-    <section>
-        <div class="container primary-bg">
-            <div>
-                <div class="brand_slid splide" aria-label="Splide Basic HTML Example">
-                    <div class="splide__track">
-                        <ul class="splide__list">
-
-                            @foreach ($slide_baner as $item)
-                                
-                            <li class="splide__slide">
-                                <a href="{{$item->url}}" class="brand_carosel d-block un-link">
-                                    <img class="img-full" src="{{route('img',$item->img)}}" alt="{{$item->img}}" />
-                                </a>
-                            </li>
-                            @endforeach
-                            
-                        </ul>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        @push('scripts')       
-        <script>
-           new Splide(".brand_slid", {
-            type: "loop",
-            perPage: 1,
-            perMove: 1,
-            drag: "free",
-            autoplay: true,
-            gap: "1rem",
-            }).mount();
-        </script>
-        @endpush
-        
-    </section>
-    @endisland
+    <livewire:utility.promotion_baner />
     <!-- -/ brand promotion baner -->
 
     <!-- item heades -->
@@ -114,9 +77,9 @@ new class extends Component
     <!-- -/ banar -->
 
     <!-- best seller -->
-    @island
+    
         <livewire:utility.best_seller />
-    @endisland
+    
     <!-- -/ best seller -->
 
     <!-- new aribal -->       

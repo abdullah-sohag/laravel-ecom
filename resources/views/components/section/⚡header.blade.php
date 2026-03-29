@@ -95,7 +95,7 @@ new class extends Component
                             <ul class="unstyle-list d-xl-flex">
                                 <li>
                                     <a class="un-link kodchasan-bold fs-19 p-2 ps-3 secondary-color text-decoration-none navlink"
-                                        href="#">Home</a>
+                                        href="{{route('home')}}" wire:navigate>Home</a>
                                 </li>
 
                                 <li class="position-xl-relative">
@@ -174,7 +174,7 @@ new class extends Component
 
                                 <li>
                                     <a class="un-link kodchasan-bold fs-19 p-2 ps-3 secondary-color text-decoration-none navlink"
-                                        href="#">Contact</a>
+                                        href="{{route('shop')}}" wire:navigate>Shop</a>
                                 </li>
 
                                 <li class="position-xl-relative">
@@ -322,6 +322,7 @@ new class extends Component
             <!-- -/ logo -->
 
             <div class="col-4 col-xl-2 order-xl-2 center-flex">
+
                 <div class=" position-relative navigat_menu_content">
                     @guest
 
@@ -352,6 +353,7 @@ new class extends Component
                             </button>
                         </form>
                         <a class="un-link d-inline-block primary-color fs-18 shadow my-1" href="{{route('admin')}}" wire:navigate>Dashboard</a>
+                        <a class="un-link d-inline-block primary-color fs-18 shadow my-1 btn" href="{{route('user.order')}}">Orders</a>
                     </div>
                     @endguest
                 </div>
