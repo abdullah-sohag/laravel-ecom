@@ -24,6 +24,7 @@
 </style>
 
 <body class="theme position-relative">
+   
     <!-- up layer -->
     <livewire:utility.up_layer />
     <!-- -/ up layer -->
@@ -45,7 +46,10 @@
     <!-- -/ footer -->
 
     @livewireScripts
-    @stack('scripts')
+
+    
+        @stack('scripts')
+    
     
     <script src="/js/bootstrap.min.js"></script>
     <script src="/js/header.js"></script>

@@ -211,7 +211,10 @@ class extends Component
     public function productList(){
         return Product::with("category")
         ->when($this->search,function($q){
-            $q->where('name','like','%'.$this->search.'%');        
+            $q->where('name','like','%'.$this->search.'%')
+              ->orWhereHas('product2sku',function($r){
+                $r->where('SKU','like','%'.$this->search.'%');
+            });        
         })
         ->with('brand')->paginate(6);
         

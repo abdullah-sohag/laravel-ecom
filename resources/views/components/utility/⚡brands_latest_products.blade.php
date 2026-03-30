@@ -14,13 +14,13 @@ new class extends Component
         return Product::where('isActive','1')
         ->orderBy('created_at','DESC')
         ->whereHas('product2sku',function($q){
-            $q->where('quantity','>',2);
+            $q->where('quantity','>',0);
         })
         ->when($this->select_brand,function($q){
             $q->where('brand_id',$this->select_brand);
         })
-        ->get()
-        ->take(6);
+        ->take(6)
+        ->get();
     }
 
     public function brandSelect($id){
@@ -29,14 +29,14 @@ new class extends Component
         
     }
 
-    public function call_new_p_slid($isActive = false){        
+    public function call_new_p_slid(){        
         $splidCount = count($this->latest_product());
         $this->dispatch(
             "newaribal.splid",
             perPage: $splidCount>2 ? 3:$splidCount,
             perPageM: $splidCount>1 ? 2:$splidCount,
             perPageS: $splidCount>0 ? 1:$splidCount,
-            isActive: $isActive,
+            
         );
     }
 
@@ -71,10 +71,14 @@ new class extends Component
                 <div class="splide__track">
                     <ul class="splide__list">
                         @forelse ($this->latest_product() as $item)
-                        <li wire:key="{{$item->id}}" class="splide__slide center-flex">
-                            <livewire:utility.product_card :id="$item->id" :img="route('img',$item->img)"
-                                :name="$item->name" product_link="{{route('product.details',$item->slug)}}"
-                                :sku="$item->product2sku" :brand="$item->brand" />
+                        <li wire:key="product-{{$item->id}}" class="splide__slide center-flex">
+                            <livewire:utility.product_card wire:key="product-{{$item->id}}" 
+                                :id="$item->id" 
+                                :img="route('img',$item->img)"
+                                :name="$item->name" 
+                                product_link="{{route('product.details',$item->slug)}}"
+                                :sku="$item->product2sku" 
+                                :brand="$item->brand" />
                         </li>
                         @empty
                         <h4>There is no product</h4>
@@ -91,16 +95,14 @@ new class extends Component
         let activeNewAribal = true;
 
         document.addEventListener('newaribal.splid',e=>{
-            if (e.detail.isActive) {
-                activeNewAribal = e.detail.isActive
-            }
+            
             if (activeNewAribal) {                
                 new Splide("#newProduct", {
                     type: "loop",
                     perPage: e.detail.perPage,
                     perMove: 1,
                     drag: "free",
-                    autoplay: true,
+                    autoplay: false,
                     gap: "1rem",
                     breakpoints: {
                         576: {

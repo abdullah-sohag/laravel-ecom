@@ -109,9 +109,9 @@ new class extends Component
     <!-- -/ collactions -->
 
     <!-- On sale -->
-    @island
+   
         <livewire:utility.onsale_products />
-    @endisland
+    
     <!-- -/ On sale -->
 
     

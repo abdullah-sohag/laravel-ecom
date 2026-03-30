@@ -276,6 +276,13 @@ new class extends Component
 
 <main class="secondary-bg pb-5 pb-lg-0 default">
     @push('D_title') - {{$product->name}} @endpush
+
+    @push('scripts') 
+        <script>
+            
+        </script>    
+    @endpush
+
     <!--  product details -->
     <section class=" py-2">
         <div class="container">

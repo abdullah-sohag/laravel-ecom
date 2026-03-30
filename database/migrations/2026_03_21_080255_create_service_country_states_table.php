@@ -14,7 +14,8 @@ return new class extends Migration
         Schema::create('service_country_states', function (Blueprint $table) {
             $table->id();
             $table->string('state');
-            $table->boolean('status')->default(1);
+            $table->boolean('status')->default(true);
+            $table->boolean('cod')->default(true);
             $table->bigInteger('service_country_id')->unsigned();
             $table->timestamps();
             $table->foreign('service_country_id')->references('id')->on('service_countries')->onDelete('cascade');

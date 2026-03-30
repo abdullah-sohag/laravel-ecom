@@ -19,7 +19,7 @@ new class extends Component
 {
     public $isBillingAddress = false;
     public $discount;
-    public $shipping_country, $shipping_state, $shipping_town, $shipping_zip_code, $shipping_address, $shipping_name, $shipping_contactNo, $shipping_email;
+    public $shipping_country, $shipping_state, $shipping_town, $shipping_zip_code, $shipping_address, $shipping_name, $shipping_contactNo, $shipping_email, $state_cod;
     public $billing_name, $billing_mail, $billing_phone, $billing_address, $billing_zip, $billing_country, $billing_state, $billing_city;
     public $shippingMethod,$cartAmontFree,$shippingWeightClass,$unitChargeShipping,$shippingCharge;
     public $mode;
@@ -154,6 +154,7 @@ new class extends Component
 
         if (session()->has('shippingAddress_')) {
             $sate_id = session()->get('shippingAddress_')['state'];
+            $this->state_cod = service_country_state::find($sate_id)->cod;
             $shippingMethod = f_shipping_methods::where('state_id',$sate_id)->first();
             
             if ($shippingMethod?->is_weight_class) { 
@@ -408,10 +409,14 @@ new class extends Component
                                 <div><span class=" h3 kodchasan-bold primary-color">Payment</span></div>
                                 
                                 <div>
-                                    <div class=" kodchasan-bold fs-16">
-                                        <input wire:model.live='mode' type="radio" name="payment_method" value="cod">
-                                        <label >Cash on Delivery</label>
-                                    </div>
+                                    
+                                    @if ($state_cod)                                        
+                                        <div class=" kodchasan-bold fs-16">
+                                            <input wire:model.live='mode' type="radio" name="payment_method" value="cod">
+                                            <label >Cash on Delivery</label>
+                                        </div>
+                                    @endif
+
                                     <div class=" kodchasan-bold fs-16">
                                         <input wire:model.live='mode' type="radio" name="payment_method" value="card">
                                         <label>Pay With Card</label>

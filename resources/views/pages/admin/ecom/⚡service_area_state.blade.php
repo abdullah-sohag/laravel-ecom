@@ -18,7 +18,7 @@ class extends Component
     use WithPagination, WithoutUrlPagination;
     protected $paginationTheme = 'bootstrap';
 
-    public $country_name,$service_country_id,$update_id,$state,$status;
+    public $country_name,$service_country_id,$update_id,$state,$status,$cod;
 
     #[Url(history: true)]
     public $search = '';
@@ -27,6 +27,7 @@ class extends Component
         $this->reset([
             'state',
             'status',
+            'cod',
             'update_id',
         ]);
     }
@@ -36,9 +37,11 @@ class extends Component
                 [
                 'state'=>$this->state,
                 'status'=>$this->status,
+                'cod'=>$this->cod,
                 ],[
                 'state'=>'required|unique:service_country_states',
-                'status'=>'required'
+                'status'=>'required',
+                'cod'=>'required'
                 ]
             );
 
@@ -46,6 +49,7 @@ class extends Component
         $newState = new service_country_state();
         $newState->state = $this->state;
         $newState->status = $this->status;
+        $newState->cod = $this->cod;
         $newState->service_country_id = $this->service_country_id;
         $newState->save();
 
@@ -57,6 +61,7 @@ class extends Component
         $this->update_id = $id;
         $edit_state = service_country_state::where('id',$id)->first();
         $this->state = $edit_state->state;
+        $this->cod = $edit_state->cod;
         $this->status = $edit_state->status;
         
     }
@@ -66,9 +71,11 @@ class extends Component
             [
                 'state'=>$this->state,
                 'status'=>$this->status,
+                'cod'=>$this->status,
             ],[
                 'state'=>['required',Rule::unique('service_country_states')->ignore($this->update_id)],
-                'status'=>'required'
+                'status'=>'required',
+                'cod'=>'required'
             ]
         );
         $valid_check->validate();
@@ -77,6 +84,7 @@ class extends Component
         
         $update_state->state = $this->state;
         $update_state->status = $this->status;
+        $update_state->cod = $this->cod;
         $update_state->update();
         $this->refresh();
         $this->dispatch("swal.alete", title: 'Success', message: "State is updated", icon: 'sucess');
@@ -96,9 +104,6 @@ class extends Component
         ->paginate(6);
     }
 
-    
-    
-    
 
     public function mount($id){
         $this->service_country_id = $id;
@@ -133,14 +138,27 @@ class extends Component
             
                         <div>
                             <select class="w-100 p-2 fs-16 kodchasan-regular" wire:model.live='status'>
-                                <option>Select</option>
-                                <option value="0">Disable</option>
+                                <option>Status</option>
                                 <option value="1">Enable</option>
+                                <option value="0">Disable</option>
                             </select>
                             @error('status')
                             <p class=" text-danger fs-16 kodchasan-bold"> {{$message}} </p>
                             @enderror
                         </div>
+
+                        <div>
+                            <select class="w-100 p-2 fs-16 kodchasan-regular" wire:model.live='cod'>
+                                <option>COD</option>
+                                <option value="1">Enable</option>
+                                <option value="0">Disable</option>
+                            </select>
+                            @error('cod')
+                            <p class=" text-danger fs-16 kodchasan-bold"> {{$message}} </p>
+                            @enderror
+                        </div>
+
+
                         @if ($this->update_id)
                         <button wire:click='update' class="btn btn-primary">Update</button>
                         @else
@@ -163,6 +181,7 @@ class extends Component
                         <th>#</th>
                         <th>State Name</th>
                         <th>Status</th>
+                        <th>COD</th>
                         <th>Add Shippings</th>
                         <th>Action</th>
                     </tr>
@@ -178,6 +197,13 @@ class extends Component
             
                         <td>
                             @if ($item->status)
+                            <span>Active</span>
+                            @else
+                            <span>Deactive</span>
+                            @endif
+                        </td>
+                        <td>
+                            @if ($item->cod)
                             <span>Active</span>
                             @else
                             <span>Deactive</span>

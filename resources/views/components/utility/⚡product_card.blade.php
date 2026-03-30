@@ -2,6 +2,7 @@
 
 use Livewire\Component;
 use Livewire\Attributes\Lazy;
+use Livewire\Attributes\On;
 
 use App\Models\Product_attribute;
 use App\Models\Product_attribute_sku;
@@ -27,41 +28,59 @@ new class extends Component
     public $is_on_sale_status;
     public $cartIMg;
 
-    public function add_remove_wishList(){
-        $cart = ShoppingCart::instance('wishlist');
-        if ($this->wishListInc) {
-            $cart->remove($this->wishListInc);
-            $this->wishListInc = '';
-        } else {
-            $cart->add(['id'=>$this->id,'name'=>$this->name,'price'=>$this->sku->first()?->regular_price,'sales_price'=>$this->sku->first()?->sales_price,'qty'=>1]);
-            $this->wishListInc = $cart->search(function($cartItem,$rowId){return $cartItem->id == $this->id;})->first()->rowId;
+
+    #[On('wishlist_add-{id}')]
+    public function wishlist_add(){
+        if (!ShoppingCart::instance('wishlist')->search(function($cartItem,$rowId){return $cartItem->id == $this->id;})?->first()?->rowId) {            
+            ShoppingCart::instance('wishlist')->add(['id'=>$this->id,'name'=>$this->name,'price'=>$this->sku->first()?->regular_price,'sales_price'=>$this->sku->first()?->sales_price,'qty'=>1]);
         }
-       $this->dispatch('wishlist-counter'); 
+        $this->wishListInc = ShoppingCart::instance('wishlist')->search(function($cartItem,$rowId){return $cartItem->id == $this->id;})?->first()?->rowId;
+        $this->dispatch('wishlist-counter');
     }
 
-    public function add_remove_cart(){
-        $cart = ShoppingCart::instance('default');
-        if ($this->cartInc) {
-           $cart->remove($this->cartInc);
-            $this->cartInc = '';
-        } else {
-            $cart->add(
-                [
-                'id'=>$this->sku->first()->id,
-                'name'=>$this->name,
-                'qty'=>1,
-                'price'=>($this->sku->first()->sales_price > 0 && $this->is_on_sale_date && $this->is_on_sale_status) ?
-                $this->sku->first()->sales_price:$this->sku->first()->regular_price,
-                'options'=>['product_id'=>$this->id,'slug'=>$this->slug,'sku'=>$this->sku->first()->SKU,'img'=>$this->cartIMg,'attr'=>[]],
-                'weight'=>$this->sku->first()->weight
-                
-                ]
-            );
+    public function wishlist_remove($rid){        
+        ShoppingCart::instance('wishlist')->remove($rid);
+        $this->dispatch('refreshs-wish-remove-'.$this->id);
+        $this->dispatch('wishlist-counter');
+    }
 
-            $this->cartInc = $cart->search(function($cartItem,$rowId){return $cartItem->id == $this->sku->first()->id;})->first()->rowId;;
+    #[On('refreshs-wish-remove-{id}')]
+    public function refreshWishlist(){
+       $this->wishListInc = '';
+    }
+
+
+    #[On('add_to_cart-{id}')]
+    public function add_to_cart(){
+        if (!ShoppingCart::instance('default')->search(function($cartItem,$rowId){return $cartItem->id == $this->sku->first()->id;})?->first()?->rowId) {
+            ShoppingCart::instance('default')->add(
+            [
+            'id'=>$this->sku->first()->id,
+            'name'=>$this->name,
+            'qty'=>1,
+            'price'=>($this->sku->first()->sales_price > 0 && $this->is_on_sale_date && $this->is_on_sale_status) ?
+            $this->sku->first()->sales_price:$this->sku->first()->regular_price,
+            'options'=>['product_id'=>$this->id,'slug'=>$this->slug,'sku'=>$this->sku->first()->SKU,'img'=>$this->cartIMg,'attr'=>[]],
+            'weight'=>$this->sku->first()->weight
+            
+            ]
+            );
         }
-        $this->dispatch('cart-counter');
         
+
+        $this->cartInc = ShoppingCart::instance('default')->search(function($cartItem,$rowId){return $cartItem->id == $this->sku->first()->id;})?->first()?->rowId;
+        $this->dispatch('cart-counter');
+    }
+
+    public function remove_form_cart($rid){
+        ShoppingCart::instance('default')->remove($rid);
+        $this->dispatch('refreshs-cart-remove-'.$this->id);
+        $this->dispatch('cart-counter');
+    }
+
+    #[On('refreshs-cart-remove-{id}')]
+    public function refreshCart(){
+        $this->cartInc = '';
     }
 
     public function check(){        
@@ -137,81 +156,87 @@ new class extends Component
                
     }
 
+    public function boot(){
+        
+    }
+
    
     
 };
 ?>
 <div class="">
 
-    @island
-    @placeholder
-    <div class=" w-100 h-100">
-        <img class="img-full" src="/img/icon/loading2.gif" alt="loading...">
-    </div>
-    @endplaceholder
+    
     <div class="product_card">
         <div class="card_img position-relative">
             <img class="img-full" src="{{$this->img}}" alt="{{$name}}" />
 
             @if ($sku && count($sku)==1)                
-                <span wire:click='add_remove_cart' class="cart_icon d-inline-block pointer position-absolute">
-                    @if ($this->cartInc)                    
-                        <svg width="100%" height="100%" viewBox="0 0 576 512">
-                            <path
-                                style="
-                                                fill: var(--accent-color);
-                                                stroke: var(--accent-color);
-                                                stroke-linecap: round;
-                                                stroke-linejoin: round;
-                                                stroke-width: 32px;
-                                            "
-                                d="M504.717 320H211.572l6.545 32h268.418c15.401 0 26.816 14.301 23.403 29.319l-5.517 24.276C523.112 414.668 536 433.828 536 456c0 31.202-25.519 56.444-56.824 55.994-29.823-.429-54.35-24.631-55.155-54.447-.44-16.287 6.085-31.049 16.803-41.548H231.176C241.553 426.165 248 440.326 248 456c0 31.813-26.528 57.431-58.67 55.938-28.54-1.325-51.751-24.385-53.251-52.917-1.158-22.034 10.436-41.455 28.051-51.586L93.883 64H24C10.745 64 0 53.255 0 40V24C0 10.745 10.745 0 24 0h102.529c11.401 0 21.228 8.021 23.513 19.19L159.208 64H551.99c15.401 0 26.816 14.301 23.403 29.319l-47.273 208C525.637 312.246 515.923 320 504.717 320zM408 168h-48v-40c0-8.837-7.163-16-16-16h-16c-8.837 0-16 7.163-16 16v40h-48c-8.837 0-16 7.163-16 16v16c0 8.837 7.163 16 16 16h48v40c0 8.837 7.163 16 16 16h16c8.837 0 16-7.163 16-16v-40h48c8.837 0 16-7.163 16-16v-16c0-8.837-7.163-16-16-16z" />
-                        </svg>
+                <span class="cart_icon d-inline-block pointer position-absolute">
+                    @if ($this->cartInc) 
+                        <span wire:click="remove_form_cart('{{ShoppingCart::instance('default')->search(function($cartItem,$rowId){return $cartItem->id == $this->sku->first()->id;})->first()?->rowId}}')">                 
+                            <svg width="100%" height="100%" viewBox="0 0 576 512">
+                                <path
+                                    style="
+                                                    fill: var(--accent-color);
+                                                    stroke: var(--accent-color);
+                                                    stroke-linecap: round;
+                                                    stroke-linejoin: round;
+                                                    stroke-width: 32px;
+                                                "
+                                    d="M504.717 320H211.572l6.545 32h268.418c15.401 0 26.816 14.301 23.403 29.319l-5.517 24.276C523.112 414.668 536 433.828 536 456c0 31.202-25.519 56.444-56.824 55.994-29.823-.429-54.35-24.631-55.155-54.447-.44-16.287 6.085-31.049 16.803-41.548H231.176C241.553 426.165 248 440.326 248 456c0 31.813-26.528 57.431-58.67 55.938-28.54-1.325-51.751-24.385-53.251-52.917-1.158-22.034 10.436-41.455 28.051-51.586L93.883 64H24C10.745 64 0 53.255 0 40V24C0 10.745 10.745 0 24 0h102.529c11.401 0 21.228 8.021 23.513 19.19L159.208 64H551.99c15.401 0 26.816 14.301 23.403 29.319l-47.273 208C525.637 312.246 515.923 320 504.717 320zM408 168h-48v-40c0-8.837-7.163-16-16-16h-16c-8.837 0-16 7.163-16 16v40h-48c-8.837 0-16 7.163-16 16v16c0 8.837 7.163 16 16 16h48v40c0 8.837 7.163 16 16 16h16c8.837 0 16-7.163 16-16v-40h48c8.837 0 16-7.163 16-16v-16c0-8.837-7.163-16-16-16z" />
+                            </svg>
+                        </span>
                     @else
-                        <svg width="100%" height="100%" viewBox="0 0 576 512">
-                            <path
-                                style="
-                                                fill: none;
-                                                stroke: var(--accent-color);
-                                                stroke-linecap: round;
-                                                stroke-linejoin: round;
-                                                stroke-width: 32px;
-                                            "
-                                d="M504.717 320H211.572l6.545 32h268.418c15.401 0 26.816 14.301 23.403 29.319l-5.517 24.276C523.112 414.668 536 433.828 536 456c0 31.202-25.519 56.444-56.824 55.994-29.823-.429-54.35-24.631-55.155-54.447-.44-16.287 6.085-31.049 16.803-41.548H231.176C241.553 426.165 248 440.326 248 456c0 31.813-26.528 57.431-58.67 55.938-28.54-1.325-51.751-24.385-53.251-52.917-1.158-22.034 10.436-41.455 28.051-51.586L93.883 64H24C10.745 64 0 53.255 0 40V24C0 10.745 10.745 0 24 0h102.529c11.401 0 21.228 8.021 23.513 19.19L159.208 64H551.99c15.401 0 26.816 14.301 23.403 29.319l-47.273 208C525.637 312.246 515.923 320 504.717 320zM408 168h-48v-40c0-8.837-7.163-16-16-16h-16c-8.837 0-16 7.163-16 16v40h-48c-8.837 0-16 7.163-16 16v16c0 8.837 7.163 16 16 16h48v40c0 8.837 7.163 16 16 16h16c8.837 0 16-7.163 16-16v-40h48c8.837 0 16-7.163 16-16v-16c0-8.837-7.163-16-16-16z" />
-                        </svg>                    
+                        <span wire:click="$dispatch('add_to_cart-{{$id}}')">
+                            <svg width="100%" height="100%" viewBox="0 0 576 512">
+                                <path
+                                    style="
+                                                    fill: none;
+                                                    stroke: var(--accent-color);
+                                                    stroke-linecap: round;
+                                                    stroke-linejoin: round;
+                                                    stroke-width: 32px;
+                                                "
+                                    d="M504.717 320H211.572l6.545 32h268.418c15.401 0 26.816 14.301 23.403 29.319l-5.517 24.276C523.112 414.668 536 433.828 536 456c0 31.202-25.519 56.444-56.824 55.994-29.823-.429-54.35-24.631-55.155-54.447-.44-16.287 6.085-31.049 16.803-41.548H231.176C241.553 426.165 248 440.326 248 456c0 31.813-26.528 57.431-58.67 55.938-28.54-1.325-51.751-24.385-53.251-52.917-1.158-22.034 10.436-41.455 28.051-51.586L93.883 64H24C10.745 64 0 53.255 0 40V24C0 10.745 10.745 0 24 0h102.529c11.401 0 21.228 8.021 23.513 19.19L159.208 64H551.99c15.401 0 26.816 14.301 23.403 29.319l-47.273 208C525.637 312.246 515.923 320 504.717 320zM408 168h-48v-40c0-8.837-7.163-16-16-16h-16c-8.837 0-16 7.163-16 16v40h-48c-8.837 0-16 7.163-16 16v16c0 8.837 7.163 16 16 16h48v40c0 8.837 7.163 16 16 16h16c8.837 0 16-7.163 16-16v-40h48c8.837 0 16-7.163 16-16v-16c0-8.837-7.163-16-16-16z" />
+                            </svg>
+                        </span>                   
                     @endif
                 </span>
             @endif
 
-            <span wire:click='add_remove_wishList' class="heart_iocn d-inline-block pointer position-absolute">
-                @if ($this->wishListInc)
-                
-                <svg width="100%" height="100%" viewBox="0 0 512 512">
-                    <title>remove form wishlist</title>
-                    <path
-                        style="
-                                        fill: var(--accent-color);
-                                        stroke: var(--accent-color);
-                                        stroke-linecap: round;
-                                        stroke-linejoin: round;
-                                        stroke-width: 32px;
-                                    "
-                        d="M256,448a32,32,0,0,1-18-5.57c-78.59-53.35-112.62-89.93-131.39-112.8-40-48.75-59.15-98.8-58.61-153C48.63,114.52,98.46,64,159.08,64c44.08,0,74.61,24.83,92.39,45.51a6,6,0,0,0,9.06,0C278.31,88.81,308.84,64,352.92,64,413.54,64,463.37,114.52,464,176.64c.54,54.21-18.63,104.26-58.61,153-18.77,22.87-52.8,59.45-131.39,112.8A32,32,0,0,1,256,448Z" />
-                </svg>
+            <span class="heart_iocn d-inline-block pointer position-absolute">
+                @if ($wishListInc)
+                <span wire:click="wishlist_remove('{{ShoppingCart::instance('wishlist')->search(function($cartItem,$rowId){return $cartItem->id == $this->id;})->first()?->rowId}}')">
+                    <svg width="100%" height="100%" viewBox="0 0 512 512">
+                        <title>remove form wishlist</title>
+                        <path
+                            style="
+                                            fill: var(--accent-color);
+                                            stroke: var(--accent-color);
+                                            stroke-linecap: round;
+                                            stroke-linejoin: round;
+                                            stroke-width: 32px;
+                                        "
+                            d="M256,448a32,32,0,0,1-18-5.57c-78.59-53.35-112.62-89.93-131.39-112.8-40-48.75-59.15-98.8-58.61-153C48.63,114.52,98.46,64,159.08,64c44.08,0,74.61,24.83,92.39,45.51a6,6,0,0,0,9.06,0C278.31,88.81,308.84,64,352.92,64,413.54,64,463.37,114.52,464,176.64c.54,54.21-18.63,104.26-58.61,153-18.77,22.87-52.8,59.45-131.39,112.8A32,32,0,0,1,256,448Z" />
+                    </svg>
+                </span>
 
                 @else
-                <svg width="100%" height="100%" viewBox="0 0 512 512">
-                    <title>Add to wishlist</title>
-                    <path
-                        d="M352.92,80C288,80,256,144,256,144s-32-64-96.92-64C106.32,80,64.54,124.14,64,176.81c-1.1,109.33,86.73,187.08,183,252.42a16,16,0,0,0,18,0c96.26-65.34,184.09-143.09,183-252.42C447.46,124.14,405.68,80,352.92,80Z"
-                        style="
-                                        fill: none;
-                                        stroke: var(--accent-color);
-                                        stroke-linecap: round;
-                                        stroke-linejoin: round;
-                                        stroke-width: 32px;
-                                    " />
-                </svg>
+                <span wire:click="$dispatch('wishlist_add-{{$id}}')">
+                    <svg width="100%" height="100%" viewBox="0 0 512 512">
+                        <title>Add to wishlist</title>
+                        <path
+                            d="M352.92,80C288,80,256,144,256,144s-32-64-96.92-64C106.32,80,64.54,124.14,64,176.81c-1.1,109.33,86.73,187.08,183,252.42a16,16,0,0,0,18,0c96.26-65.34,184.09-143.09,183-252.42C447.46,124.14,405.68,80,352.92,80Z"
+                            style="
+                                            fill: none;
+                                            stroke: var(--accent-color);
+                                            stroke-linecap: round;
+                                            stroke-linejoin: round;
+                                            stroke-width: 32px;
+                                        " />
+                    </svg>
+                </span>
                 @endif
 
             </span>
@@ -305,5 +330,5 @@ new class extends Component
             </div>
         </div>
     </div>
-    @endisland
+    
 </div>

@@ -54,9 +54,8 @@ new class extends Component
                 activePromotionSlid = false;
             }
         }
-        document.addEventListener('livewire:navigated',()=>{
-            promotionSlid()
-        })
+        promotionSlid()
+        
         
     </script>
     @endscript

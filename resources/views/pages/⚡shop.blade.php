@@ -132,7 +132,10 @@ new class extends Component
         
         return Product::where('isActive','1')
         ->when($this->search,function($q){
-            $q->where('name','like','%'.$this->search.'%');
+            $q->where('name','like','%'.$this->search.'%')
+              ->orWhereHas('product2sku',function($r){
+                $r->where('SKU','like','%'.$this->search.'%');
+              });
         
         })
         ->when($this->brand_id,function($q){

@@ -74,8 +74,8 @@ new class extends Component
                         <ul class="splide__list">
     
                             @forelse ($this->onsale_products() as $item)
-                            <li wire:key="{{$item->id}}" class="splide__slide center-flex">
-                                <livewire:utility.product_card :id="$item->id" :img="route('img',$item->img)"
+                            <li wire:key="product-{{$item->id}}" class="splide__slide center-flex">
+                                <livewire:utility.product_card wire:key="product-{{$item->id}}" :id="$item->id" :img="route('img',$item->img)"
                                     :name="$item->name" product_link="{{route('product.details',$item->slug)}}"
                                     :sku="$item->product2sku" :brand="$item->brand" />
                             </li>
@@ -90,71 +90,71 @@ new class extends Component
         </div>
     
         @script
-        <script>
-            let activeOnSale = true;
+            <script>
+                let activeOnSale = true;
 
-                            function onSaleSlide(){
-                                if (activeOnSale) {
-                                    
-                                    new Splide("#onSale", {
-                                        type: "loop",
-                                        perPage: 3 ,
-                                        perMove: 1,
-                                        drag: "free",
-                                        autoplay: true,
-                                        gap: "1rem",
-                                        breakpoints: {
-                                            576: {
-                                                perPage: 1,
+                                function onSaleSlide(){
+                                    if (activeOnSale) {
+                                        
+                                        new Splide("#onSale", {
+                                            type: "loop",
+                                            perPage: 3 ,
+                                            perMove: 1,
+                                            drag: "free",
+                                            autoplay: false,
+                                            gap: "1rem",
+                                            breakpoints: {
+                                                576: {
+                                                    perPage: 1,
+                                                },
+                                                769: {
+                                                    perPage: 2,
+                                                },
                                             },
-                                            769: {
-                                                perPage: 2,
-                                            },
-                                        },
-                                    }).mount();
+                                        }).mount();
 
-                                    activeOnSale = false;
+                                        activeOnSale = false;
+                                    }
                                 }
-                            }
 
-                            document.addEventListener('livewire:navigated',()=>{
-                                onSaleSlide()
-                            })
-                    
-                            
-                            const timer = document.querySelector("#onTimer").getAttribute('time');
-                            const targateDate = new Date(timer).getTime();
-                            
-                            const countDay = document.querySelector("#day");
-                            const countHrs = document.querySelector("#hrs");
-                            const countMin = document.querySelector("#mins");
-                            const countSec = document.querySelector("#secs");
-                            
-                            function countTime(){
-                            let currentDate = new Date().getTime();
-                            let distance = targateDate - currentDate;
-                            
-                            let days = Math.floor(distance / (1000 * 60 * 60 * 24));
-                            let hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-                            let minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
-                            let seconds = Math.floor((distance % (1000 * 60)) / 1000);
-                            
-                            countDay.innerHTML = days;
-                            countHrs.innerHTML = hours;
-                            countMin.innerHTML = minutes;
-                            countSec.innerHTML = seconds;
-    
-                            if (distance < 0) {
-                                countDay.innerHTML = '00';
-                                countHrs.innerHTML = '00';
-                                countMin.innerHTML = '00';
-                                countSec.innerHTML = '00';
-                            }
-    
-                            }
-                            
-                            setInterval(countTime,1000);
-        </script>
+                                document.addEventListener('livewire:navigated',()=>{
+                                    onSaleSlide()
+                                })
+                        
+                                
+                                const timer = document.querySelector("#onTimer").getAttribute('time');
+                                const targateDate = new Date(timer).getTime();
+                                
+                                const countDay = document.querySelector("#day");
+                                const countHrs = document.querySelector("#hrs");
+                                const countMin = document.querySelector("#mins");
+                                const countSec = document.querySelector("#secs");
+                                
+                                function countTime(){
+                                let currentDate = new Date().getTime();
+                                let distance = targateDate - currentDate;
+                                
+                                let days = Math.floor(distance / (1000 * 60 * 60 * 24));
+                                let hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                                let minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+                                let seconds = Math.floor((distance % (1000 * 60)) / 1000);
+                                
+                                countDay.innerHTML = days;
+                                countHrs.innerHTML = hours;
+                                countMin.innerHTML = minutes;
+                                countSec.innerHTML = seconds;
+        
+                                if (distance < 0) {
+                                    countDay.innerHTML = '00';
+                                    countHrs.innerHTML = '00';
+                                    countMin.innerHTML = '00';
+                                    countSec.innerHTML = '00';
+                                }
+        
+                                }
+                                
+                                setInterval(countTime,1000);
+            </script>
         @endscript
     
     </div>
