@@ -1,41 +1,20 @@
 <?php
 
 use Livewire\Component;
-
 use App\Models\Category;
 use App\Models\promotion_baner;
-use App\Models\Product;
-use App\Models\on_sale;
-use App\Models\Product_Brand;
-use Livewire\Attributes\On;
-use Livewire\Attributes\Title;
-use Carbon\Carbon;
-use Illuminate\Support\Facades\Request;
+
 
 new class extends Component
-{
-    
-    
+{   
     public $category,$promotion_baner;
 
-  
-
     
 
-    public function mount(){
-        
+    public function mount(){        
         $this->category = Category::where('parent_id',null)->inRandomOrder()->limit(4)->get();
-        $this->promotion_baner = promotion_baner::inRandomOrder()->limit(1)->get();
-        
-
-        
+        $this->promotion_baner = promotion_baner::inRandomOrder()->limit(1)->get();        
     }
-
-    
-
-    
-
-
 };
 ?>
 
@@ -76,10 +55,8 @@ new class extends Component
     @endisland
     <!-- -/ banar -->
 
-    <!-- best seller -->
-    
-        <livewire:utility.best_seller />
-    
+    <!-- best seller -->    
+      <livewire:utility.best_seller />    
     <!-- -/ best seller -->
 
     <!-- new aribal -->       
@@ -109,9 +86,9 @@ new class extends Component
     <!-- -/ collactions -->
 
     <!-- On sale -->
-   
+   @island
         <livewire:utility.onsale_products />
-    
+    @endisland
     <!-- -/ On sale -->
 
     

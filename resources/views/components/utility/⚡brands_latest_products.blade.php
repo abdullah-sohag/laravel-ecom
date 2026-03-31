@@ -19,41 +19,42 @@ new class extends Component
         ->when($this->select_brand,function($q){
             $q->where('brand_id',$this->select_brand);
         })
+        ->with('product2sku')
         ->take(6)
         ->get();
     }
 
-    public function brandSelect($id){
-        $this->select_brand = $id;
-        $this->call_new_p_slid(true);
+    // public function brandSelect($id){
+    //     $this->select_brand = $id;
+    //     $this->call_new_p_slid();
         
-    }
+    // }
 
-    public function call_new_p_slid(){        
-        $splidCount = count($this->latest_product());
-        $this->dispatch(
-            "newaribal.splid",
-            perPage: $splidCount>2 ? 3:$splidCount,
-            perPageM: $splidCount>1 ? 2:$splidCount,
-            perPageS: $splidCount>0 ? 1:$splidCount,
-            
-        );
-    }
+    // public function call_new_p_slid(){        
+    //     $splidCount = count($this->latest_product());
+    //     $this->dispatch(
+    //         "newaribal.splid",
+    //         perPage: $splidCount>2 ? 3:$splidCount,
+    //         perPageM: $splidCount>1 ? 2:$splidCount,
+    //         perPageS: $splidCount>0 ? 1:$splidCount,           
+    //     );
+    // }
 
     public function mount(){
-        $this->brands = Product_Brand::inRandomOrder()->limit(5)->get();
+        // $this->brands = Product_Brand::inRandomOrder()->limit(5)->get();
     }
 };
 ?>
 
-<section x-init="$wire.call_new_p_slid()">
+{{-- <section x-init="$wire.call_new_p_slid()"> --}}
+<section>
 
     <div class="container">
         <div class=" py-1">
             <div class="h1">New Products</div>
         </div>
     
-        <div class=" py-2 px-1">
+        {{-- <div class=" py-2 px-1">
             <div class="aribal_categorys">
                 <button wire:click="brandSelect('')"
                     class=" btn primary-color kodchasan-medium fs-16 border-1 border-danger shadow"> All </button>
@@ -64,21 +65,23 @@ new class extends Component
                 @endforeach
     
             </div>
-        </div>
+        </div> --}}
     
         <div>
             <div id="newProduct" class="new_product_slid splide" aria-label="Splide Basic HTML Example">
                 <div class="splide__track">
                     <ul class="splide__list">
                         @forelse ($this->latest_product() as $item)
-                        <li wire:key="product-{{$item->id}}" class="splide__slide center-flex">
-                            <livewire:utility.product_card wire:key="product-{{$item->id}}" 
+                        <li wire:key="splide-latest-{{$item->id}}" class="splide__slide center-flex">
+                            {{-- <livewire:utility.product_card wire:key="product-{{$item->id}}" 
                                 :id="$item->id" 
                                 :img="route('img',$item->img)"
                                 :name="$item->name" 
                                 product_link="{{route('product.details',$item->slug)}}"
                                 :sku="$item->product2sku" 
-                                :brand="$item->brand" />
+                                :brand="$item->brand" /> --}}
+
+                                <livewire:utility.single_product_cart wire:key='{{$item->id}}' :item="$item" />
                         </li>
                         @empty
                         <h4>There is no product</h4>
@@ -90,33 +93,38 @@ new class extends Component
         </div>
     </div>
 
-    
+    @push('scripts')
     <script>
         let activeNewAribal = true;
-
-        document.addEventListener('newaribal.splid',e=>{
-            
-            if (activeNewAribal) {                
-                new Splide("#newProduct", {
-                    type: "loop",
-                    perPage: e.detail.perPage,
-                    perMove: 1,
-                    drag: "free",
-                    autoplay: false,
-                    gap: "1rem",
-                    breakpoints: {
-                        576: {
-                            perPage: e.detail.perPageS,
-                        },
-                        769: {
-                            perPage: e.detail.perPageM,
-                        },
-                    },
-                }).mount();
-
-                activeNewAribal = false;
-            }
+        
+        function newaribalSplid(){
+        if (activeNewAribal) {
+        new Splide("#newProduct", {
+        type: "loop",
+        perPage: 3,
+        perMove: 1,
+        drag: "free",
+        autoplay: false,
+        gap: "1rem",
+        breakpoints: {
+        576: {
+        perPage: 1,
+        },
+        769: {
+        perPage: 2,
+        },
+        },
+        }).mount();
+        
+        activeNewAribal = false;
+        }
+        }
+        
+        document.addEventListener('livewire:navigated',()=>{
         })
+        newaribalSplid()
     </script>
+    @endpush
     
 </section>
+

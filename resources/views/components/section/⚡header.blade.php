@@ -8,20 +8,9 @@ use Livewire\Attributes\On;
 
 new class extends Component
 {
-    public $cart_items_num, $wishlist_items_num;
+    public $wishlist_items_num;
 
-    
-    
-    public function remov_cart($rw_id){
-        
-        ShoppingCart::instance('default')->remove($rw_id);
-        $this->cart_items_num = ShoppingCart::instance('default')->content()->count();
-    }
-
-    #[On('cart-counter')]
-    public function cart_items_num_get(){
-        $this->cart_items_num = ShoppingCart::instance('default')->content()->count();
-    }
+    // $this->dispatch('cart-items');
 
     #[On('wishlist-counter')]
     public function wishlist_items_num_get(){
@@ -29,18 +18,14 @@ new class extends Component
     }
 
     public function mount(){
-        $this->cart_items_num_get();
         $this->wishlist_items_num_get();
     }
-
-   
 
     
 };
 ?>
 
-
-<header id="header" class="secondary-bg py-4 position-relative">
+<header id="header" class="secondary-bg py-4 position-relative">   
     
     <div class="container">
         <div class="row">
@@ -95,7 +80,7 @@ new class extends Component
                             <ul class="unstyle-list d-xl-flex">
                                 <li>
                                     <a class="un-link kodchasan-bold fs-19 p-2 ps-3 secondary-color text-decoration-none navlink"
-                                        href="{{route('home')}}" wire:navigate>Home</a>
+                                        href="{{route('home')}}">Home</a>
                                 </li>
 
                                 <li class="position-xl-relative">
@@ -174,7 +159,7 @@ new class extends Component
 
                                 <li>
                                     <a class="un-link kodchasan-bold fs-19 p-2 ps-3 secondary-color text-decoration-none navlink"
-                                        href="{{route('shop')}}" wire:navigate>Shop</a>
+                                        href="{{route('shop')}}">Shop</a>
                                 </li>
 
                                 <li class="position-xl-relative">
@@ -326,7 +311,7 @@ new class extends Component
                 <div class=" position-relative navigat_menu_content">
                     @guest
 
-                    <a class="un-link icon_holdr d-inline-block" href="{{route('login')}}" wire:navigate>
+                    <a class="un-link icon_holdr d-inline-block" href="{{route('login')}}" >
                         <svg class="icon_v" width="100%" height="100%" viewBox="0 0 496 512">
                             <path style="fill: var(--primary-color)"
                                 d="M248 104c-53 0-96 43-96 96s43 96 96 96 96-43 96-96-43-96-96-96zm0 144c-26.5 0-48-21.5-48-48s21.5-48 48-48 48 21.5 48 48-21.5 48-48 48zm0-240C111 8 0 119 0 256s111 248 248 248 248-111 248-248S385 8 248 8zm0 448c-49.7 0-95.1-18.3-130.1-48.4 14.9-23 40.4-38.6 69.6-39.5 20.8 6.4 40.6 9.6 60.5 9.6s39.7-3.1 60.5-9.6c29.2 1 54.7 16.5 69.6 39.5-35 30.1-80.4 48.4-130.1 48.4zm162.7-84.1c-24.4-31.4-62.1-51.9-105.1-51.9-10.2 0-26 9.6-57.6 9.6-31.5 0-47.4-9.6-57.6-9.6-42.9 0-80.6 20.5-105.1 51.9C61.9 339.2 48 299.2 48 256c0-110.3 89.7-200 200-200s200 89.7 200 200c0 43.2-13.9 83.2-37.3 115.9z">
@@ -352,109 +337,34 @@ new class extends Component
                                 Log out
                             </button>
                         </form>
-                        <a class="un-link d-inline-block primary-color fs-18 shadow my-1" href="{{route('admin')}}" wire:navigate>Dashboard</a>
+                        <a class="un-link d-inline-block primary-color fs-18 shadow my-1" href="{{route('admin')}}" >Dashboard</a>
                         <a class="un-link d-inline-block primary-color fs-18 shadow my-1 btn" href="{{route('user.order')}}">Orders</a>
                     </div>
                     @endguest
                 </div>
 
                 <!-- cart area -->
+                
                 <div>
-
-                    <button onclick="cartContents()" class="shopping_cart btn position-relative w-mx-contant ">
+                
+                    <button wire:click="$dispatch('cart-items')" onclick="cartContents()" class="shopping_cart btn position-relative w-mx-contant ">
                         <div class="d-inline-block icon_holdr">
                             <svg fill="currentColor" class="bi bi-cart" viewBox="0 0 16 16" width="100%" height="100%">
                                 <path style="fill: var(--primary-color)"
                                     d="M0 1.5A.5.5 0 0 1 .5 1H2a.5.5 0 0 1 .485.379L2.89 3H14.5a.5.5 0 0 1 .491.592l-1.5 8A.5.5 0 0 1 13 12H4a.5.5 0 0 1-.491-.408L2.01 3.607 1.61 2H.5a.5.5 0 0 1-.5-.5M3.102 4l1.313 7h8.17l1.313-7zM5 12a2 2 0 1 0 0 4 2 2 0 0 0 0-4m7 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4m-7 1a1 1 0 1 1 0 2 1 1 0 0 1 0-2m7 0a1 1 0 1 1 0 2 1 1 0 0 1 0-2" />
                             </svg>
                         </div>
-
-                        <span wire:show="cart_items_num > 0" class="position-absolute kodchasan-regular fs-16 px-2 py-1">{{$this->cart_items_num}}</span>
+                
+                        <livewire:utility.cart_count />
                     </button>
-
+                
+                
                     <div id="cartContent" class="cart_content position-absolute d-hide secondary-bg">
-                        <div>
-                            <div class="center-flex">
-
-                                <button onclick="cartContents()"
-                                    class="btn kodchasan-regular fs-15 primary-color secondary-bg">
-                                    <span class="d-inline-block icon_holdr">
-                                        <svg width="100%" height="100%" fill="currentColor" class="bi bi-x"
-                                            viewBox="0 0 16 16">
-                                            <path
-                                                d="M4.646 4.646a.5.5 0 0 1 .708 0L8 7.293l2.646-2.647a.5.5 0 0 1 .708.708L8.707 8l2.647 2.646a.5.5 0 0 1-.708.708L8 8.707l-2.646 2.647a.5.5 0 0 1-.708-.708L7.293 8 4.646 5.354a.5.5 0 0 1 0-.708">
-                                            </path>
-                                        </svg>
-                                    </span>
-                                    close
-                                </button>
-
-                            </div>
-                            <div
-                                class="h2 kodchasan-medium fs-18 text-capitalize text-center border-1 border-bottom p-2 primary-color">
-                                shopping cart
-                            </div>
-
-                            
-                            
-
-                            <div>
-                                <!-- product items -->
-                                <div class=" secondary-bg">
-                                    
-                                    
-                                    @forelse (ShoppingCart::instance('default')->content() as $item)
-                                        <div class=" d-flex align-items-center gap-1 my-1">
-                                            <div class="on_cart_img">
-                                                <img class=" img-full" src="{{route('img',$item->options->img)}}" alt="">
-                                            </div>
-                                            <div>
-                                                <p class="m-0 p-0 kodchasan-regular primary-color">{{$item->name}}</p>
-                                                <ul class=" list-group m-0 p-0 kodchasan-regular unstyle-list primary-color">
-                                                    <li>
-                                                        <b>Code: </b> <span>{{$item->options->sku}}</span>
-                                                    </li>
-                                                    @foreach ($item->options->attr as $v=>$k)
-                                                        <li>
-                                                            <b>{{$v}}:</b> <span>{{$k}}</span>
-                                                        </li>
-                                                    @endforeach
-                                                    
-                                                    <li>
-                                                        {{$item->qty}}*{{$item->price}}
-                                                    </li>
-                                                    
-                                                </ul>
-                                            </div>
-                                            <button wire:click="remov_cart('{{$item->rowId}}')" class="btn kodchasan-medium fs-16">-</button>
-                                        </div>
-                                    @empty
-                                        <div class="center-flex p-4 kodchasan-regular fs-16">
-                                            your cart is empty
-                                        </div>
-                                    @endforelse
-                                        
-
-                                </div>
-                                <!-- product items -->
-
-                                <div
-                                    class=" px-2 mt-2 kodchasan-regular primary-color secondary-bg d-flex justify-content-between">
-                                    <b>Total</b>
-                                    <span class="amount">{{ShoppingCart::instance('default')->subtotal()}}</span>
-                                </div>
-
-                                <div class=" d-flex flex-column  gap-2 p-2">
-                                    <button class=" btn kodchasan-bold fs-18 px-4 py-2 text-center bg-primary">Check out
-                                        now</button>
-                                    <a href="{{route('shopping.cart')}}" class=" btn kodchasan-bold fs-18 px-4 py-2 text-center bg-info">View
-                                        Cart</a>
-                                </div>
-                            </div>
-
-                        </div>
+                        <livewire:utility.cart_on_page />
                     </div>
+                
                 </div>
+                
                 <!-- -/ cart area -->
 
                 <!-- wishlist area -->
@@ -489,5 +399,5 @@ new class extends Component
 
 
 
-</header>
 
+</header>

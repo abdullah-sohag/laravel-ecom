@@ -168,7 +168,7 @@ html {
   list-style-type: none;
 }
 .d-hide {
-  display: none;
+  display: none !important;
 }
 .img-full {
   width: 100%;
@@ -269,6 +269,10 @@ html {
 /* header */
 
 /* navigation menu design */
+
+
+
+
 button.navbar-toggler:focus {
   box-shadow: none !important;
   border: 2px solid var(--primary-color);
@@ -921,6 +925,7 @@ footer {
     right: 0;
     z-index: 99;
   }
+  
   /* -/ header */
 
   /* .s8{

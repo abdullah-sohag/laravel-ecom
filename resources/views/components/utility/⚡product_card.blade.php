@@ -3,7 +3,6 @@
 use Livewire\Component;
 use Livewire\Attributes\Lazy;
 use Livewire\Attributes\On;
-
 use App\Models\Product_attribute;
 use App\Models\Product_attribute_sku;
 use App\Models\Sku;
@@ -11,6 +10,7 @@ use App\Models\Product;
 use App\Models\on_sale;
 use Soap\ShoppingCart\Facades\ShoppingCart;
 use Carbon\Carbon;
+use Livewire\Attributes\Computed;
 
 new class extends Component
 {
@@ -52,8 +52,10 @@ new class extends Component
 
     #[On('add_to_cart-{id}')]
     public function add_to_cart(){
-        if (!ShoppingCart::instance('default')->search(function($cartItem,$rowId){return $cartItem->id == $this->sku->first()->id;})?->first()?->rowId) {
-            ShoppingCart::instance('default')->add(
+        $cart = ShoppingCart::instance('default');
+
+        if (!$cart->search(function($cartItem,$rowId){return $cartItem->id == $this->sku->first()->id;})->first()?->rowId) {
+            $cart->add(
             [
             'id'=>$this->sku->first()->id,
             'name'=>$this->name,
@@ -67,8 +69,8 @@ new class extends Component
             );
         }
         
-
-        $this->cartInc = ShoppingCart::instance('default')->search(function($cartItem,$rowId){return $cartItem->id == $this->sku->first()->id;})?->first()?->rowId;
+        $this->cartInc = $cart->search(function($cartItem,$rowId){return $cartItem->id == $this->sku->first()->id;})->first()->rowId;
+        
         $this->dispatch('cart-counter');
     }
 
@@ -159,23 +161,22 @@ new class extends Component
     public function boot(){
         
     }
-
-   
     
 };
 ?>
-<div class="">
+<div>
 
     
     <div class="product_card">
         <div class="card_img position-relative">
             <img class="img-full" src="{{$this->img}}" alt="{{$name}}" />
 
-            @if ($sku && count($sku)==1)                
+            @if (count($sku)==1)                
                 <span class="cart_icon d-inline-block pointer position-absolute">
                     @if ($this->cartInc) 
                         <span wire:click="remove_form_cart('{{ShoppingCart::instance('default')->search(function($cartItem,$rowId){return $cartItem->id == $this->sku->first()->id;})->first()?->rowId}}')">                 
                             <svg width="100%" height="100%" viewBox="0 0 576 512">
+                                <title>remove form cart</title>
                                 <path
                                     style="
                                                     fill: var(--accent-color);
@@ -190,6 +191,7 @@ new class extends Component
                     @else
                         <span wire:click="$dispatch('add_to_cart-{{$id}}')">
                             <svg width="100%" height="100%" viewBox="0 0 576 512">
+                                <title>add to cart</title>
                                 <path
                                     style="
                                                     fill: none;
@@ -254,6 +256,7 @@ new class extends Component
                 @endforeach
 
             </div>
+            
             @if ($this->brand)
                 <a href="#"
                     class="product_brand_title text-uppercase kodchasan-medium fs-18 d-block un-link primary-color text-center py-1">{{$brand?->brand}}
@@ -261,7 +264,7 @@ new class extends Component
             @endif
 
             <h3 class="product_title">
-                <a wire:navigate href="{{$product_link}}" 
+                <a href="{{$product_link}}" 
                     class="d-block un-link primary-color text-center kodchasan-bold h3 fs-20">{{$this->name}}</a>
             </h3>
 
@@ -310,7 +313,7 @@ new class extends Component
             @endif
 
             <div class="action_buttons center-flex py-2 gap-2">
-                <a wire:navigate class="un-link primary-color py-2 px-3 bg-info kodchasan-bold text-uppercase d-inline-block btn"
+                <a class="un-link primary-color py-2 px-3 bg-info kodchasan-bold text-uppercase d-inline-block btn"
                     href="{{$product_link}}">shop
                     now</a>
 

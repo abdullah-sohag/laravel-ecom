@@ -49,7 +49,7 @@ new class extends Component
     }
 
     public function check(){
-        dd($this->maxVal());
+        dd('ok');
     }
 
     public function targetCategory($base){
@@ -324,6 +324,11 @@ new class extends Component
                 </div>
             </div>
         </div>
+        <button wire:click='check'>check</button>
+
+        <livewire:utility.best_seller />
+
+        <livewire:utility.single_product_cart :id="5" />
     </div>
     
 </main>

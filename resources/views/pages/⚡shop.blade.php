@@ -170,7 +170,8 @@ new class extends Component
             $this->sortPrice
             );
             $this->resetPage();
-        })             
+        })   
+        ->with('product2sku')          
         ->paginate(8);
     }
 
@@ -379,14 +380,16 @@ new class extends Component
                         
                         @forelse ($this->products() as $item)                       
                             
-                            <livewire:utility.product_card
+                            {{-- <livewire:utility.product_card
                             wire:key='{{$item->id}}'
                             :id="$item->id" 
                             :img="route('img',$item->img)"
                             :name="$item->name" 
                             product_link="{{route('product.details',$item->slug)}}"                            
                             :sku="$item->product2sku" 
-                            :brand="$item->brand" />
+                            :brand="$item->brand" /> --}}
+
+                            <livewire:utility.single_product_cart wire:key='{{$item->id}}' :item="$item" />
                         @empty
                         <div>
                             here is no product abailable
