@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\Route;
 Route::livewire('/admin', 'pages::admin.dashboard')->name('admin');
 Route::livewire('/admin/product-category', 'pages::admin.ecom.category')->name('category');
 Route::livewire('/admin/brand', 'pages::admin.ecom.brand')->name('brand');
+Route::livewire('/admin/class', 'pages::admin.ecom.classification')->name('class');
 Route::livewire('/admin/product', 'pages::admin.ecom.product')->name('product');
 Route::livewire('/admin/product/{id}', 'pages::admin.ecom.product_single')->name('product.single');
 Route::livewire('/admin/on-sale', 'pages::admin.ecom.on_sale')->name('on.sale');
@@ -22,3 +23,7 @@ Route::livewire('/admin/footer-images', 'pages::admin.appearance.footer.gallery_
 Route::livewire('/admin/footer-contacts', 'pages::admin.appearance.footer.contacts')->name('footer.contact');
 Route::livewire('/admin/mail-configure', 'pages::admin.site_option.mail_settings')->name('admin.mailconfigure');
 Route::livewire('/admin/google-auth', 'pages::admin.site_option.google_auth')->name('google.auth');
+
+Route::livewire('/admin/blog/category', 'pages::admin.blogs.category')->name('post.category');
+Route::livewire('/admin/blog/posts', 'pages::admin.blogs.posts')->name('post.list');
+Route::livewire('/admin/blog/write-posts/{uid?}', 'pages::admin.blogs.write_post')->name('write.list');

@@ -5,9 +5,9 @@ namespace App\Models;
 use Cviebrock\EloquentSluggable\Sluggable;
 use Illuminate\Database\Eloquent\Model;
 
-class category_post extends Model
+class postcategory extends Model
 {
-    
+    protected $table = 'postcategories';
 
     use Sluggable;
     public function Sluggable():array
@@ -19,4 +19,5 @@ class category_post extends Model
             ]
         ];
     }
+
 }

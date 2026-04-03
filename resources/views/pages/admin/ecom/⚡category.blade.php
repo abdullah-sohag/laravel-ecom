@@ -105,8 +105,8 @@ new
     }
 
     public function callChild($id){
-        $this->parent_id = $id['id'];
-        $this->parentArray[] = $id['id'];
+        $this->parent_id = $id;
+        $this->parentArray[] = $id;
 
         $this->search = '';
     }
@@ -153,8 +153,7 @@ new
                 $menu[$key] = Category::where('id',$val)->first();
             }
             
-        }
-            // dd($menu);    
+        }  
      return $menu;
     }
 
@@ -260,7 +259,7 @@ new
                         @foreach ($this->categories as $item)
                             <tr wire:key='{{$item->id}}'>
                                 <th scope="row">{{$loop->index + 1}}</th>
-                                <td> <button wire:click="callChild({id:{{$item->id}}})"
+                                <td> <button wire:click="callChild({{$item->id}})"
                                         class="btn primary-color">{{$item->name}}</button> </td>
                                 <td>
                                     <div class="list_product_img">

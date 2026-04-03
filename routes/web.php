@@ -8,6 +8,10 @@ Route::prefix('/assets')->group(function(){
         Route::get('/{e?}','iageReturn')->name('img');
     });
 });
+
+Route::livewire('/post/{slug}', 'pages::single-post')->name('single.post');
+Route::livewire('/tag', 'pages::admin.tags')->name('tags');
+
 // shop
 require __DIR__.'/shop/basic.php';
 
@@ -29,4 +33,4 @@ require __DIR__.'/authenticate/admin.php';
 
 Route::fallback(function () {
     return 'Request not found';
-});
+})->name('backto');

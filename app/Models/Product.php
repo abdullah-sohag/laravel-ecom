@@ -39,6 +39,10 @@ class Product extends Model
         return $this->hasMany(product_review::class);
     }
 
+    public function productClass(){
+        return $this->belongsToMany(classproduct::class);
+    }
+
     use Sluggable;
     public function Sluggable():array
     {

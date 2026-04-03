@@ -332,33 +332,34 @@ class extends Component
                             @enderror
                         </div>
                         
-                        @island
-                        <div onload="getToolbar()"
-                            wire:ignore
-                            x-data="{
-                                description: @entangle('description'),
-                                endpoint: null
-                            }"
-                            x-init="
-                                endpoint = new Quill($refs.quillEditor,{
-                                    theme:'snow'
-                                });
-                                endpoint.root.innerHTML = description;
-                                endpoint.on('text-change', function(){
-                                   description = endpoint.root.innerHTML; 
-                                });
-                                
-                            "
-                         class="form-group">
-                            <label class=" kodchasan-regular fs-18">Discription</label>
-                            <div id="quilContent" x-ref="quillEditor">{!! $description !!}</div>    
-
-                              
+                        
+                        <div>
+                            <div
+                                wire:ignore
+                                x-data="{
+                                    description: @entangle('description'),
+                                    endpoint: null
+                                }"
+                                x-init="
+                                    endpoint = new Quill($refs.quillEditor,{
+                                        theme:'snow'
+                                    });
+                                    endpoint.root.innerHTML = description;
+                                    endpoint.on('text-change', function(){
+                                       description = endpoint.root.innerHTML;
+                                    });
+                            
+                                "
+                             class="form-group">
+                                <label class=" kodchasan-regular fs-18">Discription</label>
+                                <div id="quilContent" x-ref="quillEditor">{!! $description !!}</div>
+                            
+                            </div>
                             @error('description')
-                            <p class=" text-danger fs-16 kodchasan-bold"> {{$message}} </p>
+                                <p class=" text-danger fs-16 kodchasan-bold"> {{$message}} </p>
                             @enderror
-                        </div> 
-                        @endisland                     
+                        </div>
+                                             
 
                         <div class="form-group">
                             <label class=" kodchasan-regular fs-18">Product Image</label>
@@ -444,7 +445,7 @@ class extends Component
                                 <th scope="row">{{$loop->index + 1}}</th>
                                 <td><a target="new" href="{{route('product.single',$item->id)}}" class="primary-color un-link"> {{$item->name}} </a></td>
                                 <td class=" primary-color"> {{$item->short_description}} </td>
-                                <td class=" primary-color"> {!! $item->description !!} </td>
+                                <td class=" primary-color"> {!! Str::limit($item->description, 40, '...') !!} </td>
                                 <td class=" primary-color">
                                     <div class="list_product_img">
                                         @if ($item->img)
@@ -515,11 +516,6 @@ class extends Component
         quilContent.innerHTML = e.detail.content        
     })
 
-    let toolbars = document.querySelector('.ql-toolbar');
-    console.log(toolbars)
-    function getToolbar(){
-        console.log('ok')
-    }
 </script>
 
 <style>

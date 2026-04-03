@@ -11,19 +11,17 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('posts', function (Blueprint $table) {
+        Schema::create('postcomments', function (Blueprint $table) {
             $table->id();
-            $table->string('uuid')->unique();
+            $table->bigInteger('post_id')->unsigned();
             $table->bigInteger('user_id')->unsigned();
-            $table->bigInteger('category_posts_id')->unsigned()->nullable();
-            $table->string('title');
-            $table->string('slug')->unique()->nullable();
-            $table->string('photo')->nullable();
-            $table->longText('content');
+            $table->bigInteger('postcomment_id')->unsigned()->nullable();
             $table->boolean('is_active')->default(true);
+            $table->text('comment');
             $table->timestamps();
+            $table->foreign('post_id')->references('id')->on('posts')->onDelete('cascade');
             $table->foreign('user_id')->references('id')->on('users')->onDelete('cascade');
-            $table->foreign('category_posts_id')->references('id')->on('category_posts')->onDelete('cascade');
+            $table->foreign('postcomment_id')->references('id')->on('postcomments')->onDelete('cascade');
         });
     }
 
@@ -32,6 +30,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('posts');
+        Schema::dropIfExists('postcomments');
     }
 };
