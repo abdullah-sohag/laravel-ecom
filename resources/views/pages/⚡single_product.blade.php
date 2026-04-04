@@ -307,7 +307,7 @@ new class extends Component
                         <div class="img" id="img">
                             <img id="displayImg" class="img-full" src="{{route('img',$displayPhoto)}}" alt="{{$displayPhoto}}" />
                         </div>
-                        <div class="preview d-hide d-md-block" id="preview"></div>
+                        <div class="preview d-md-block" id="preview"></div>
                     </div>
     
                     <!-- -/ display -->
@@ -336,23 +336,24 @@ new class extends Component
                 </div>
                 <!-- product img -->
     
-                @script
+                @push('scripts')
                 <script>
                     const img = document.querySelector("#img");
-    
-                  const preview = document.querySelector("#preview");
-    
-                  let x, y;
+                    
+                    const preview = document.querySelector("#preview");
+                    
+                    let x, y;                    
     
                   img.addEventListener("mouseover", (e) => {
-                    x = img.clientWidth / 100;
-                    y = img.clientHeight / 100;
-                    let el;
-    
-                    el = e.srcElement.currentSrc;
-    
-                    preview.style.backgroundImage = `url('${el}')`;
-                    preview.style.visibility = `visible`;
+                      x = img.clientWidth / 100;
+                      y = img.clientHeight / 100;
+                      let el;
+                      
+                      el = e.srcElement.currentSrc;
+                      
+                      preview.style.backgroundImage = `url('${el}')`;
+                      preview.style.visibility = `visible`;
+                      
                   });
     
                   img.addEventListener("mousemove", (e) => {
@@ -396,7 +397,7 @@ new class extends Component
                   });
 
                 </script>
-                @endscript
+                @endpush
                 
                 <!-- pridct details -->
                 <div class="col-md-7">
@@ -485,13 +486,13 @@ new class extends Component
                         @if ($this->product?->product2sku->count()==1)
                             @if ($this->product?->product2sku->first()->sales_price > 0 && $this->is_on_sale_date && $this->is_on_sale_status)
                                 <div class="d-flex gap-3 my-1">
-                                    <span class="kodchasan-semibold h2 text-decoration-line-through amount">
+                                    <span class="kodchasan-semibold h2 text-decoration-line-through amount primary-color">
                                         {{$this->product?->product2sku->first()->regular_price}}</span>
-                                    <span class="kodchasan-bold h2 amount">{{$this->product?->product2sku->first()->sales_price}}</span>
+                                    <span class="kodchasan-bold h2 amount primary-color">{{$this->product?->product2sku->first()->sales_price}}</span>
                                 </div>
                             @else
                                 <div class="d-flex gap-3 my-1">
-                                    <span class="kodchasan-bold h2 amount">{{$this->product?->product2sku->first()->regular_price}}</span>
+                                    <span class="kodchasan-bold h2 amount primary-color">{{$this->product?->product2sku->first()->regular_price}}</span>
                                 </div>
                             @endif
                             
@@ -499,27 +500,27 @@ new class extends Component
                             @if ($this->product_sku)
                                 @if ($this->sales_price > 0 && $this->is_on_sale_date && $this->is_on_sale_status)
                                     <div class="d-flex gap-3 my-1">
-                                        <span class="kodchasan-semibold h2 text-decoration-line-through amount">
+                                        <span class="kodchasan-semibold h2 text-decoration-line-through amount primary-color">
                                             {{$this->regular_price}}</span>
-                                        <span class="kodchasan-bold h2 amount">{{$this->sales_price}}</span>
+                                        <span class="kodchasan-bold h2 amount primary-color">{{$this->sales_price}}</span>
                                     </div>
                                 @else
                                     <div class="d-flex gap-3 my-1">
-                                         <span class="kodchasan-bold h2 amount">{{$this->regular_price}}</span>
+                                         <span class="kodchasan-bold h2 amount primary-color">{{$this->regular_price}}</span>
                                     </div>
                                 @endif
                                 
                             @else
                                 @if ($this->product?->product2sku->max('sales_price') > 0 && $this->is_on_sale_date && $this->is_on_sale_status)
                                     <div class="d-flex gap-3 my-1">
-                                        <span class="kodchasan-semibold h2 text-decoration-line-through amount">
+                                        <span class="kodchasan-semibold h2 text-decoration-line-through amount primary-color">
                                             {{$this->product?->product2sku->min('regular_price')}} -
                                             {{$this->product?->product2sku->max('regular_price')}}</span>
-                                        <span class="kodchasan-bold h2 amount">{{$this->product?->product2sku->min('sales_price')}} -
+                                        <span class="kodchasan-bold h2 amount primary-color">{{$this->product?->product2sku->min('sales_price')}} -
                                             {{$this->product?->product2sku->max('sales_price')}}</span>
                                     </div>
                                 @else
-                                    <span class="kodchasan-bold h2 amount">{{$this->product?->product2sku->min('regular_price')}} -
+                                    <span class="kodchasan-bold h2 amount primary-color">{{$this->product?->product2sku->min('regular_price')}} -
                                         {{$this->product?->product2sku->max('regular_price')}}</span>
                                 @endif
                                 
@@ -527,7 +528,7 @@ new class extends Component
                         @endif
 
                         <div>
-                            <p class="kodchasan-regular fs-18"> {{$product->short_description}} </p>
+                            <p class="kodchasan-regular fs-18 primary-color"> {{$product->short_description}} </p>
                         </div>
     
                         <div class="my-1">
@@ -538,7 +539,7 @@ new class extends Component
                                 <li class="kodchasan-semibold fs-16 text-danger">
                                     Offer is only valid at batabd.com
                                 </li>
-                                <li class="kodchasan-semibold fs-16">FREE SHIPPING</li>
+                                <li class="kodchasan-semibold fs-16 primary-color">FREE SHIPPING</li>
                             </ul>
                         </div>
                         
@@ -547,13 +548,13 @@ new class extends Component
                             @if ($attr['name'] == 'color')
                             
                                 <div wire:key="{{$attr['id']}}" class="my-2">
-                                    <div class="h3 kodchasan-medium">Color <span>*</span></div>
+                                    <div class="h3 kodchasan-medium primary-color">Color <span>*</span></div>
                                     <div class="d-flex gap-2">
                                         @foreach ($attr['value'] as $itemValue)
                                         
                                         <div>
                                             <input wire:click='skuSelect' wire:model.live="selected_p_attr.{{$attr['name']}}" value="{{$itemValue}}" class=" pointer" type="radio" name="p_attr_{{$attr['id']}}" >
-                                            <label> <span class=" text-capitalize">{{$itemValue}}</span> <span style="background-color: {{$itemValue}};" class="border border-1 border-dark d-inline-block color_bar"></span></label>
+                                            <label> <span class=" text-capitalize primary-color kodchasan-regular">{{$itemValue}}</span> <span style="background-color: {{$itemValue}};" class="border border-1 border-dark d-inline-block color_bar"></span></label>
                                         </div>
                                         
                                         @endforeach
@@ -564,13 +565,13 @@ new class extends Component
                             @else
 
                             <div wire:key="{{$attr['id']}}" class="my-2">
-                                <div class="h3 kodchasan-medium">{{$attr['name']}} <span>*</span></div>
+                                <div class="h3 kodchasan-medium primary-color">{{$attr['name']}} <span>*</span></div>
                             
                                 <div class="d-flex gap-2">
                                     @foreach ($attr['value'] as $itemValue)
                                     <div wire:key="{{$loop->index}}">
                                         <input wire:click='skuSelect' wire:model.live="selected_p_attr.{{$attr['name']}}" value="{{$itemValue}}" class=" pointer" type="radio" name="p_attr_{{$attr['id']}}">
-                                        <label class=" text-uppercase">{{$itemValue}}</label>
+                                        <label class=" text-uppercase primary-color kodchasan-regular">{{$itemValue}}</label>
                                     </div>
                                     @endforeach
                             
@@ -585,7 +586,7 @@ new class extends Component
                         
     
                         <div class="my-2">
-                            <div class="h3 kodchasan-medium">Quantity <span>*</span></div>
+                            <div class="h3 kodchasan-medium primary-color">Quantity <span>*</span></div>
                             <div class="d-flex gap-2 d-flex gap-3">
                                 <button wire:click="quantity_minus" class="btn pointer fs-18 fw-bold primary-color border border-1 border-info">
                                     -
@@ -596,7 +597,7 @@ new class extends Component
                                 </button>
                             </div>
     
-                            <div class="d-flex gap-2 kodchasan-regular fs-18 mt-2">
+                            <div class="d-flex gap-2 kodchasan-regular fs-18 mt-2 primary-color">
                                 <span>Subtotal:</span>
 
                                 @if ($this->available)
@@ -662,7 +663,7 @@ new class extends Component
                             @endif
 
                             <div>
-                                <div class="kodchasan-medium fs-28">Share Now</div>
+                                <div class="kodchasan-medium fs-28 primary-color">Share Now</div>
                                 @php
                                  $shareUrlSocial = urlencode(request()->fullUrl());
                                  $shareTitleSocial = urlencode($product->name);
@@ -748,16 +749,16 @@ new class extends Component
             <div>
                 <div>
                     <div class="py-2 mt-1">
-                        <div class="discription_title border-bottom border-1 border-success pointer"
+                        <div class="discription_title border-bottom border-1 border-success pointer primary-color kodchasan-regular"
                             onclick="checkDisc(this)">
                             <span class="kodchasan-medium fs-20">Description</span>
                         </div>
-                        <div class="discription_content disc_hide_content kodchasan-regular fs-18 mt-2">
+                        <div class="discription_content disc_hide_content kodchasan-regular fs-18 mt-2 primary-color">
                             {!! $product->description !!}
                         </div>
                     </div>
 
-                    <div class="py-2 mt-1">
+                    <div class="py-2 mt-1 primary-color">
                         <div class="discription_title border-bottom border-1 border-success pointer" onclick="checkDisc(this)">
                             <span class="kodchasan-medium fs-20">Reviews</span>
                         </div>
@@ -775,9 +776,9 @@ new class extends Component
                                                 @endif
                                             </div>
                                             @if ($review?->user?->name)                                                
-                                                <p class="h5">{{$review?->user?->name}}</p>
+                                                <p class="h5 primary-color kodchasan-regular">{{$review?->user?->name}}</p>
                                             @else
-                                                <p class="h5">{{$review?->commenter}}</p>
+                                                <p class="h5 primary-color kodchasan-regular">{{$review?->commenter}}</p>
                                             @endif
                                         </div>
                                         <div class=" ms-3 ps-3">
@@ -805,7 +806,7 @@ new class extends Component
                                                 @endforeach
                                             </div>
                                         </div>
-                                        <div class=" ms-3 ps-3">
+                                        <div class=" ms-3 ps-3 primary-color kodchasan-regular">
                                             <p>{{$review->comment}}</p>
                                         </div>
                                     </div>
@@ -820,7 +821,7 @@ new class extends Component
 
                     </div>
     
-                    <div class="py-2 mt-1">
+                    <div class="py-2 mt-1 primary-color kodchasan-regular">
                         <div class="discription_title border-bottom border-1 border-success pointer"
                             onclick="checkDisc(this)">
                             <span class="kodchasan-medium fs-20">Terms and Conditions</span>

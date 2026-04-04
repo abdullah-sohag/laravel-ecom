@@ -345,7 +345,7 @@ new class extends Component
 
                 <!-- cart area -->
                 
-                <div>
+                <div class=" primary-color kodchasan-regular">
                 
                     <button wire:click="$dispatch('cart-items')" onclick="cartContents()" class="shopping_cart btn position-relative w-mx-contant ">
                         <div class="d-inline-block icon_holdr">

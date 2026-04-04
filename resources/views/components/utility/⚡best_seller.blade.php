@@ -30,7 +30,7 @@ new class extends Component
     
     <div class="container">
         <div class=" py-1">
-            <div class="h1">Best Seller</div>
+            <div class="h1 kodchasan-medium">Best Seller</div>
         </div>
 
         <div>

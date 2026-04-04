@@ -68,7 +68,7 @@ new class extends Component
     <section class="primary-color py-3">
         <div class="container">
             <div class=" py-1">
-                <div class="h1">Best Products</div>
+                <div class="h1 kodchasan-medium">Best Products</div>
             </div>
 
             <div class="row g-3">

@@ -13,7 +13,6 @@
     <script src="/js/splide.min.js"></script>
     <script src="/js/sweetalert2.all.min.js"></script>
     <script src="/js/typed.umd.js"></script>
-    <script src="/js/static.js"></script>
 
     <!-- meta tags -->
         @stack('meta_tags')
@@ -25,6 +24,7 @@
 <style>
     .amount::before {
         content: 'TK ';
+        color: var(--primary-color)
     }
 </style>
 

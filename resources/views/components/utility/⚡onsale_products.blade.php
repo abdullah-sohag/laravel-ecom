@@ -48,7 +48,7 @@ new class extends Component
         <div class="container">
     
             <div class=" py-1">
-                <div class="h1">On Sale Products</div>
+                <div class="h1 kodchasan-medium">On Sale Products</div>
             </div>
     
             <div id="onTimer" time="{{Carbon::parse($this->on_sale_date)->toIso8601String()}}"

@@ -213,7 +213,7 @@ new class extends Component
                     
                         <div  class=" text-center">
                             <button wire:click="cartRemove('{{$item->rowId}}')"
-                                class="btn fs-18 fw-bolder border border-1 border-danger px-3 py-1 rounded-circle">-</button>
+                                class="btn fs-18 fw-bolder border border-1 border-danger px-3 py-1 rounded-circle primary-color">-</button>
                         </div>
                     
                         <div class=" center-flex">
@@ -224,32 +224,32 @@ new class extends Component
                     
                         <div class=" primary-color fs-16 kodchasan-regular d-flex justify-content-between">
                     
-                            <a href="{{route('product.details',$item->options->slug.'/'.$item->options->sku)}}" class=" un-link">{{$item->name}}</a>
+                            <a class=" kodchasan-regular" href="{{route('product.details',$item->options->slug.'/'.$item->options->sku)}}" class=" un-link">{{$item->name}}</a>
                         </div>
                     
                         <div class=" flex-md-column gap-2 primary-color fs-16 kodchasan-regular d-flex justify-content-between">
-                            <b class=" ">Price</b>
-                            <span class="amount">{{$item->price}}</span>
+                            <b class=" kodchasan-bold">Price</b>
+                            <span class="amount kodchasan-regular">{{$item->price}}</span>
                         </div>
                     
                         <div
                             class=" flex-md-column gap-2 primary-color fs-16 kodchasan-regular d-flex justify-content-between primary-color">
-                            <b class=" ">Quantity</b>
+                            <b class="kodchasan-bold">Quantity</b>
                             <div class=" d-md-flex justify-content-center align-items-center">
-                                <button wire:click="quantityMinus('{{$item->rowId}}','{{$item->options->sku}}')" class="btn fs-18 fw-bolder border border-1 border-info px-3 py-1 text-center">-</button>
+                                <button wire:click="quantityMinus('{{$item->rowId}}','{{$item->options->sku}}')" class="btn fs-18 fw-bolder border border-1 border-info px-3 py-1 text-center primary-color">-</button>
                                 <span class=" kodchasan-bold fs-18 mx-2">{{$item->qty}}</span>
-                                <button wire:click="quantityPlus('{{$item->rowId}}','{{$item->options->sku}}')" class="btn fs-18 fw-bolder border border-1 border-info px-3 py-1 text-center">+</button>
+                                <button wire:click="quantityPlus('{{$item->rowId}}','{{$item->options->sku}}')" class="btn fs-18 fw-bolder border border-1 border-info px-3 py-1 text-center primary-color">+</button>
                             </div>
                         </div>
                     
                         <div class=" flex-md-column gap-2 primary-color fs-16 kodchasan-regular d-flex justify-content-between">
-                            <b class=" ">Subtotal</b>
-                            <span class="amount">{{$item->subtotal()}}</span>
+                            <b class="kodchasan-bold">Subtotal</b>
+                            <span class="amount kodchasan-regular">{{$item->subtotal()}}</span>
                         </div>
                     
                     </div>
                 @empty
-                    <h3>NO Item In The Cart</h3>
+                    <h3 class=" kodchasan-medium primary-color">NO Item In The Cart</h3>
                 @endforelse
     
                 
@@ -283,7 +283,7 @@ new class extends Component
                                         </span>
                                         <div>
                                             <span>coupon code: {{$this->couponCode}}</span>
-                                            <button wire:click='remove_coupon' class="btn">Remove coupon</button>
+                                            <button wire:click='remove_coupon' class="btn kodchasan-regular primary-color">Remove coupon</button>
                                         </div>
                                     </div>
                                     <span class="amount">{{number_format($this->discount,2)}}</span>
@@ -304,7 +304,7 @@ new class extends Component
                                         </span>
                                         <div wire:show="useCoupon">
                                             <input wire:model.live.blur="couponCode" type="text" placeholder="coupon code">
-                                            <button class="btn" wire:click='coupon_applay'>Applay</button>
+                                            <button class="btn primary-color kodchasan-regular" wire:click='coupon_applay'>Applay</button>
                                         </div>
                                     </div>
                                     

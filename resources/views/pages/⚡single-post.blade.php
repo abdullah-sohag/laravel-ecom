@@ -121,6 +121,10 @@ new class extends Component
         ->paginate(4);
     }
 
+    public function posts(){
+        return post::orderBy('created_at','DESC')->limit(3)->get();
+    }
+
     public function mount($slug){
         
         if (!$this->post = post::where('slug',$slug)->first()) {
@@ -323,18 +327,19 @@ new class extends Component
                     <p class=" pb-2 m-0 kodchasan-medium h3 primary-color">Categories</p>
                 
                     <div class="related-posts mt-1">
-                
-                        <a href="#" class=" d-flex a-link gap-3 my-1">
-                
-                            <div class="r-post-img">
-                                <img src="https://preview.colorlib.com/theme/ashion/img/blog/sidebar/fp-2.jpg" alt="" class=" img-full">
-                            </div>
-                
-                            <div class="r-post-content">
-                                <p class=" m-0 p-0 kodchasan-medium primary-color fs-15">Amf Cannes Red Carpet Celebrities Kend...</p>
-                                <span class=" kodchasan-regular primary-color fs-14">seb 17, 2029</span>
-                            </div>
-                        </a>                        
+                        @foreach ($this->posts() as $item)                            
+                            <a href="{{route('single.post', $item->slug)}}" class=" d-flex a-link gap-3 my-1">
+                    
+                                <div class="r-post-img">
+                                    <img src="{{route('img',$item->photo)}}" alt="" class=" img-full">
+                                </div>
+                    
+                                <div class="r-post-content">
+                                    <p class=" m-0 p-0 kodchasan-medium primary-color fs-15">{{ Str::limit($item->title, 50, '...') }}</p>
+                                    <span class=" kodchasan-regular primary-color fs-14">{{Carbon\Carbon::parse($item->created_at)->format('d M Y')}}</span>
+                                </div>
+                            </a>                        
+                        @endforeach
                 
                     </div>
                 </div>

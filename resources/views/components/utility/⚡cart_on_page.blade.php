@@ -78,7 +78,7 @@ new class extends Component
 
                             </ul>
                         </div>
-                        <span wire:click="remov_cart('{{$item->rowId}}')" class="btn kodchasan-medium fs-16">-</span>
+                        <span wire:click="remov_cart('{{$item->rowId}}')" class="btn kodchasan-medium primary-color fs-16">-</span>
                     </div>
                     @empty
                     <div class="center-flex p-4 kodchasan-regular fs-16">
@@ -97,8 +97,8 @@ new class extends Component
                 </div>
 
                 <div class=" d-flex flex-column  gap-2 p-2">
-                    <button class=" btn kodchasan-bold fs-18 px-4 py-2 text-center bg-primary">Check out
-                        now</button>
+                    {{-- <button class=" btn kodchasan-bold fs-18 px-4 py-2 text-center bg-primary">Check out
+                        now</button> --}}
                     <a href="{{route('shopping.cart')}}"
                         class=" btn kodchasan-bold fs-18 px-4 py-2 text-center bg-info">View
                         Cart</a>

@@ -167,7 +167,7 @@ new class extends Component
 <div>
 
     
-    <div class="product_card">
+    <div class="product_card primary-color">
         <div class="card_img position-relative">
             <img class="img-full" src="{{$this->img}}" alt="{{$name}}" />
 

@@ -6,6 +6,7 @@ use Livewire\WithoutUrlPagination;
 use Livewire\Attributes\Rule;
 use Livewire\Attributes\Computed;
 use App\Models\Category;
+use App\Models\classproduct;
 use App\Models\Product_Brand;
 use Livewire\Component;
 use App\Models\Product;
@@ -24,6 +25,7 @@ class extends Component
     public $update = false;
     public $updateId = '';
     public $updateImg = '';
+    
 
     #[Url(history: true)]
     public $search = '';
@@ -100,6 +102,8 @@ class extends Component
     public $img = '';
     #[Rule('required')]
     public $category_id = '';
+    
+    public $class = [];
 
     public function refresh(){
         $this->name = '';
@@ -109,6 +113,7 @@ class extends Component
         $this->description = '';
         $this->img = '';
         $this->category_id = '';
+        $this->class = [];
         $this->updateImg = '';
         $this->set_category_id = null;
         $this->popUp = false;
@@ -135,6 +140,7 @@ class extends Component
             $product->img = $imgName;
         }
         $product->save();
+        $product->productClass()->sync($this->class);
         $this->refresh(); 
         $this->dispatch("quill.load", content: '');
         $this->js("alert('Product is uploaded')");
@@ -152,6 +158,7 @@ class extends Component
         $this->updateImg = $product->img;
         $this->category_id = $product->category->id;
         $this->set_category_id = $product->category->id;
+        $this->class = $product->productClass->pluck('id')->toArray();
         $this->popUp = true;
         $this->update = true;
 
@@ -178,6 +185,7 @@ class extends Component
             $product->img = $imgNameU;
         }
         $product->update();
+        $product->productClass()->sync($this->class);
 
         $this->refresh();
         $this->dispatch("quill.load", content: '');
@@ -205,6 +213,10 @@ class extends Component
         
         $product->update();
         
+    }
+
+    public function classList(){
+        return classproduct::all();
     }
 
     #[Computed]
@@ -284,6 +296,16 @@ class extends Component
                             <p class=" text-danger fs-16 kodchasan-bold"> {{$message}} </p>
                             @enderror
 
+                        </div>
+
+                        {{-- {{implode(',',$class)}} --}}
+                        <div class="form-group my-2">
+                            <label class=" kodchasan-regular fs-18">Product Class</label>
+                            
+                            <br>
+                            @foreach ($this->classList() as $item)
+                            <input type="checkbox" value="{{$item->id}}" wire:model.live="class"> <span>{{$item->name}}</span><br>
+                            @endforeach
                         </div>
 
                         <div class="form-group">

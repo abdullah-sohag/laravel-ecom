@@ -214,7 +214,7 @@ new class extends Component
 
     <!-- page Head -->
     <section class="container-fluid text-center py-5 primary-color">
-        <div class="kodchasan-regular h2">Your Cart</div>
+        <div class="kodchasan-regular h2">Check Out</div>
         <div class="kodchasan-medium fs-18">Home / Checkout</div>
     </section>
     <!-- -/ page Head -->
@@ -240,11 +240,11 @@ new class extends Component
                                         <a class=" un-link kodchasan-bold fs-14 primary-color" href="{{route('product.details',$item->options->slug.'/'.$item->options->sku)}}">{{$item->name}}</a>
         
                                         <div class=" kodchasan-bold fs-16">
-                                            <span class="amount">{{$item->price}}</span> * <span>{{$item->qty}}</span>
+                                            <span class="amount primary-color kodchasan-regular">{{$item->price}}</span> * <span>{{$item->qty}}</span>
                                         </div>
                                     </div>
                                 </div>
-                                <div class=" kodchasan-bold fs-18"><span class="amount">{{$item->subtotal()}}</span></div>
+                                <div class=" kodchasan-bold fs-18"><span class="amount primary-color kodchasan-regular">{{$item->subtotal()}}</span></div>
                             </div>
                         @endforeach
     
@@ -289,7 +289,7 @@ new class extends Component
     
                     </div>
 
-                    <div class=" pt-2">
+                    <div class=" pt-2 primary-color kodchasan-regular">
                         <p>Shipping</p>
                         @if ($shippingMethod == 'Free')
                             <p>Free shipping</p>
@@ -309,7 +309,7 @@ new class extends Component
                     </div>
                 </div>
     
-                <div class=" col-md-6">
+                <div class=" col-md-6 primary-color kodchasan-regular">
                     <div class=" d-flex flex-column gap-2">
                         <div class=" my-1"><input wire:model.live='isBillingAddress' type="checkbox" class=" pointer"> <span class=" h4 kodchasan-bold">Use Difrent Billing Information</span></div>
                         
@@ -399,7 +399,7 @@ new class extends Component
                                     <br>
                                     Email: {{$this->shipping_email}}.
                                 </address>
-                                <button wire:click='shippingAddressChange' class="btn kodchasan-bold fs-16 border border-2 border-info">Change shipping address</button>
+                                <button wire:click='shippingAddressChange' class="btn kodchasan-bold fs-16 border border-2 border-info secondary-color primary-bg">Change shipping address</button>
                             </div>
     
                             

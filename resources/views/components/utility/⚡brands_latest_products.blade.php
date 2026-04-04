@@ -51,7 +51,7 @@ new class extends Component
 
     <div class="container">
         <div class=" py-1">
-            <div class="h1">New Products</div>
+            <div class="h1 primary-color kodchasan-medium">New Products</div>
         </div>
     
         {{-- <div class=" py-2 px-1">

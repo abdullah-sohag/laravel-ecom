@@ -9,6 +9,7 @@ use App\Models\Sku;
 use Livewire\WithPagination;
 use Soap\ShoppingCart\Facades\ShoppingCart;
 use Livewire\WithoutUrlPagination;
+use App\Models\classproduct;
 
 new class extends Component
 {
@@ -28,6 +29,11 @@ new class extends Component
         return Product_attribute_sku::whereHas('product_attribute',function($q){
             $q->where('name','color');
         })->distinct()->pluck('value');
+    }
+
+    public $class = [];
+    public function classList(){
+        return classproduct::all();
     }
 
     public $brand_id = [];
@@ -137,6 +143,12 @@ new class extends Component
                 $r->where('SKU','like','%'.$this->search.'%');
               });
         
+        })
+        ->when($this->class,function($q){
+            $q->whereHas('productClass',function($p){
+                $p->whereIn('classproduct_id',$this->class);
+                $this->resetPage();
+            });
         })
         ->when($this->brand_id,function($q){
             $q->whereIn('brand_id',$this->brand_id);
@@ -256,7 +268,7 @@ new class extends Component
                         
 
                         <!-- Brand -->
-                        <div class="filter_content secondary-bg primary-color shadow">
+                        <div class="filter_content secondary-bg primary-color shadow p-2">
                             <div
                                 class="filter_head d-flex justify-content-between align-items-center border-1 border-bottom border-info">
                                 <span class="kodchasan-bold h4">Brand</span>
@@ -282,7 +294,7 @@ new class extends Component
                         
                         {{-- {{implode(',',$this->callParent())}} --}}
                         <!-- category -->
-                        <div class="filter_content secondary-bg primary-color shadow">
+                        <div class="filter_content secondary-bg primary-color shadow p-2">
                             <div
                                 class="filter_head d-flex justify-content-between align-items-center border-1 border-bottom border-info">
                                 <span class="kodchasan-bold h4">Category</span>
@@ -319,9 +331,32 @@ new class extends Component
                             </div>
                         </div>
                         <!-- -/ category -->
+                        
+                        <!-- ClassList -->
+                        <div class="filter_content secondary-bg primary-color shadow p-2">
+                            <div class="filter_head d-flex justify-content-between align-items-center border-1 border-bottom border-info">
+                                <span class="kodchasan-bold h4">Class</span>
+                                <button onclick="showItem(this)" class="btn primary-color fs-18 fw-bold d-md-none">
+                                    <span>+</span>
+                                    <span class="d-hide">-</span>
+                                </button>
+                            </div>
+                            <div class="filter_items filters_items_hide d-flex flex-column gap-2">
+                        
+                                @foreach ($this->classList() as $item)
+                                <div wire:key='{{$item->id}}' class="d-flex gap-2 kodchasan-semibold">
+                                    <input wire:model.live="class" type="checkbox" name="class" value="{{$item->id}}" />
+                                    <label for="snakers" class="fs-16 text-capitalize"> {{$item->name}} </label>
+                                </div>
+                                @endforeach
+                        
+                        
+                            </div>
+                        </div>
+                        <!-- -/ ClassList -->
 
                         <!-- size -->
-                        <div class="filter_content secondary-bg primary-color shadow">
+                        <div class="filter_content secondary-bg primary-color shadow p-2">
                             <div
                                 class="filter_head d-flex justify-content-between align-items-center border-1 border-bottom border-info">
                                 <span class="kodchasan-bold h4">Size</span>
@@ -345,7 +380,7 @@ new class extends Component
                         <!-- -/ size -->
 
                         <!-- color -->
-                        <div class="filter_content secondary-bg primary-color shadow">
+                        <div class="filter_content secondary-bg primary-color shadow p-2">
                             <div
                                 class="filter_head d-flex justify-content-between align-items-center border-1 border-bottom border-info">
                                 <span class="kodchasan-bold h4">Color</span>
