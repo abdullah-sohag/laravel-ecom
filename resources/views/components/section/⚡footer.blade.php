@@ -187,6 +187,12 @@ new class extends Component
                             </button>
                         </div>
                     </form>
+
+                    <div class=" pt-3">
+                        <div>
+                            <button id="installBtn" class="d-hide">Install App</button>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>

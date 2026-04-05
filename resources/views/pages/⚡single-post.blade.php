@@ -130,8 +130,7 @@ new class extends Component
         if (!$this->post = post::where('slug',$slug)->first()) {
             return redirect($slug);
         }
-
-        // dd($this->post->postComents);
+            
     }
 };
 ?>
@@ -195,40 +194,6 @@ new class extends Component
                         
                     </div>
 
-                    <div class=" card-footer d-flex justify-content-between align-items-center px-3">
-
-                        <div class=" btn m-2">
-                            <span class="post_previous_icon d-inline-block">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%"
-                                    viewBox="0 0 512 512">
-                                    <title>ionicons-v5-a</title>
-                                    <polyline points="244 400 100 256 244 112"
-                                        style="fill:none;stroke:var(--primary-color);stroke-linecap:round;stroke-linejoin:round;stroke-width:48px">
-                                    </polyline>
-                                    <line x1="120" y1="256" x2="412" y2="256"
-                                        style="fill:none;stroke:var(--primary-color);stroke-linecap:round;stroke-linejoin:round;stroke-width:48px">
-                                    </line>
-                                </svg>
-                            </span>
-                            <span>Previus Post</span>
-                        </div>
-
-                        <div class=" btn m-2">
-                            <span>Next Post</span>
-                            <span class="post_previous_icon d-inline-block">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%"
-                                    viewBox="0 0 512 512">
-                                    <title>ionicons-v5-a</title>
-                                    <polyline points="268 112 412 256 268 400"
-                                        style="fill:none;stroke:var(--primary-color);stroke-linecap:round;stroke-linejoin:round;stroke-width:48px">
-                                    </polyline>
-                                    <line x1="392" y1="256" x2="100" y2="256"
-                                        style="fill:none;stroke:var(--primary-color);stroke-linecap:round;stroke-linejoin:round;stroke-width:48px">
-                                    </line>
-                                </svg>
-                            </span>
-                        </div>
-                    </div>
 
                     <div>
                         <button wire:click="popupAddComment" class=" btn-primary">Add Comment</button>
@@ -322,9 +287,8 @@ new class extends Component
 
             <div class="col-md-3">
 
-
                 <div class=" mt-2">
-                    <p class=" pb-2 m-0 kodchasan-medium h3 primary-color">Categories</p>
+                    <p class=" pb-2 m-0 kodchasan-medium h3 primary-color">Latest Posts</p>
                 
                     <div class="related-posts mt-1">
                         @foreach ($this->posts() as $item)                            
@@ -343,6 +307,7 @@ new class extends Component
                 
                     </div>
                 </div>
+
             </div>
 
         </div>

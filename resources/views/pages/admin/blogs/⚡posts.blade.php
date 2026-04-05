@@ -11,6 +11,7 @@ new
 class extends Component
 {
 
+    public $search;
     use WithPagination, WithoutUrlPagination;
     protected $paginationTheme = 'bootstrap';
 
@@ -20,7 +21,12 @@ class extends Component
     }
     
     public function posts(){
-        return post::paginate(6);
+        return post::when($this->search,function($q){
+        $q->where('title','like','%'.$this->search.'%');
+        $q->orWhere('excerpt','like','%'.$this->search.'%');
+        $q->orWhere('content','like','%'.$this->search.'%');
+        })
+        ->paginate(6);
     }
 
     
@@ -33,8 +39,10 @@ class extends Component
     <!-- -/page title -->
 
     <div class=" container">
-        <div>
-            <a class="btn btn-primary" href="{{route('write.list')}}">Write Post</a>
+        <div class=" d-flex gap-2">
+            <div><a class="btn btn-primary" href="{{route('write.list')}}">Write Post</a></div>
+
+            <div><input wire:model.live.debounce.700ms="search" type="search" class="form-control"></div>
         </div>
     </div>
     
@@ -72,6 +80,10 @@ class extends Component
                 </div>
             @endforeach
             
+        </div>
+
+        <div class="row">
+            <div>{{$this->posts()->links()}}</div>
         </div>
 
     </div>

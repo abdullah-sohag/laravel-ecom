@@ -44,15 +44,15 @@ new class extends Component
     <!-- item heades -->
 
     <!-- banar -->
-    @island
+    
     <section class="py-2">
         <div class="container">
-            <a href="" class="baner_img un-link d-block">
-                <img class="img-full" src="{{route('img',$promotion_baner->first()?->img)}}" alt="promotion" />
+            <a href="" class="baner_img un-link d-block overflow-hidden">
+                <img class=" w-100 h-100" src="{{route('img',$promotion_baner->first()?->img)}}" alt="promotion" />
             </a>
         </div>
     </section>
-    @endisland
+    
     <!-- -/ banar -->
 
     <!-- best seller -->    

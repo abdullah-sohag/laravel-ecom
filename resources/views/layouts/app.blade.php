@@ -5,6 +5,10 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
+    <meta name="theme-color" content="#06a3da">
+    <link rel="manifest" href="{{ asset('manifest.json')}}">
+    <link rel="apple-touch-icon" href="{{ asset('img/icon/192.png') }}">
+
     <title>{{ $title ?? config('app.name') }} @stack('D_title')</title>
     <link rel="stylesheet" href="/css/bootstrap.min.css">
     <link rel="stylesheet" href="/css/sweetalert2.min.css" />
@@ -55,7 +59,99 @@
     @livewireScripts
 
     
-    @stack('scripts')
+@stack('scripts')
+
+    <script>
+
+        const Pwa = {
+            deferredInstall:null,
+            init(){
+                if('serviceWorker' in navigator){
+                        navigator.serviceWorker.register('/sw.js',{
+                        updateViaCache: 'none',
+                        scope: '/'
+                    })
+                    .then(e=>{
+                        console.log('SW Register')
+                        console.log(`event = ${JSON.stringify(e)}`)
+                    }).catch(err => {
+                        console.log('SW Registation Failed')
+                        console.log(`err = ${err}`)
+                    })
+                
+                }
+            }
+        }
+        
+        
+        
+        const pwbtn = document.querySelector('#pwainbtn')
+        const installBtn = document.querySelector('#installBtn')
+        const pwa_thankyoupage_prompt = document.querySelector('#pwa_prompt_thankyoupage')
+        
+        window.addEventListener('beforeinstallprompt', (ev)=>{        
+            ev.preventDefault()
+            Pwa.deferredInstall = ev
+            if (pwa_thankyoupage_prompt) {                
+                pwa_thankyoupage_prompt.classList.toggle('d-hide')
+            }
+            if (installBtn) {                
+                installBtn.classList.toggle('d-hide')
+            }
+            if (pwbtn) {                
+                pwbtn.classList.toggle('d-hide')
+            }
+        })
+        
+        if (pwbtn) {
+            
+            pwbtn.addEventListener('click',(e)=>{        
+                if (Pwa.deferredInstall) {            
+                    Pwa.deferredInstall.prompt()            
+                }else{
+                // console.log(Pwa)
+                    alert('PWA is not support in this browser')
+                }
+            }) 
+        }
+
+        installBtn.addEventListener('click',(e)=>{        
+            if (Pwa.deferredInstall) {            
+                Pwa.deferredInstall.prompt()            
+            }else{
+            // console.log(Pwa)
+                alert('PWA is not support in this browser')
+            }
+        })       
+        
+        window.addEventListener('appinstalled', (e)=>{  
+            if (pwa_thankyoupage_prompt) {                
+                pwa_thankyoupage_prompt.classList.toggle('d-hide')
+            }      
+            if (installBtn) {                
+                installBtn.classList.toggle('d-hide')
+            }      
+            if (pwbtn) {                
+                pwbtn.classList.toggle('d-hide')
+            }      
+        })       
+        
+        document.addEventListener('DOMContentLoaded', Pwa.init)
+
+
+
+
+        // const offLIneMsg = document.querySelector('#offLIneMsg')
+        // window.addEventListener('offline', (e) => {
+        //     offLIneMsg.classList.remove('d-hide')            
+        // });
+        
+        // window.addEventListener('online', (e) => {
+        //     offLIneMsg.classList.add('d-hide')
+        // });
+    </script>
+    
+    
     <script src="/js/bootstrap.min.js"></script>
     <script src="/js/header.js"></script>
     <script src="/js/main.js"></script>

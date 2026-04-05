@@ -15,7 +15,7 @@ class extends Component
 {
     use WithFileUploads;
 
-    public $title, $photo, $update_thumb_img, $excerpt, $content, $is_active, $category_posts_id;
+    public $title, $photo, $update_thumb_img, $excerpt, $content, $is_active, $pin, $category_posts_id;
     public $set_category_id;
     public $update_id;
     public $tags = [];
@@ -86,7 +86,8 @@ class extends Component
             'photo'=>$this->photo,
             'excerpt'=>$this->excerpt,
             'content'=>$this->content,
-            'is_active'=>$this->is_active
+            'is_active'=>$this->is_active,
+            'pin'=>$this->pin
             ],
             [
             'set_category_id'=>'required',
@@ -95,6 +96,7 @@ class extends Component
             'excerpt'=>'required',
             'content'=>'required',
             'is_active'=>'required',
+            'pin'=>'nullable',
             ],
         );
         $valid_check->validate();
@@ -112,6 +114,7 @@ class extends Component
         $newPost->excerpt = $this->excerpt;
         $newPost->content = $this->content;
         $newPost->is_active = $this->is_active;
+        $newPost->pin = $this->pin;
         $newPost->save();
         $newPost->tags()->sync($this->tags);
         $this->dispatch("swal.alete", title: 'Success', message: "Post is created successfuly", icon: 'sucess');
@@ -127,7 +130,8 @@ class extends Component
             'photo'=>$this->photo,
             'excerpt'=>$this->excerpt,
             'content'=>$this->content,
-            'is_active'=>$this->is_active
+            'is_active'=>$this->is_active,
+            'pin'=>$this->pin
             ],
             [
             'set_category_id'=>'required',
@@ -136,6 +140,7 @@ class extends Component
             'excerpt'=>'required',
             'content'=>'required',
             'is_active'=>'required',
+            'pin'=>'nullable',
             ],
         );
         $valid_check->validate();
@@ -157,6 +162,7 @@ class extends Component
         $post->excerpt = $this->excerpt;
         $post->content = $this->content;
         $post->is_active = $this->is_active;
+        $post->pin = $this->pin;
         $post->update();
         $post->tags()->sync($this->tags);
         $this->dispatch("swal.alete", title: 'Success', message: "Post is update successfuly", icon: 'sucess');
@@ -171,6 +177,7 @@ class extends Component
             $this->excerpt = $post->excerpt;
             $this->content = $post->content;
             $this->is_active = $post->is_active;    
+            $this->pin = $post->pin;    
             $this->update_id = $post->id;
             $this->tags = $post->tags->pluck('id')->toArray();
         }
@@ -311,6 +318,18 @@ class extends Component
                         <option value="1">Active</option>
                     </select>
                     @error('is_active')
+                    <p class=" text-danger fs-16 kodchasan-bold"> {{$message}} </p>
+                    @enderror
+                </div>
+
+                <div class="form-group my-2">
+                    <label class=" kodchasan-regular fs-18">Post Pine</label>
+                    <select wire:model='pin'>
+                        <option>Select</option>
+                        <option value="0">UnPin</option>
+                        <option value="1">Pin</option>
+                    </select>
+                    @error('pin')
                     <p class=" text-danger fs-16 kodchasan-bold"> {{$message}} </p>
                     @enderror
                 </div>

@@ -22,6 +22,7 @@ return new class extends Migration
             $table->longText('content');
             $table->text('excerpt');
             $table->boolean('is_active')->default(true);
+            $table->boolean('pin')->default(false);
             $table->timestamps();
             $table->foreign('user_id')->references('id')->on('users')->onDelete('cascade');
             $table->foreign('postcategory_id')->references('id')->on('postcategories')->onDelete('cascade');

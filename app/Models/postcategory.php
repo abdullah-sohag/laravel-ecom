@@ -9,6 +9,10 @@ class postcategory extends Model
 {
     protected $table = 'postcategories';
 
+    public function nextCategory(){
+        return $this->hasMany(postcategory::class,'parent_id');
+    }
+
     use Sluggable;
     public function Sluggable():array
     {

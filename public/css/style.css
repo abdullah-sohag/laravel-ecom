@@ -776,6 +776,25 @@ footer {
 }
 /* -/ blog */
 
+/* offline Message */
+#offLIneMsg{
+  z-index: 1;
+}
+/* -/offline Message */
+
+/* thenkyou page */
+.thenkyou_main{
+  min-height: 70vh !important;
+}
+.pwa_prompt{
+  height: 150px;
+  margin-left: 50%;
+  transform: translateX(-50%);
+  top: 74px;
+  opacity: 70%;
+}
+/* thenkyou page */
+
 /* sm */
 @media screen and (min-width: 576px) {
   .position-sm-static {
