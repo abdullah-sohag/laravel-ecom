@@ -42,18 +42,22 @@ new class extends Component
 };
 ?>
 
-<section>
+
+<section class="container my-5">
     @if ($this->is_on_sale_date && $this->is_on_sale_status)
-    <div class="primary-color py-3">
-        <div class="container">
-    
-            <div class=" py-1">
-                <div class="h1 kodchasan-medium">On Sale Products</div>
+        <div>
+
+            
+
+            <!-- হেডার এবং নেভিগেশন বাটন -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2 class="h1 primary-color kodchasan-medium">On Sale Products</h2>
+
+
             </div>
-    
-            <div id="onTimer" time="{{Carbon::parse($this->on_sale_date)->toIso8601String()}}"
-                class=" my-3 p-1 center-flex">
-    
+
+            <div id="onTimer" time="{{Carbon::parse($this->on_sale_date)->toIso8601String()}}" class=" my-3 p-1 center-flex">
+            
                 <div class=" d-flex gap-2">
                     <div class=" kodchasan-regular fs-16"><span class=" h1" id="day"></span>Days</div>
                     <div class=" kodchasan-regular fs-16"><span class="h1">:</span> <span class=" h1" id="hrs"></span>Hrs
@@ -63,95 +67,100 @@ new class extends Component
                     <div class=" kodchasan-regular fs-16"><span class="h1">:</span> <span class=" h1" id="secs"></span>Secs
                     </div>
                 </div>
-    
+            
             </div>
-    
-            <div>
-                <div id="onSale" class="new_product_slid splide" aria-label="Splide Basic HTML Example">
-                    <div class="splide__track">
-                        <ul class="splide__list">
-    
-                            @forelse ($this->onsale_products() as $item)
-                            <li wire:key="splide-onsale-{{$item->id}}" class="splide__slide center-flex">
-                                {{-- <livewire:utility.product_card wire:key="product-{{$item->id}}" :id="$item->id" :img="route('img',$item->img)"
-                                    :name="$item->name" product_link="{{route('product.details',$item->slug)}}"
-                                    :sku="$item->product2sku" :brand="$item->brand" /> --}}
 
-                                    <livewire:utility.single_product_cart wire:key='{{$item->id}}' :item="$item" />
-                            </li>
-                            @empty
-                            <h5>There is no products abailable</h5>
-                            @endforelse
-                        </ul>
+            
+            <div id="swiper_onsale" class="swiper">
+                <!-- Additional required wrapper -->
+                <div class="swiper-wrapper">
+                    <!-- Slides -->
+                    @foreach ($this->onsale_products() as $item)
+                    <div class="swiper-slide center-flex pb-3">
+                        <livewire:utility.single_product_cart wire:key='onsale-{{$item->id}}-{{$loop->index}}' :item="$item" />
                     </div>
+                    @endforeach
+            
                 </div>
+                <!-- If we need pagination -->
+                <div id="onsale_swiper_pagination" class="swiper-pagination"></div>
+            
+                <!-- If we need navigation buttons -->
+                <div id="onsale_swiper_button_prev" class="swiper-button-prev"></div>
+                <div id="onsale_swiper_button_next" class="swiper-button-next"></div>
+            
+                <!-- If we need scrollbar -->
+                {{-- <div class="swiper-scrollbar"></div> --}}
             </div>
-    
+
+            
+
         </div>
-    
-        
-    
-    </div>
     @endif
-
-
-    @push('scripts')
-    <script>
-        let activeOnSale = true;
-        
-        function onSaleSlide(){
-        if (activeOnSale) {
-        
-        new Splide("#onSale", {
-        type: "loop",
-        perPage: 3 ,
-        perMove: 1,
-        drag: "free",
-        autoplay: false,
-        gap: "1rem",
-        breakpoints: {
-        576: {
-        perPage: 1,
-        },
-        769: {
-        perPage: 2,
-        },
-        },
-        }).mount();
-        
-        activeOnSale = false;
-        }
-        }
-        
-        document.addEventListener('livewire:navigated',()=>{
-        })
-        onSaleSlide()
-        
-        
-        const timer = document.querySelector("#onTimer").getAttribute('time');
-        const targateDate = new Date(timer).getTime();
-        
-        const countDay = document.querySelector("#day");
-        const countHrs = document.querySelector("#hrs");
-        const countMin = document.querySelector("#mins");
-        const countSec = document.querySelector("#secs");
-        
-        function countTime(){
-        let currentDate = new Date().getTime();
-        let distance = targateDate - currentDate;
-        
-        let days = Math.floor(distance / (1000 * 60 * 60 * 24));
-        let hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-        let minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
-        let seconds = Math.floor((distance % (1000 * 60)) / 1000);
-        
-        countDay.innerHTML = days;
-        countHrs.innerHTML = hours;
-        countMin.innerHTML = minutes;
-        countSec.innerHTML = seconds;
-        
-        if (distance < 0) { countDay.innerHTML='00' ; countHrs.innerHTML='00' ; countMin.innerHTML='00' ;
-            countSec.innerHTML='00' ; } } setInterval(countTime,1000);
-    </script>
-    @endpush
 </section>
+
+
+
+@script
+<script>
+    const swiper_onsale = new Swiper('#swiper_onsale', {
+        slidesPerView: 1,
+        spaceBetween: 4,
+        speed: 600,
+        centerInsufficientSlides: true,
+        normalizeSlideIndex: false,
+        loop: true,
+        navigation: {
+            nextEl: "#onsale_swiper_button_next",
+            prevEl: "#onsale_swiper_button_prev"
+        },
+        pagination: {
+            el: "#onsale_swiper_pagination",
+            clickable: true
+        },
+        autoplay: {
+            delay: 2300,
+            pauseOnMouseEnter: true
+        },
+        breakpoints: {
+            // when window width is >= 576px
+            576: {
+                slidesPerView: 2,
+            },
+            // when window width is >= 769px
+            769: {
+                slidesPerView: 3,
+            },
+            // when window width is >= 992px
+            992: {
+                slidesPerView: 3,
+            }
+        }
+    });
+
+    const timer = document.querySelector("#onTimer").getAttribute('time');
+    const targateDate = new Date(timer).getTime();
+    
+    const countDay = document.querySelector("#day");
+    const countHrs = document.querySelector("#hrs");
+    const countMin = document.querySelector("#mins");
+    const countSec = document.querySelector("#secs");
+    
+    function countTime(){
+    let currentDate = new Date().getTime();
+    let distance = targateDate - currentDate;
+    
+    let days = Math.floor(distance / (1000 * 60 * 60 * 24));
+    let hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+    let minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+    let seconds = Math.floor((distance % (1000 * 60)) / 1000);
+    
+    countDay.innerHTML = days;
+    countHrs.innerHTML = hours;
+    countMin.innerHTML = minutes;
+    countSec.innerHTML = seconds;
+    
+    if (distance < 0) { countDay.innerHTML='00' ; countHrs.innerHTML='00' ; countMin.innerHTML='00' ;
+        countSec.innerHTML='00' ; } } setInterval(countTime,1000);
+</script>
+@endscript

@@ -55,8 +55,10 @@ new class extends Component
     
     <!-- -/ banar -->
 
-    <!-- best seller -->    
+    <!-- best seller --> 
+    @island   
       <livewire:utility.best_seller />    
+    @endisland
     <!-- -/ best seller -->
 
     <!-- new aribal -->       

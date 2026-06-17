@@ -18,46 +18,63 @@ new class extends Component
 <section>
     <div class="container primary-bg">
         <div>
-            <div class="promotion_slid splide" aria-label="Splide Basic HTML Example">
-                <div class="splide__track">
-                    <ul class="splide__list">
 
-                        @foreach ($slide_baner as $item)
+            
 
-                        <li class="splide__slide">
-                            <a href="{{$item->url}}" class="brand_carosel d-block un-link">
-                                <img class="img-full" src="{{route('img',$item->img)}}" alt="{{$item->img}}" />
-                            </a>
-                        </li>
-                        @endforeach
-
-                    </ul>
+            <div id="swiper_promotion_baner" class="swiper">
+                <!-- Additional required wrapper -->
+                <div class="swiper-wrapper">
+                    <!-- Slides -->
+                    @foreach ($this->slide_baner as $item)
+                    <div class="swiper-slide center-flex">
+                        <a href="{{$item->url}}" class="brand_carosel d-block un-link w-100 h-100">
+                            <img class="img-full" src="{{route('img',$item->img)}}" alt="{{$item->img}}" />
+                        </a>
+                    </div>
+                    @endforeach
+            
                 </div>
+                <!-- If we need pagination -->
+                <div id="promotion_baner_swiper_pagination" class="swiper-pagination"></div>
+            
+                <!-- If we need navigation buttons -->
+                <div id="promotion_baner_swiper_button_prev" class="swiper-button-prev"></div>
+                <div id="promotion_baner_swiper_button_next" class="swiper-button-next"></div>
+            
+                <!-- If we need scrollbar -->
+                {{-- <div class="swiper-scrollbar"></div> --}}
             </div>
+
         </div>
     </div>
 
-    @script
-    <script>
-        let activePromotionSlid = true;
-        function promotionSlid(){
-            if (activePromotionSlid) {
-                new Splide(".promotion_slid", {
-                type: "loop",
-                perPage: 1,
-                perMove: 1,
-                drag: "free",
-                autoplay: true,
-                gap: "1rem",
-                }).mount();
-
-                activePromotionSlid = false;
-            }
-        }
-        promotionSlid()
-        
-        
-    </script>
-    @endscript
-
+    
 </section>
+
+@script
+<script>
+    const swiper_promotion = new Swiper('#swiper_promotion_baner', {
+        slidesPerView: 1,
+        spaceBetween: 4,
+        speed: 600,
+        centerInsufficientSlides: true,
+        normalizeSlideIndex: false,
+        loop: true,
+        navigation: {
+            nextEl: "#promotion_baner_swiper_button_next",
+            prevEl: "#promotion_baner_swiper_button_prev"
+        },
+        pagination: {
+            el: "#promotion_baner_swiper_pagination",
+            clickable: true
+        },
+        autoplay: {
+            delay: 2800,
+            pauseOnMouseEnter: true
+        },
+        
+    });
+    
+    
+</script>
+@endscript

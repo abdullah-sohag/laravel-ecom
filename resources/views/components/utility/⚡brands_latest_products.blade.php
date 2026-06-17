@@ -46,85 +46,78 @@ new class extends Component
 };
 ?>
 
-{{-- <section x-init="$wire.call_new_p_slid()"> --}}
-<section>
 
-    <div class="container">
-        <div class=" py-1">
-            <div class="h1 primary-color kodchasan-medium">New Products</div>
+<section class="container my-5">
+    <div>
+
+        
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="h1 primary-color kodchasan-medium">New Products</h2>
         </div>
-    
-        {{-- <div class=" py-2 px-1">
-            <div class="aribal_categorys">
-                <button wire:click="brandSelect('')"
-                    class=" btn primary-color kodchasan-medium fs-16 border-1 border-danger shadow"> All </button>
-                @foreach ($brands as $item)
-                <button wire:key='{{$item->id}}' wire:click="brandSelect({{$item->id}})"
-                    class=" btn primary-color kodchasan-medium fs-16 border-1 border-danger shadow"> {{$item->brand}}
-                </button>
-                @endforeach
-    
-            </div>
-        </div> --}}
-    
-        <div>
-            <div id="newProduct" class="new_product_slid splide" aria-label="Splide Basic HTML Example">
-                <div class="splide__track">
-                    <ul class="splide__list">
-                        @forelse ($this->latest_product() as $item)
-                        <li wire:key="splide-latest-{{$item->id}}" class="splide__slide center-flex">
-                            {{-- <livewire:utility.product_card wire:key="product-{{$item->id}}" 
-                                :id="$item->id" 
-                                :img="route('img',$item->img)"
-                                :name="$item->name" 
-                                product_link="{{route('product.details',$item->slug)}}"
-                                :sku="$item->product2sku" 
-                                :brand="$item->brand" /> --}}
 
-                                <livewire:utility.single_product_cart wire:key='{{$item->id}}' :item="$item" />
-                        </li>
-                        @empty
-                        <h4>There is no product</h4>
-                        @endforelse
-    
-                    </ul>
+        <div id="latest_slide" class="swiper swiper_latest">
+            <!-- Additional required wrapper -->
+            <div class="swiper-wrapper">
+                <!-- Slides -->
+                @foreach ($this->latest_product() as $item)
+                <div class="swiper-slide center-flex pb-3">
+                    <livewire:utility.single_product_cart wire:key='latest-{{$item->id}}-{{$loop->index}}' :item="$item" />
                 </div>
+                @endforeach
+        
             </div>
+            <!-- If we need pagination -->
+            <div id="latest_swiper_pagination" class="swiper-pagination"></div>
+        
+            <!-- If we need navigation buttons -->
+            <div id="latest_swiper_button_prev" class="swiper-button-prev"></div>
+            <div id="latest_swiper_button_next" class="swiper-button-next"></div>
+        
+            <!-- If we need scrollbar -->
+            {{-- <div class="swiper-scrollbar"></div> --}}
         </div>
-    </div>
 
-    @push('scripts')
-    <script>
-        let activeNewAribal = true;
-        
-        function newaribalSplid(){
-        if (activeNewAribal) {
-        new Splide("#newProduct", {
-        type: "loop",
-        perPage: 3,
-        perMove: 1,
-        drag: "free",
-        autoplay: false,
-        gap: "1rem",
-        breakpoints: {
-        576: {
-        perPage: 1,
-        },
-        769: {
-        perPage: 2,
-        },
-        },
-        }).mount();
-        
-        activeNewAribal = false;
-        }
-        }
-        
-        document.addEventListener('livewire:navigated',()=>{
-        })
-        newaribalSplid()
-    </script>
-    @endpush
-    
+    </div>
 </section>
+
+
+
+@script
+<script>
+   const swiper_latest = new Swiper('#latest_slide', {
+        slidesPerView: 1,
+        spaceBetween: 4,
+        speed: 600,
+        centerInsufficientSlides: true,
+        normalizeSlideIndex: false,
+        loop: true,
+        navigation: {
+            nextEl: "#latest_swiper_button_next",
+            prevEl: "#latest_swiper_button_prev"
+        },
+        pagination: {
+            el: "#latest_swiper_pagination",
+            clickable: true
+        },
+        autoplay: {
+            delay: 3300,
+            pauseOnMouseEnter: true
+        },
+        breakpoints: {
+            // when window width is >= 576px
+            576: {
+                slidesPerView: 2,
+            },
+            // when window width is >= 769px
+            769: {
+                slidesPerView: 3,
+            },
+            // when window width is >= 992px
+            992: {
+                slidesPerView: 3,
+            }
+        }
+    });
+</script>
+@endscript
 

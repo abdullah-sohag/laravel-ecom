@@ -26,64 +26,71 @@ new class extends Component
 };
 ?>
 
-<section class="primary-color py-3">
-    
-    <div class="container">
-        <div class=" py-1">
-            <div class="h1 kodchasan-medium">Best Seller</div>
-        </div>
 
-        <div>
-            <div id="bestSlid" class="best_slid splide" >
-                <div class="splide__track">
-                    <ul class="splide__list">
-                         
-                        @foreach ($this->best_sale_products() as $item)
-                            <li wire:key="splide-best-{{$item->id}}" class="splide__slide center-flex">
-                                    <livewire:utility.single_product_cart
-                                     wire:key='{{$item->id}}'
-                                      :item="$item" />
-                            </li>
-                        @endforeach
-                    </ul>
-                </div>
-            </div>
-        </div>
+<section class="container my-5">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="h1 primary-color kodchasan-medium">Best sale</h2>
     </div>
 
-    @push('scripts')
-    <script>
-        let activeBestSlide = true;
-        
-        
-        function bestSlide(){
-        if (activeBestSlide) {
-        
-        new Splide("#bestSlid", {
-        type: "loop",
-        perPage: 3 ,
-        perMove: 1,
-        drag: "free",
-        autoplay: false,
-        gap: "1rem",
-        breakpoints: {
-        576: {
-        perPage: 1,
-        },
-        769: {
-        perPage: 2,
-        },
-        },
-        }).mount();
-        
-        activeBestSlide = false;
-        }
-        }
-        
-        document.addEventListener('livewire:navigated',()=>{
-        })
-        bestSlide()
-    </script>
-    @endpush
+    <div id="best_slid" class="swiper">
+        <!-- Additional required wrapper -->
+        <div class="swiper-wrapper">
+            <!-- Slides -->
+            @foreach ($this->best_sale_products() as $item)                
+                <div class="swiper-slide center-flex pb-3">
+                    <livewire:utility.single_product_cart wire:key='best-{{$item->id}}-{{$loop->index}}' :item="$item" />
+                </div>
+            @endforeach
+            
+        </div>
+        <!-- If we need pagination -->
+        <div id="best_swiper_pagination" class="swiper-pagination"></div>
+    
+        <!-- If we need navigation buttons -->
+        <div id="best_swiper_button_prev" class="swiper-button-prev"></div>
+        <div id="best_swiper_button_next" class="swiper-button-next"></div>
+    
+        <!-- If we need scrollbar -->
+        {{-- <div class="swiper-scrollbar"></div> --}}
+    </div>
 </section>
 
+@script
+<script>
+    const swiper_best_p = new Swiper('#best_slid', {
+        slidesPerView: 1,
+        spaceBetween: 4,
+        speed: 600,
+        centerInsufficientSlides: true,
+        normalizeSlideIndex: false,
+        loop: true,
+        navigation: {
+        nextEl: "#best_swiper_button_next",
+        prevEl: "#best_swiper_button_prev"
+        },
+        pagination: {
+            el: "#best_swiper_pagination",
+            clickable: true
+        },
+        autoplay: {
+            delay: 3000,
+            pauseOnMouseEnter: true
+        },
+        breakpoints: {
+            // when window width is >= 576px
+            576: {
+                slidesPerView: 2,
+            },
+            // when window width is >= 769px
+            769: {
+                slidesPerView: 3,
+            },
+            // when window width is >= 992px
+            992: {
+                slidesPerView: 3,
+            }
+        }
+    });
+</script>
+@endscript

@@ -1,7 +1,7 @@
 const CACHE_NAME = 'livewire-pwa-cache-v1';
 
 const urlsToCache = [
-    '/',
+    // '/',
     '/offline',
     '/css/bootstrap.min.css',
     '/css/style.css',

@@ -440,4 +440,6 @@ new class extends Component
     </section>
     <!-- -/ check out details -->
 
+    
+
 </main>

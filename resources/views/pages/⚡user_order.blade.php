@@ -5,10 +5,19 @@ use App\Models\order;
 
 new class extends Component
 {
-    //
+    public $search;
 
     public function orders(){
-        return order::where('user_id',Auth::user()->id)->orderBy('created_at','DESC')->with('shipping')->paginate(6);
+        return order::when(!$this->search,function($q){
+            $q->where('user_id',Auth::user()->id);
+            $q->orWhere('email',Auth::user()->email);
+            $q->orWhere('phone',Auth::user()->phone);
+        })
+        ->when($this->search,function($q){
+            $q->where('uuid',$this->search);
+        })
+        ->orderBy('created_at','DESC')
+        ->with('shipping')->paginate(6);
     }
 
     public function mount(){
@@ -27,6 +36,13 @@ new class extends Component
     <!-- -/ page Head -->
 
     <section class=" container">
+
+        <div class=" search_input_box w-50">
+            <input type="search" wire:model.live.debounce.700ms="search" placeholder="search"
+                class="w-100 p-2 fs-16 kodchasan-regular">
+        
+        </div>
+
         <table class="table table-striped primary-color">
 
             <thead>

@@ -13,6 +13,7 @@ return new class extends Migration
     {
         Schema::table('users', function (Blueprint $table) {
             $table->string('username')->unique()->nullable();
+            $table->string('phone')->unique()->nullable();
             $table->string('image')->nullable();
         });
     }

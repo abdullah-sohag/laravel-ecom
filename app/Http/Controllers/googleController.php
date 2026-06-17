@@ -13,12 +13,13 @@ class googleController extends Controller
     public function redirectGoogle()
     {
         return Socialite::driver('google')->redirect();
-    }
-    
-    public function callbackGoogle()
-    {
-        try {
-            $googleUser = Socialite::driver('google')-> user();
+        }
+        
+        public function callbackGoogle()
+        {
+            try {
+                // dd(Socialite::driver('google')->stateless()->user());
+                $googleUser = Socialite::driver('google')->stateless()->user();
             
             if (! User::where('email', $googleUser-> getEmail())->first()) {
                 $user = User::updateOrCreate([

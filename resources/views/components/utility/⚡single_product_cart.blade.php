@@ -1,7 +1,7 @@
 <?php
 
 use Livewire\Component;
-// use Livewire\Attributes\Computed;
+use Livewire\Attributes\Computed;
 use Carbon\Carbon;
 use Soap\ShoppingCart\Facades\ShoppingCart;
 use App\Models\Product_attribute;
@@ -32,6 +32,7 @@ new class extends Component
                 
                 ]
             );
+            // $this->dispatch('cart-counter');
             return redirect()->route('checkout');
         }
     }
@@ -120,6 +121,7 @@ new class extends Component
     
     }
     
+    
     public function mount($item){
         $this->id = $item->id;
         $this->product = $item;
@@ -167,7 +169,7 @@ new class extends Component
                     </svg>
                 </span>
                 @else
-                <span wire:click="addToCart({{$product->product2sku->first()->id}})">
+                <span wire:click.prevent="addToCart({{ $product->product2sku->first()->id }})">
                     <svg width="100%" height="100%" viewBox="0 0 576 512">
                         <title>add to cart</title>
                         <path style="

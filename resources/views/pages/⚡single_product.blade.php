@@ -316,18 +316,30 @@ new class extends Component
                     @island
                     <div wire:show="{{count($product->product2photos)>0}}" class="mt-2">
                         
-                        <div class="product_imgs splide" aria-label="Splide Basic HTML Example">
-                            <div class="splide__track">
-                                <ul class="splide__list">
-                                    @foreach ($product->product2photos as $item)
-                                        <li wire:key='{{$item->id}}' class="splide__slide center-flex">
-                                            <div class="product_img_holde">
-                                                <img class="img-full pointer" src="{{route('img',$item->photo)}}" alt="{{$item->photo}}" />
-                                            </div>
-                                        </li>
-                                    @endforeach                                    
-                                </ul>
+                        
+
+                        <div id="swiper_product_img" class="swiper">
+                            <!-- Additional required wrapper -->
+                            <div class="swiper-wrapper">
+                                <!-- Slides -->
+                                @foreach ($product->product2photos as $item)
+                                <div wire:key='{{$item->id}}' class="swiper-slide center-flex">
+                                    <div class="product_img_holde">
+                                        <img class="img-full pointer" src="{{route('img',$item->photo)}}" alt="{{$item->photo}}" />
+                                    </div>
+                                </div>
+                                @endforeach
+                        
                             </div>
+                            <!-- If we need pagination -->
+                            <div id="product_img_swiper_pagination" class="swiper-pagination"></div>
+                        
+                            <!-- If we need navigation buttons -->
+                            <div id="product_img_swiper_button_prev" class="swiper-button-prev"></div>
+                            <div id="product_img_swiper_button_next" class="swiper-button-next"></div>
+                        
+                            <!-- If we need scrollbar -->
+                            {{-- <div class="swiper-scrollbar"></div> --}}
                         </div>
 
                     </div>
@@ -338,6 +350,31 @@ new class extends Component
     
                 @push('scripts')
                 <script>
+
+                    const swiper_gellary = new Swiper('#swiper_product_img', {
+                    slidesPerView: 3,
+                    spaceBetween: 4,
+                    speed: 600,
+                    centerInsufficientSlides: true,
+                    normalizeSlideIndex: false,
+                    loop: true,
+                    navigation: {
+                        nextEl: "#product_img_swiper_button_next",
+                        prevEl: "#product_img_swiper_button_prev"
+                    },
+                    pagination: {
+                        el: "#product_img_swiper_pagination",
+                        clickable: true
+                    },
+                    autoplay: {
+                        delay: 2800,
+                        pauseOnMouseEnter: true
+                    },
+                    
+                });
+
+
+
                     const img = document.querySelector("#img");
                     
                     const preview = document.querySelector("#preview");
@@ -368,24 +405,10 @@ new class extends Component
                     preview.style.backgroundImage = `none`;
                   });
     
-                  let productImgSplid = true;
-                  function product_imgs(){
-                    if (productImgSplid) {                        
-                        new Splide(".product_imgs", {
-                            type: "loop",
-                            perPage: 3,
-                            perMove: 1,
-                            drag: "free",
-                            autoplay: false,
-                            gap: ".5rem",
-                            pagination: false,
-                        }).mount();
-                        productImgSplid = false;
-                    }
-                  }
+                  
 
                   document.addEventListener('livewire:navigated',()=>{
-                      product_imgs()
+                      
                     })
 
     
