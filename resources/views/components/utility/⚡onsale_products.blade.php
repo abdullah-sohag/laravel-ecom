@@ -43,13 +43,13 @@ new class extends Component
 ?>
 
 
-<section class="container my-5">
+<section class="container my-5 secondary-bg primary-bg">
     @if ($this->is_on_sale_date && $this->is_on_sale_status)
         <div>
 
             
 
-            <!-- হেডার এবং নেভিগেশন বাটন -->
+            
             <div class="d-flex justify-content-between align-items-center mb-4">
                 <h2 class="h1 primary-color kodchasan-medium">On Sale Products</h2>
 
@@ -96,71 +96,72 @@ new class extends Component
             
 
         </div>
+
+        @script
+        <script>
+            const swiper_onsale = new Swiper('#swiper_onsale', {
+                slidesPerView: 1,
+                spaceBetween: 4,
+                speed: 600,
+                centerInsufficientSlides: true,
+                normalizeSlideIndex: false,
+                loop: true,
+                navigation: {
+                    nextEl: "#onsale_swiper_button_next",
+                    prevEl: "#onsale_swiper_button_prev"
+                },
+                pagination: {
+                    el: "#onsale_swiper_pagination",
+                    clickable: true
+                },
+                autoplay: {
+                    delay: 2300,
+                    pauseOnMouseEnter: true
+                },
+                breakpoints: {
+                    // when window width is >= 576px
+                    576: {
+                        slidesPerView: 2,
+                    },
+                    // when window width is >= 769px
+                    769: {
+                        slidesPerView: 3,
+                    },
+                    // when window width is >= 992px
+                    992: {
+                        slidesPerView: 3,
+                    }
+                }
+            });
+        
+            const timer = document.querySelector("#onTimer").getAttribute('time');
+            const targateDate = new Date(timer).getTime();
+            
+            const countDay = document.querySelector("#day");
+            const countHrs = document.querySelector("#hrs");
+            const countMin = document.querySelector("#mins");
+            const countSec = document.querySelector("#secs");
+            
+            function countTime(){
+            let currentDate = new Date().getTime();
+            let distance = targateDate - currentDate;
+            
+            let days = Math.floor(distance / (1000 * 60 * 60 * 24));
+            let hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            let minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+            let seconds = Math.floor((distance % (1000 * 60)) / 1000);
+            
+            countDay.innerHTML = days;
+            countHrs.innerHTML = hours;
+            countMin.innerHTML = minutes;
+            countSec.innerHTML = seconds;
+            
+            if (distance < 0) { countDay.innerHTML='00' ; countHrs.innerHTML='00' ; countMin.innerHTML='00' ;
+                countSec.innerHTML='00' ; } } setInterval(countTime,1000);
+        </script>
+        @endscript
     @endif
 </section>
 
 
 
-@script
-<script>
-    const swiper_onsale = new Swiper('#swiper_onsale', {
-        slidesPerView: 1,
-        spaceBetween: 4,
-        speed: 600,
-        centerInsufficientSlides: true,
-        normalizeSlideIndex: false,
-        loop: true,
-        navigation: {
-            nextEl: "#onsale_swiper_button_next",
-            prevEl: "#onsale_swiper_button_prev"
-        },
-        pagination: {
-            el: "#onsale_swiper_pagination",
-            clickable: true
-        },
-        autoplay: {
-            delay: 2300,
-            pauseOnMouseEnter: true
-        },
-        breakpoints: {
-            // when window width is >= 576px
-            576: {
-                slidesPerView: 2,
-            },
-            // when window width is >= 769px
-            769: {
-                slidesPerView: 3,
-            },
-            // when window width is >= 992px
-            992: {
-                slidesPerView: 3,
-            }
-        }
-    });
-
-    const timer = document.querySelector("#onTimer").getAttribute('time');
-    const targateDate = new Date(timer).getTime();
-    
-    const countDay = document.querySelector("#day");
-    const countHrs = document.querySelector("#hrs");
-    const countMin = document.querySelector("#mins");
-    const countSec = document.querySelector("#secs");
-    
-    function countTime(){
-    let currentDate = new Date().getTime();
-    let distance = targateDate - currentDate;
-    
-    let days = Math.floor(distance / (1000 * 60 * 60 * 24));
-    let hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-    let minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
-    let seconds = Math.floor((distance % (1000 * 60)) / 1000);
-    
-    countDay.innerHTML = days;
-    countHrs.innerHTML = hours;
-    countMin.innerHTML = minutes;
-    countSec.innerHTML = seconds;
-    
-    if (distance < 0) { countDay.innerHTML='00' ; countHrs.innerHTML='00' ; countMin.innerHTML='00' ;
-        countSec.innerHTML='00' ; } } setInterval(countTime,1000);
-</script>
-@endscript

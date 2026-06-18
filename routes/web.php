@@ -5,9 +5,6 @@ use App\Http\Controllers\sendnotif;
 use Illuminate\Support\Facades\Route;
 
 
-Route::get('/save-fcm-token/{token}', [sendnotif::class,'savetoken']);
-Route::get('/send-test-push', [sendnotif::class,'sendnotification']);
-
 
 
 

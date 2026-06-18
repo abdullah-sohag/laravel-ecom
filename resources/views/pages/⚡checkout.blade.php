@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Computed;
 use Illuminate\Support\Facades\Request;
+use Livewire\Attributes\On;
 
 new class extends Component
 {
@@ -28,115 +29,157 @@ new class extends Component
         return redirect()->route('shopping.cart');
     }
 
-    public function checkOut(){
+    public function checkOut($balance_transaction = null){
+        
+
         if ($this->mode) {
         
-        $valid_check_biling = Validator::make(
-            [
-                'billing_name'=>$this->billing_name,
-                'billing_mail'=>$this->billing_mail,
-                'billing_phone'=>$this->billing_phone,
-                'billing_address'=>$this->billing_address,
-                'billing_zip'=>$this->billing_zip,
-                'billing_country'=>$this->billing_country,
-                'billing_state'=>$this->billing_state,
-                'billing_city'=>$this->billing_city,
-            ],
-            [
-                'billing_name'=>'required',
-                'billing_mail'=>'required',
-                'billing_phone'=>'required',
-                'billing_address'=>'required',
-                'billing_zip'=>'required',
-                'billing_country'=>'required',
-                'billing_state'=>'required',
-                'billing_city'=>'required',
-            ]
-        );
+            if (!$this->state_cod && $this->mode == 'cod') {
+                $this->dispatch("swal.alete", title: 'Warning', message: "something is worng", icon: 'error');
+            
+            }else{
 
-        $order = new order();
-        if (auth()->user()) {
-           $order->user_id = auth()->user()->id;
-        }
-        $order->user_ip = Request::ip();
-        $order->subtotal = ShoppingCart::instance('default')->subtotal();
-        $order->discount = $this->discount;
-        $order->tax = ShoppingCart::instance('default')->tax();
-        $order->shipping_cost = number_format($this->shippingCharge,2);
-        $order->total = ((int)ShoppingCart::instance('default')->total() + $this->shippingCharge -
-        $this->discount);
+                $valid_check_biling = Validator::make(
+                    [
+                        'billing_name'=>$this->billing_name,
+                        'billing_mail'=>$this->billing_mail,
+                        'billing_phone'=>$this->billing_phone,
+                        'billing_address'=>$this->billing_address,
+                        'billing_zip'=>$this->billing_zip,
+                        'billing_country'=>$this->billing_country,
+                        'billing_state'=>$this->billing_state,
+                        'billing_city'=>$this->billing_city,
+                    ],
+                    [
+                        'billing_name'=>'required',
+                        'billing_mail'=>'required',
+                        'billing_phone'=>'required',
+                        'billing_address'=>'required',
+                        'billing_zip'=>'required',
+                        'billing_country'=>'required',
+                        'billing_state'=>'required',
+                        'billing_city'=>'required',
+                    ]
+                );
+    
+                $order = new order();
+                if (auth()->user()) {
+                $order->user_id = auth()->user()->id;
+                }
+                $order->user_ip = Request::ip();
+                $order->subtotal = ShoppingCart::instance('default')->subtotal();
+                $order->discount = $this->discount;
+                $order->tax = ShoppingCart::instance('default')->tax();
+                $order->shipping_cost = number_format($this->shippingCharge,2);
+                $order->total = ((int)ShoppingCart::instance('default')->total() + $this->shippingCharge -
+                $this->discount);
+    
+                if ($this->isBillingAddress) {
+    
+                    $valid_check_biling->validate();
+    
+                    $order->name = $this->billing_name;
+                    $order->phone = $this->billing_phone;
+                    $order->email = $this->billing_mail;
+                    $order->address = $this->billing_address;
+                    $order->city = $this->billing_city;
+                    $order->zip = $this->billing_zip;
+                    $order->state = $this->billing_state;
+                    $order->country = $this->billing_country;
+                    $order->is_shipping_different = true;
+                } else {
+                    $order->name = $this->shipping_name;
+                    $order->phone = $this->shipping_contactNo;
+                    $order->email = $this->shipping_email;
+                    $order->address = $this->shipping_address;
+                    $order->city = $this->shipping_town;
+                    $order->zip = $this->shipping_zip_code;
+                    $order->state = $this->shipping_state;
+                    $order->country = $this->shipping_country;
+                    $order->is_shipping_different = false;
+                }        
+                $order->status = 'pending';
+                $order->save();
+    
+                foreach (ShoppingCart::instance('default')->content() as $item) {
+                    $orderItem = new order_item();
+                    $orderItem->product_id = $item->options->product_id;
+                    $orderItem->sku_id = $item->id;
+                    $orderItem->order_id = $order->id;
+                    $orderItem->price = $item->price;
+                    $orderItem->qty = $item->qty;
+                    $orderItem->save();
+                }
+    
+                if ($this->isBillingAddress) {
+                    $shipping_address = new shipping_address();
+    
+                    $shipping_address->order_id = $order->id;
+                    $shipping_address->name = $this->shipping_name;
+                    $shipping_address->phone = $this->shipping_contactNo;
+                    $shipping_address->email = $this->shipping_email;
+                    $shipping_address->address = $this->shipping_address;
+                    $shipping_address->city = $this->shipping_town;
+                    $shipping_address->zip = $this->shipping_zip_code;
+                    $shipping_address->state = $this->shipping_state;
+                    $shipping_address->country = $this->shipping_country;
+                    $shipping_address->save();
+                }
+                
+                $transaction = new transaction();
+    
+                if (auth()->user()) {
+                    $transaction->user_id = auth()->user()->id;
+                }
+                $transaction->order_id = $order->id;
+                if ($this->mode == 'cod') {
+                    $transaction->mode = 'cod';
+                }elseif ($this->mode == 'card') {
+                    $transaction->mode = 'card';
+                    $transaction->balance_transaction = $balance_transaction;
+                }
+                $transaction->status = 'pending';
+                $transaction->save();
+    
+                ShoppingCart::instance('default')->destroy();
+                session()->forget('shippingAddress_');
+                session()->forget('coupon_');
+                return redirect()->route('thenkyou');
+            }
 
-        if ($this->isBillingAddress) {
-
-            $valid_check_biling->validate();
-
-            $order->name = $this->billing_name;
-            $order->phone = $this->billing_phone;
-            $order->email = $this->billing_mail;
-            $order->address = $this->billing_address;
-            $order->city = $this->billing_city;
-            $order->zip = $this->billing_zip;
-            $order->state = $this->billing_state;
-            $order->country = $this->billing_country;
-            $order->is_shipping_different = true;
-        } else {
-            $order->name = $this->shipping_name;
-            $order->phone = $this->shipping_contactNo;
-            $order->email = $this->shipping_email;
-            $order->address = $this->shipping_address;
-            $order->city = $this->shipping_town;
-            $order->zip = $this->shipping_zip_code;
-            $order->state = $this->shipping_state;
-            $order->country = $this->shipping_country;
-            $order->is_shipping_different = false;
-        }        
-        $order->status = 'pending';
-        $order->save();
-
-        foreach (ShoppingCart::instance('default')->content() as $item) {
-            $orderItem = new order_item();
-            $orderItem->product_id = $item->options->product_id;
-            $orderItem->sku_id = $item->id;
-            $orderItem->order_id = $order->id;
-            $orderItem->price = $item->price;
-            $orderItem->qty = $item->qty;
-            $orderItem->save();
-        }
-
-        if ($this->isBillingAddress) {
-            $shipping_address = new shipping_address();
-
-            $shipping_address->order_id = $order->id;
-            $shipping_address->name = $this->shipping_name;
-            $shipping_address->phone = $this->shipping_contactNo;
-            $shipping_address->email = $this->shipping_email;
-            $shipping_address->address = $this->shipping_address;
-            $shipping_address->city = $this->shipping_town;
-            $shipping_address->zip = $this->shipping_zip_code;
-            $shipping_address->state = $this->shipping_state;
-            $shipping_address->country = $this->shipping_country;
-            $shipping_address->save();
-        }
-        
-        $transaction = new transaction();
-
-        if (auth()->user()) {
-            $transaction->user_id = auth()->user()->id;
-        }
-        $transaction->order_id = $order->id;
-        if ($this->mode == 'cod') {
-            $transaction->mode = 'cod';
-        }
-        $transaction->status = 'pending';
-        $transaction->save();
-
-        ShoppingCart::instance('default')->destroy();
-        session()->forget('shippingAddress_');
-        session()->forget('coupon_');
-        return redirect()->route('thenkyou');
       }else {
         $this->dispatch("swal.alete", title: 'Warning', message: "please select payment method", icon: 'error');
       }
+    }
+
+    #[On('stripe_token_id')]
+    public function stripe_checkout($id){
+
+        try {
+            //code...
+            $stripe = new \Stripe\StripeClient(env('STRIPE_SECRET'));
+            $charge = $stripe->charges->create([
+                'amount'=>(500*100),
+                'currency'=>'usd',
+                'source'=>'tok_visa',
+                'description'=>'payment',
+            ]);
+
+            // $charge->balance_transaction
+            // $charge->status == 'succeeded'
+
+            if ($charge->status == 'succeeded') {
+                $this->checkOut($charge->balance_transaction);
+            } else {
+                $this->dispatch("swal.alete", title: 'Ops', message: "Transaction failed", icon: 'info');
+            }
+            
+    
+            // dd($charge);
+        } catch (\Throwable $th) {
+            //throw $th;
+            $this->dispatch("swal.alete", title: 'Error', message: "Server error please try again", icon: 'error');
+        }
     }
 
     public function mount(){
@@ -419,16 +462,25 @@ new class extends Component
 
                                     <div class=" kodchasan-bold fs-16">
                                         <input wire:model.live='mode' type="radio" name="payment_method" value="card">
-                                        <label>Pay With Card</label>
+                                        <label>Pay With Stripe</label>
                                     </div>
                                     <div class=" kodchasan-bold fs-16">
                                         <input wire:model.live='mode' type="radio" name="payment_method" value="paypal">
                                         <label>Pay With Paypal</label>
                                     </div>
+                                    
+                                                                       
+                                        <div class="info-content" wire:show="mode == 'card'">
 
-                                    <div class=" pt-2">
-                                        <button wire:click='checkOut' class="btn btn-primary">Check Out</button>
-                                    </div>
+                                            <livewire:utility.stripe_content />
+
+                                        </div>
+                                                                        
+                                        <div class=" pt-2" wire:show="mode == 'cod'">
+                                            <button wire:click='checkOut' class="btn btn-primary">Check Out</button>
+                                        </div>
+                                    
+
                                 </div>
                             </div>
     
