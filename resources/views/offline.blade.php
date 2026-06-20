@@ -8,5 +8,13 @@
 </head>
 <body>
     <h1>You are off line</h1>
+
+    <script>
+        window.addEventListener('online', (e) => {
+            console.log('online')
+            window.location.href = '/'
+            // window.location.reload();
+        });
+    </script>
 </body>
 </html>

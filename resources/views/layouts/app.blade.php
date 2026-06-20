@@ -158,9 +158,10 @@
 
 
         // const offLIneMsg = document.querySelector('#offLIneMsg')
-        // window.addEventListener('offline', (e) => {
-        //     offLIneMsg.classList.remove('d-hide')            
-        // });
+        window.addEventListener('offline', (e) => {
+            
+            // window.location.href = '/offline'           
+        });
         
         // window.addEventListener('online', (e) => {
         //     offLIneMsg.classList.add('d-hide')

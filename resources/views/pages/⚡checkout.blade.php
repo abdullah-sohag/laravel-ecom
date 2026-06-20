@@ -15,6 +15,9 @@ use Illuminate\Validation\Rule;
 use Livewire\Attributes\Computed;
 use Illuminate\Support\Facades\Request;
 use Livewire\Attributes\On;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
+use App\Mail\confirm_order;
 
 new class extends Component
 {
@@ -29,7 +32,7 @@ new class extends Component
         return redirect()->route('shopping.cart');
     }
 
-    public function checkOut($balance_transaction = null){
+    public function checkOut($charge = null){
         
 
         if ($this->mode) {
@@ -87,6 +90,8 @@ new class extends Component
                     $order->state = $this->billing_state;
                     $order->country = $this->billing_country;
                     $order->is_shipping_different = true;
+
+                    $to=[$this->billing_mail];
                 } else {
                     $order->name = $this->shipping_name;
                     $order->phone = $this->shipping_contactNo;
@@ -97,6 +102,8 @@ new class extends Component
                     $order->state = $this->shipping_state;
                     $order->country = $this->shipping_country;
                     $order->is_shipping_different = false;
+
+                    $to=[$this->shipping_email];
                 }        
                 $order->status = 'pending';
                 $order->save();
@@ -136,14 +143,30 @@ new class extends Component
                     $transaction->mode = 'cod';
                 }elseif ($this->mode == 'card') {
                     $transaction->mode = 'card';
-                    $transaction->balance_transaction = $balance_transaction;
+                    $transaction->balance_transaction = $charge->balance_transaction;
+                    $transaction->id_transaction = $charge->id;
+                    $transaction->payment_method = $charge->payment_method;
                 }
                 $transaction->status = 'pending';
                 $transaction->save();
-    
+
+                
+                
+                $data=[
+                'name'=>$this->billing_name,
+                'subtotal'=>$order->subtotal,
+                'discount'=>$order->discount,
+                'tax'=>$order->tax,
+                'total'=>$order->total,
+                'item'=>ShoppingCart::instance('default')->content(),
+                ];
+                $sub='Order Invoice form Nandhonik';
+                
                 ShoppingCart::instance('default')->destroy();
                 session()->forget('shippingAddress_');
                 session()->forget('coupon_');
+                
+                Mail::to($to)->send(new confirm_order($data,$sub));
                 return redirect()->route('thenkyou');
             }
 
@@ -159,27 +182,30 @@ new class extends Component
             //code...
             $stripe = new \Stripe\StripeClient(env('STRIPE_SECRET'));
             $charge = $stripe->charges->create([
-                'amount'=>(500*100),
+                'amount'=>(((int)ShoppingCart::instance('default')->total() + $this->shippingCharge -
+                $this->discount)*100),
                 'currency'=>'usd',
                 'source'=>'tok_visa',
                 'description'=>'payment',
             ]);
-
+            // dd($charge);
             // $charge->balance_transaction
             // $charge->status == 'succeeded'
 
             if ($charge->status == 'succeeded') {
-                $this->checkOut($charge->balance_transaction);
+                $this->checkOut($charge);
             } else {
                 $this->dispatch("swal.alete", title: 'Ops', message: "Transaction failed", icon: 'info');
             }
             
     
             // dd($charge);
-        } catch (\Throwable $th) {
-            //throw $th;
+        } catch (\Exception $e) {            
+            Log::error('stripe check out: ' . $e->getMessage());            
+        }catch (\Throwable $th) {            
             $this->dispatch("swal.alete", title: 'Error', message: "Server error please try again", icon: 'error');
         }
+        
     }
 
     public function mount(){

@@ -21,8 +21,11 @@ Route::livewire('/admin/slider-banner', 'pages::admin.appearance.slide_baner')->
 Route::livewire('/admin/promotion-banner', 'pages::admin.appearance.promotion_baner')->name('promotion.baner');
 Route::livewire('/admin/footer-images', 'pages::admin.appearance.footer.gallery_images')->name('footer.gallery');
 Route::livewire('/admin/footer-contacts', 'pages::admin.appearance.footer.contacts')->name('footer.contact');
+
 Route::livewire('/admin/mail-configure', 'pages::admin.site_option.mail_settings')->name('admin.mailconfigure');
 Route::livewire('/admin/google-auth', 'pages::admin.site_option.google_auth')->name('google.auth');
+Route::livewire('/admin/stripe', 'pages::admin.site_option.stripe')->name('stripe');
+Route::livewire('/admin/mailchimp', 'pages::admin.site_option.mailchimp')->name('mailchimp');
 
 Route::livewire('/admin/blog/category', 'pages::admin.blogs.category')->name('post.category');
 Route::livewire('/admin/blog/posts', 'pages::admin.blogs.posts')->name('post.list');

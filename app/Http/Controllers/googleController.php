@@ -6,6 +6,7 @@ use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Laravel\Socialite\Socialite;
+use Illuminate\Support\Facades\Log;
 
 
 class googleController extends Controller
@@ -43,8 +44,10 @@ class googleController extends Controller
             }
             Auth::login($user);
             return redirect('/user');
-        } catch (\Throwable $th) {
-            
+        } catch (\Exception $e) {
+            Log::error('google socialate auth: ' . $e->getMessage());
+        }
+        catch (\Throwable $th) {            
             return $th;
         }
     }

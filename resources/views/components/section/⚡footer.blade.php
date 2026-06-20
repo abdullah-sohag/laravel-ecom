@@ -173,20 +173,7 @@ new class extends Component
             <div class="col-md-6 col-lg-3">
                 <div>
                     <div class="h2 kodchasan-bold mb-4">Newsletter</div>
-                    <form action="#">
-                        <p class="kodchasan-regular fs-18">
-                            Dolor amet sit justo amet elitr clita ipsum elitr est.
-                        </p>
-
-                        <div class="position-relative">
-                            <input class="footer_input w-100 fs-20 kodchasan-regular p-2" type="email" name="email" />
-                            <button
-                                class="footer_submit kodchasan-semibold px-2 py-1 fs-18 position-absolute bg-dark text-light border-0 btn-outline-primary"
-                                type="submit">
-                                Signup
-                            </button>
-                        </div>
-                    </form>
+                    <livewire:utility.mail_subscribe />
 
                     <div class=" pt-3">
                         <div>

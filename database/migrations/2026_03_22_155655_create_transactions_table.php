@@ -18,6 +18,8 @@ return new class extends Migration
             $table->bigInteger('order_id')->unsigned();
             $table->enum('mode',['cod','card','paypal','binance']);
             $table->enum('status',['pending','approved','declined','refunded']);
+            $table->string('id_transaction')->nullable();
+            $table->string('payment_method')->nullable();
             $table->string('balance_transaction')->nullable();
             $table->timestamps();
             $table->foreign('user_id')->references('id')->on('users')->onDelete('cascade');
