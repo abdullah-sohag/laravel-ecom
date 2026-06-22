@@ -1,7 +1,6 @@
 <?php
 
 use App\Http\Controllers\ControleFile;
-use App\Http\Controllers\sendnotif;
 use Illuminate\Support\Facades\Route;
 
 
@@ -13,6 +12,10 @@ Route::prefix('/assets')->group(function(){
         Route::get('/{e?}','iageReturn')->name('img');
     });
 });
+
+
+
+
 
 Route::view('/offline', 'offline');
 

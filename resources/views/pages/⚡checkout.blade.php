@@ -19,6 +19,8 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use App\Mail\confirm_order;
 
+
+
 new class extends Component
 {
     public $isBillingAddress = false;
@@ -28,18 +30,21 @@ new class extends Component
     public $shippingMethod,$cartAmontFree,$shippingWeightClass,$unitChargeShipping,$shippingCharge;
     public $mode;
 
+    public $ssl_name, $ssl_email, $ssl_phone, $ssl_amount;
+
     public function shippingAddressChange(){
         return redirect()->route('shopping.cart');
     }
 
-    public function checkOut($charge = null){
+    #[On('stripe_token_id')]
+    public function checkOut(){
         
 
         if ($this->mode) {
         
             if (!$this->state_cod && $this->mode == 'cod') {
+                Log::alert('payment method select');
                 $this->dispatch("swal.alete", title: 'Warning', message: "something is worng", icon: 'error');
-            
             }else{
 
                 $valid_check_biling = Validator::make(
@@ -106,7 +111,8 @@ new class extends Component
                     $to=[$this->shipping_email];
                 }        
                 $order->status = 'pending';
-                $order->save();
+
+                $order->save();//order save
     
                 foreach (ShoppingCart::instance('default')->content() as $item) {
                     $orderItem = new order_item();
@@ -141,13 +147,36 @@ new class extends Component
                 $transaction->order_id = $order->id;
                 if ($this->mode == 'cod') {
                     $transaction->mode = 'cod';
+                    $transaction->status = 'pending';
                 }elseif ($this->mode == 'card') {
                     $transaction->mode = 'card';
-                    $transaction->balance_transaction = $charge->balance_transaction;
-                    $transaction->id_transaction = $charge->id;
-                    $transaction->payment_method = $charge->payment_method;
+                    // $transaction->balance_transaction = $charge->balance_transaction;
+                    // $transaction->id_transaction = $charge->id;
+                    // $transaction->payment_method = $charge->payment_method;
+
+                    try {
+                        $stripe = new \Stripe\StripeClient(env('STRIPE_SECRET'));
+                        $charge = $stripe->charges->create([
+                            'amount'=>($order->total*100),
+                            'currency'=>'usd',
+                            'source'=>'tok_visa',
+                            'description'=>'order_id = '.$order->uuid,
+                        ]);
+                        if ($charge->status == 'succeeded') {
+                            $transaction->balance_transaction = $charge->balance_transaction;
+                            $transaction->id_transaction = $charge->id;
+                            $transaction->payment_method = $charge->payment_method;
+                        } else {
+                            $this->dispatch("swal.alete", title: 'Ops', message: "Transaction failed", icon: 'info');
+                        }
+                    } catch (\Exception $e) {
+                        Log::error('stripe check out: ' . $e->getMessage());
+                    }catch (\Throwable $th) {
+                        $this->dispatch("swal.alete", title: 'Error', message: "Server error please try again", icon: 'error');
+                    }
+                    $transaction->status = 'approved';
                 }
-                $transaction->status = 'pending';
+                
                 $transaction->save();
 
                 
@@ -175,38 +204,9 @@ new class extends Component
       }
     }
 
-    #[On('stripe_token_id')]
-    public function stripe_checkout($id){
 
-        try {
-            //code...
-            $stripe = new \Stripe\StripeClient(env('STRIPE_SECRET'));
-            $charge = $stripe->charges->create([
-                'amount'=>(((int)ShoppingCart::instance('default')->total() + $this->shippingCharge -
-                $this->discount)*100),
-                'currency'=>'usd',
-                'source'=>'tok_visa',
-                'description'=>'payment',
-            ]);
-            // dd($charge);
-            // $charge->balance_transaction
-            // $charge->status == 'succeeded'
 
-            if ($charge->status == 'succeeded') {
-                $this->checkOut($charge);
-            } else {
-                $this->dispatch("swal.alete", title: 'Ops', message: "Transaction failed", icon: 'info');
-            }
-            
     
-            // dd($charge);
-        } catch (\Exception $e) {            
-            Log::error('stripe check out: ' . $e->getMessage());            
-        }catch (\Throwable $th) {            
-            $this->dispatch("swal.alete", title: 'Error', message: "Server error please try again", icon: 'error');
-        }
-        
-    }
 
     public function mount(){
 
@@ -503,7 +503,15 @@ new class extends Component
                                         </div>
                                                                         
                                         <div class=" pt-2" wire:show="mode == 'cod'">
-                                            <button wire:click='checkOut' class="btn btn-primary">Check Out</button>
+                                            <button wire:click='checkOut' class="btn btn-primary" wire:loading.attr="disabled">
+                                                <span wire:loading.remove>Check Out</span>
+                                                <span wire:loading>...</span>
+                                            </button>
+                                        </div>
+
+                                        <div class=" pt-2" wire:show="mode == 'paypal'">
+                                            
+
                                         </div>
                                     
 
@@ -519,5 +527,4 @@ new class extends Component
     <!-- -/ check out details -->
 
     
-
 </main>

@@ -17,8 +17,8 @@ new class extends Component
         </div>
     
     
-        <button class="btn btn-primary" type="button" onclick="createToken()">
-            Check Out
+        <button class="btn btn-primary" type="button" wire:loading.attr="disabled" onclick="createToken()">
+            <span wire:loading.remove>Check Out</span>
             <span wire:loading>
                 ...
             </span>
