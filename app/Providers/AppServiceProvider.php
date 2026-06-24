@@ -29,7 +29,10 @@ class AppServiceProvider extends ServiceProvider
         $this->configureDefaults();
 
         VerifyCsrfToken::except([
-        // 'sslcommerz/*',
+        '/payment/success',
+        '/payment/fail',
+        '/payment/cancel',
+        '/payment/ipn',
         
     ]);
     }

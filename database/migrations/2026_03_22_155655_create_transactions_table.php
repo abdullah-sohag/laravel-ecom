@@ -16,11 +16,13 @@ return new class extends Migration
             $table->string('uuid')->unique();
             $table->bigInteger('user_id')->unsigned()->nullable();
             $table->bigInteger('order_id')->unsigned();
-            $table->enum('mode',['cod','card','paypal','binance']);
-            $table->enum('status',['pending','approved','declined','refunded']);
+            $table->enum('mode',['cod','ssl','paypal','binance']);
+            $table->enum('status',['pending','approved','declined','refunded','fail'])->default('pending');
             $table->string('id_transaction')->nullable();
-            $table->string('payment_method')->nullable();
-            $table->string('balance_transaction')->nullable();
+            $table->string('val_id')->nullable();
+            $table->string('card_type')->nullable();
+            $table->string('status_ssl')->nullable();
+            $table->string('transaction_amount')->nullable();
             $table->timestamps();
             $table->foreign('user_id')->references('id')->on('users')->onDelete('cascade');
             $table->foreign('order_id')->references('id')->on('orders')->onDelete('cascade');

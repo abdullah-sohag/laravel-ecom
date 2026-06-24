@@ -19,6 +19,8 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use App\Mail\confirm_order;
 
+use Illuminate\Support\Facades\Http;
+
 
 
 new class extends Component
@@ -36,7 +38,7 @@ new class extends Component
         return redirect()->route('shopping.cart');
     }
 
-    #[On('stripe_token_id')]
+    
     public function checkOut(){
         
 
@@ -72,7 +74,7 @@ new class extends Component
     
                 $order = new order();
                 if (auth()->user()) {
-                $order->user_id = auth()->user()->id;
+                    $order->user_id = auth()->user()->id;
                 }
                 $order->user_ip = Request::ip();
                 $order->subtotal = ShoppingCart::instance('default')->subtotal();
@@ -148,33 +150,6 @@ new class extends Component
                 if ($this->mode == 'cod') {
                     $transaction->mode = 'cod';
                     $transaction->status = 'pending';
-                }elseif ($this->mode == 'card') {
-                    $transaction->mode = 'card';
-                    // $transaction->balance_transaction = $charge->balance_transaction;
-                    // $transaction->id_transaction = $charge->id;
-                    // $transaction->payment_method = $charge->payment_method;
-
-                    try {
-                        $stripe = new \Stripe\StripeClient(env('STRIPE_SECRET'));
-                        $charge = $stripe->charges->create([
-                            'amount'=>($order->total*100),
-                            'currency'=>'usd',
-                            'source'=>'tok_visa',
-                            'description'=>'order_id = '.$order->uuid,
-                        ]);
-                        if ($charge->status == 'succeeded') {
-                            $transaction->balance_transaction = $charge->balance_transaction;
-                            $transaction->id_transaction = $charge->id;
-                            $transaction->payment_method = $charge->payment_method;
-                        } else {
-                            $this->dispatch("swal.alete", title: 'Ops', message: "Transaction failed", icon: 'info');
-                        }
-                    } catch (\Exception $e) {
-                        Log::error('stripe check out: ' . $e->getMessage());
-                    }catch (\Throwable $th) {
-                        $this->dispatch("swal.alete", title: 'Error', message: "Server error please try again", icon: 'error');
-                    }
-                    $transaction->status = 'approved';
                 }
                 
                 $transaction->save();
@@ -205,7 +180,151 @@ new class extends Component
     }
 
 
+    public function ssl_checkout(){
 
+        $storeId = env('SSLC_STORE_ID');
+        $storePassword = env('SSLC_STORE_PASSWORD');
+        $sandbox = env('SSLC_SANDBOX', true);
+
+        $url = $sandbox
+        ? 'https://sandbox.sslcommerz.com/gwprocess/v4/api.php'
+        : 'https://secure.sslcommerz.com/gwprocess/v4/api.php';
+
+        // $tranId = uniqid();
+        
+
+        $valid_check_biling = Validator::make(
+                    [
+                        'billing_name'=>$this->billing_name,
+                        'billing_mail'=>$this->billing_mail,
+                        'billing_phone'=>$this->billing_phone,
+                        'billing_address'=>$this->billing_address,
+                        'billing_zip'=>$this->billing_zip,
+                        'billing_country'=>$this->billing_country,
+                        'billing_state'=>$this->billing_state,
+                        'billing_city'=>$this->billing_city,
+                    ],
+                    [
+                        'billing_name'=>'required',
+                        'billing_mail'=>'required',
+                        'billing_phone'=>'required',
+                        'billing_address'=>'required',
+                        'billing_zip'=>'required',
+                        'billing_country'=>'required',
+                        'billing_state'=>'required',
+                        'billing_city'=>'required',
+                    ]
+                );
+
+        $order = new order();
+
+        if (auth()->user()) {
+            $order->user_id = auth()->user()->id;
+        }
+
+        $order->user_ip = Request::ip();
+        $order->subtotal = ShoppingCart::instance('default')->subtotal();
+        $order->discount = $this->discount;
+        $order->tax = ShoppingCart::instance('default')->tax();
+        $order->shipping_cost = number_format($this->shippingCharge,2);
+        $order->total = ((int)ShoppingCart::instance('default')->total() + $this->shippingCharge -
+        $this->discount);
+
+        if ($this->isBillingAddress) {
+            $valid_check_biling->validate();
+            
+            $order->name = $this->billing_name;
+            $order->phone = $this->billing_phone;
+            $order->email = $this->billing_mail;
+            $order->address = $this->billing_address;
+            $order->city = $this->billing_city;
+            $order->zip = $this->billing_zip;
+            $order->state = $this->billing_state;
+            $order->country = $this->billing_country;
+            $order->is_shipping_different = true;            
+            
+        }else {
+            $order->name = $this->shipping_name;
+            $order->phone = $this->shipping_contactNo;
+            $order->email = $this->shipping_email;
+            $order->address = $this->shipping_address;
+            $order->city = $this->shipping_town;
+            $order->zip = $this->shipping_zip_code;
+            $order->state = $this->shipping_state;
+            $order->country = $this->shipping_country;
+            $order->is_shipping_different = false;
+        }
+        $order->status = 'pending';
+        $order->save();
+        
+        foreach (ShoppingCart::instance('default')->content() as $item) {
+                    $orderItem = new order_item();
+                    $orderItem->product_id = $item->options->product_id;
+                    $orderItem->sku_id = $item->id;
+                    $orderItem->order_id = $order->id;
+                    $orderItem->price = $item->price;
+                    $orderItem->qty = $item->qty;
+                    $orderItem->save();
+        }
+    
+        if ($this->isBillingAddress) {
+                    $shipping_address = new shipping_address();
+    
+                    $shipping_address->order_id = $order->id;
+                    $shipping_address->name = $this->shipping_name;
+                    $shipping_address->phone = $this->shipping_contactNo;
+                    $shipping_address->email = $this->shipping_email;
+                    $shipping_address->address = $this->shipping_address;
+                    $shipping_address->city = $this->shipping_town;
+                    $shipping_address->zip = $this->shipping_zip_code;
+                    $shipping_address->state = $this->shipping_state;
+                    $shipping_address->country = $this->shipping_country;
+                    $shipping_address->save();
+        }
+
+                $transaction = new transaction();
+    
+                if (auth()->user()) {
+                    $transaction->user_id = auth()->user()->id;
+                }
+                $transaction->order_id = $order->id;
+                // $transaction->id_transaction = $tranId;
+                
+                $transaction->mode = 'ssl';                
+                
+                $transaction->save();
+        
+        
+        $postData = [
+            'store_id' => $storeId,
+            'store_passwd' => $storePassword,
+            'total_amount' => $order->total,
+            'currency' => 'BDT',
+            'tran_id' => $order->id,
+            'success_url' => url('/payment/success'),
+            'fail_url' => url('/payment/fail'),
+            'cancel_url' => url('/payment/cancel'),
+            'ipn_url' => url('/payment/ipn'),
+            'cus_name' => $order->name,
+            'cus_email' => $order->email,
+            'cus_phone' => $order->phone,
+            'cus_add1' => $order->address,
+            'cus_city' => $order->city,
+            'cus_country' => $order->country,
+        ];
+
+        $response = Http::asForm()->post($url, $postData);
+        $responseData = $response->json();
+        
+        if ($responseData['status'] == 'SUCCESS') {
+            // dd($responseData);
+            return redirect($responseData['GatewayPageURL']);
+        } else {
+            return back()->with('error', $responseData['failed_reason'] ?? 'Payment failed');
+        }
+
+    }
+    
     
 
     public function mount(){
@@ -280,7 +399,6 @@ new class extends Component
 ?>
 
 <main class="secondary-bg pb-5 pb-lg-0">
-
     <!-- page Head -->
     <section class="container-fluid text-center py-5 primary-color">
         <div class="kodchasan-regular h2">Check Out</div>
@@ -487,8 +605,8 @@ new class extends Component
                                     @endif
 
                                     <div class=" kodchasan-bold fs-16">
-                                        <input wire:model.live='mode' type="radio" name="payment_method" value="card">
-                                        <label>Pay With Stripe</label>
+                                        <input wire:model.live='mode' type="radio" name="payment_method" value="ssl">
+                                        <label>Pay With ssl</label>
                                     </div>
                                     <div class=" kodchasan-bold fs-16">
                                         <input wire:model.live='mode' type="radio" name="payment_method" value="paypal">
@@ -496,9 +614,12 @@ new class extends Component
                                     </div>
                                     
                                                                        
-                                        <div class="info-content" wire:show="mode == 'card'">
+                                        <div class="info-content" wire:show="mode == 'ssl'">
 
-                                            <livewire:utility.stripe_content />
+                                            <button wire:click='ssl_checkout' class="btn btn-primary" wire:loading.attr="disabled">
+                                                <span wire:loading.remove>Check Out</span>
+                                                <span wire:loading>...</span>
+                                            </button>
 
                                         </div>
                                                                         
@@ -509,10 +630,7 @@ new class extends Component
                                             </button>
                                         </div>
 
-                                        <div class=" pt-2" wire:show="mode == 'paypal'">
-                                            
-
-                                        </div>
+                                        
                                     
 
                                 </div>

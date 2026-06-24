@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\ControleFile;
+use App\Http\Controllers\PaymentController_ssl;
+use App\Http\Controllers\PaymentController;
 use Illuminate\Support\Facades\Route;
 
 
@@ -14,7 +16,11 @@ Route::prefix('/assets')->group(function(){
 });
 
 
-
+// payment
+Route::match(['GET', 'POST'], '/payment/success', [PaymentController::class, 'success'])->name('payment.success');
+Route::match(['GET', 'POST'], '/payment/fail', [PaymentController::class, 'fail'])->name('payment.fail');
+Route::match(['GET', 'POST'], '/payment/cancel', [PaymentController::class, 'cancel'])->name('payment.cancel');
+Route::post('/payment/ipn', [PaymentController::class, 'ipn'])->name('payment.ipn');
 
 
 Route::view('/offline', 'offline');
