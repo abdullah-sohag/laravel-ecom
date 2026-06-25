@@ -169,8 +169,11 @@ new class extends Component
                 ShoppingCart::instance('default')->destroy();
                 session()->forget('shippingAddress_');
                 session()->forget('coupon_');
-                
-                Mail::to($to)->send(new confirm_order($data,$sub));
+                try {                    
+                    Mail::to($to)->send(new confirm_order($data,$sub));
+                } catch (Throwable $e) {
+                    Log::error('Mail send problem: ' . $e->getMessage());
+                }
                 return redirect()->route('thenkyou');
             }
 

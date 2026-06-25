@@ -20,10 +20,10 @@
                 {{-- <tr>{{$item->options->product_id}}</tr> --}}
                 <tr>
                     <td>
-                        {{$item->name}}
+                        {{$item->product->name}}
                     </td>
                     <td>
-                        <img src="{{route('img',$item->options->img)}}" alt="">                        
+                        <img src="{{route('img',$item->product?->img)}}" alt="{{$item->name}}">                        
                     </td>
                     <td>
                         {{$item->qty}}

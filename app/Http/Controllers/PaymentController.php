@@ -9,6 +9,10 @@ use App\Models\transaction;
 use Illuminate\Http\Request;
 use Soap\ShoppingCart\Facades\ShoppingCart;
 
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
+use App\Mail\confirm_order;
+
 class PaymentController extends Controller
 {
     public function success(Request $request)
@@ -34,13 +38,28 @@ class PaymentController extends Controller
             $transaction->transaction_amount = $amount;
             $transaction->update();
         }
+                
         
-
-        ShoppingCart::instance('default')->destroy();
-        session()->forget('shippingAddress_');
-        session()->forget('coupon_');
-        session()->flush();
-        return redirect()->route('thenkyou');
+        $order = order::where('id',$tranId)->with('orderItems')->first();
+        
+        $data=[
+            'name'=>$order->name,
+            'subtotal'=>$order->subtotal,
+            'discount'=>$order->discount,
+            'tax'=>$order->tax,
+            'total'=>$order->total,
+            'item'=>$order->orderItems,
+            ];
+            $sub='Order Invoice form Nandhonik';
+            
+            try {
+                Mail::to([$order->email])->send(new confirm_order($data,$sub));
+            } catch (\Throwable $e) {
+                Log::error('Mail send problem: ' . $e->getMessage());
+            }
+            
+            session()->flush();
+            return redirect()->route('thenkyou');
         
     }
 
@@ -107,7 +126,24 @@ class PaymentController extends Controller
                 $transaction->transaction_amount = $amount;
                 $transaction->update();
             }
+
+             $order = order::where('id',$tranId)->with('orderItems')->first();
+        
+            $data=[
+                'name'=>$order->name,
+                'subtotal'=>$order->subtotal,
+                'discount'=>$order->discount,
+                'tax'=>$order->tax,
+                'total'=>$order->total,
+                'item'=>$order->orderItems,
+                ];
+            $sub='Order Invoice form Nandhonik';
             
+            try {
+                Mail::to([$order->email])->send(new confirm_order($data,$sub));
+            } catch (\Throwable $e) {
+                Log::error('Mail send problem: ' . $e->getMessage());
+            }
 
             return response('IPN processed successfully', 200);
         }else{
