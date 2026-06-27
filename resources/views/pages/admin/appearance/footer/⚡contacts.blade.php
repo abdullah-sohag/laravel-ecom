@@ -92,7 +92,7 @@ class extends Component
 
         $this->popup = false;
         $this->refresh();
-        $this->dispatch("swal.alete", title: 'Success', message: "Contacts is updated", icon: 'sucess');
+        $this->dispatch("swal.msg", title: 'Success', message: "Contacts is updated", icon: 'sucess');
 
     }
 
@@ -132,7 +132,7 @@ class extends Component
         $this->update = false;
         $this->popup = false;
         $this->refresh();
-        $this->dispatch("swal.alete", title: 'Success', message: "Footer Address is updated", icon: 'sucess');
+        $this->dispatch("swal.msg", title: 'Success', message: "Footer Address is updated", icon: 'sucess');
     }
 
     public function address(){

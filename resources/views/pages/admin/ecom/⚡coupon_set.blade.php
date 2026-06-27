@@ -79,7 +79,7 @@ class extends Component
 
         $this->popup = false;
         $this->refresh();
-        $this->dispatch("swal.alete", title: 'Success', message: "Coupon is created successfuly", icon: 'sucess');
+        $this->dispatch("swal.msg", title: 'Success', message: "Coupon is created successfuly", icon: 'sucess');
     }
 
     public function editCoupon($id){
@@ -131,14 +131,14 @@ class extends Component
         $this->popup = false;
         $this->update_id = '';
         $this->refresh();
-        $this->dispatch("swal.alete", title: 'Success', message: "Coupon is updated successfuly", icon: 'sucess');
+        $this->dispatch("swal.msg", title: 'Success', message: "Coupon is updated successfuly", icon: 'sucess');
 
     }
 
     public function deleteCoupon($id){
         $update_coupon = coupon::where('id',$id)->first();
         $update_coupon->delete();
-        $this->dispatch("swal.alete", title: 'Success', message: "Coupon Delete successfuly", icon: 'sucess');
+        $this->dispatch("swal.msg", title: 'Success', message: "Coupon Delete successfuly", icon: 'sucess');
     }
 
     #[Computed]

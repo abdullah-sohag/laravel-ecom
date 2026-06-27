@@ -44,7 +44,7 @@ class extends Component
             );
 
             if ($this->cart_amount > 0 && $this->charge <= 0) {
-                $this->dispatch("swal.alete", title: 'Info', message: "Add shipping charge to applay under the cart amount shipping cost", icon: 'info');
+                $this->dispatch("swal.msg", title: 'Info', message: "Add shipping charge to applay under the cart amount shipping cost", icon: 'info');
                 return;
             }
 
@@ -60,7 +60,7 @@ class extends Component
 
         $this->refresh();
         $this->f_shipping();
-        $this->dispatch("swal.alete", title: 'Success', message: "free and flate method is Added", icon: 'sucess');
+        $this->dispatch("swal.msg", title: 'Success', message: "free and flate method is Added", icon: 'sucess');
     }
 
     public function edit(){
@@ -88,7 +88,7 @@ class extends Component
         ]
         );
         
-        if ($this->cart_amount > 0 && $this->charge <= 0) { $this->dispatch("swal.alete", title: 'Info', message: "Add shipping
+        if ($this->cart_amount > 0 && $this->charge <= 0) { $this->dispatch("swal.msg", title: 'Info', message: "Add shipping
             charge to applay under the cart amount shipping cost", icon: 'info');
             return;
             }
@@ -105,7 +105,7 @@ class extends Component
 
         $this->refresh();
         $this->f_shipping();
-        $this->dispatch("swal.alete", title: 'Success', message: "free and flate method is Added", icon: 'sucess');
+        $this->dispatch("swal.msg", title: 'Success', message: "free and flate method is Added", icon: 'sucess');
     }
 
     
@@ -144,7 +144,7 @@ class extends Component
         $newWShipping->save();
 
         $this->refreshW();
-        $this->dispatch("swal.alete", title: 'Success', message: "shipping class is Added", icon: 'sucess');
+        $this->dispatch("swal.msg", title: 'Success', message: "shipping class is Added", icon: 'sucess');
     }
 
     public function edit_class($id){
@@ -173,13 +173,13 @@ class extends Component
         $update_class->update();
 
         $this->refreshW();
-        $this->dispatch("swal.alete", title: 'Success', message: "shipping class is updated", icon: 'sucess');
+        $this->dispatch("swal.msg", title: 'Success', message: "shipping class is updated", icon: 'sucess');
     }
 
     public function delete_class($id){
         $delete_class = w_shipping_methods::where('id',$id)->first();
         $delete_class->delete();
-        $this->dispatch("swal.alete", title: 'Success', message: "Shipping class Delete successfuly", icon: 'sucess');
+        $this->dispatch("swal.msg", title: 'Success', message: "Shipping class Delete successfuly", icon: 'sucess');
     }
 
     public function shippingClass(){

@@ -53,7 +53,7 @@ class extends Component
         $new_tag->save();
         $this->name = '';
         $this->popup = false;
-        $this->dispatch("swal.alete", title: 'Success', message: "Tag is created successfuly", icon: 'sucess');
+        $this->dispatch("swal.msg", title: 'Success', message: "Tag is created successfuly", icon: 'sucess');
     }
 
     public function editTag($id){
@@ -84,14 +84,14 @@ class extends Component
         $this->popup = false;
         $this->update_id = '';
         $this->name = '';
-        $this->dispatch("swal.alete", title: 'Success', message: "Tag is updated successfuly", icon: 'sucess');
+        $this->dispatch("swal.msg", title: 'Success', message: "Tag is updated successfuly", icon: 'sucess');
     
     }
 
     public function deleteTag($id){
         $tag = tag::where('id',$id)->first();
         $tag->delete();
-        $this->dispatch("swal.alete", title: 'Success', message: "Tag Delete successfuly", icon: 'sucess');
+        $this->dispatch("swal.msg", title: 'Success', message: "Tag Delete successfuly", icon: 'sucess');
     }
 
     #[Computed]

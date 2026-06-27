@@ -21,7 +21,7 @@ class extends Component
         $order->status = 'pending';
         $order->save();
         $this->order();
-        $this->dispatch("swal.alete", title: 'Success', message: "Order Status is Updated successfuly", icon: 'sucess');
+        $this->dispatch("swal.msg", title: 'Success', message: "Order Status is Updated successfuly", icon: 'sucess');
         
     }
     public function updateProcessing($uid){
@@ -29,7 +29,7 @@ class extends Component
         $order->status = 'processing';
         $order->save();
         $this->order();
-        $this->dispatch("swal.alete", title: 'Success', message: "Order Status is Updated successfuly", icon: 'sucess');
+        $this->dispatch("swal.msg", title: 'Success', message: "Order Status is Updated successfuly", icon: 'sucess');
         
     }
     public function updateShipped($uid){
@@ -37,7 +37,7 @@ class extends Component
         $order->status = 'shipped';
         $order->save();
         $this->order();
-        $this->dispatch("swal.alete", title: 'Success', message: "Order Status is Updated successfuly", icon: 'sucess');
+        $this->dispatch("swal.msg", title: 'Success', message: "Order Status is Updated successfuly", icon: 'sucess');
         
     }
     
@@ -47,7 +47,7 @@ class extends Component
         $order->cancel_date = DB::raw('CURRENT_DATE');
         $order->save();
         $this->order();
-        $this->dispatch("swal.alete", title: 'Success', message: "Order Status is Updated successfuly", icon: 'sucess');
+        $this->dispatch("swal.msg", title: 'Success', message: "Order Status is Updated successfuly", icon: 'sucess');
         
     }
 
@@ -65,7 +65,7 @@ class extends Component
         }
 
         $this->order();
-        $this->dispatch("swal.alete", title: 'Success', message: "Order Status is Updated successfuly", icon: 'sucess');
+        $this->dispatch("swal.msg", title: 'Success', message: "Order Status is Updated successfuly", icon: 'sucess');
         
     }
 

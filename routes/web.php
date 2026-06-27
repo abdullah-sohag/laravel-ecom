@@ -1,7 +1,7 @@
 <?php
 
 use App\Http\Controllers\ControleFile;
-use App\Http\Controllers\PaymentController_ssl;
+use App\Http\Controllers\jenarate_pdf;
 use App\Http\Controllers\PaymentController;
 use Illuminate\Support\Facades\Route;
 
@@ -21,6 +21,9 @@ Route::match(['GET', 'POST'], '/payment/success', [PaymentController::class, 'su
 Route::match(['GET', 'POST'], '/payment/fail', [PaymentController::class, 'fail'])->name('payment.fail');
 Route::match(['GET', 'POST'], '/payment/cancel', [PaymentController::class, 'cancel'])->name('payment.cancel');
 Route::post('/payment/ipn', [PaymentController::class, 'ipn'])->name('payment.ipn');
+
+// pdf
+Route::get('/invoice/{id}',[jenarate_pdf::class, 'invoice_pdf']);
 
 
 Route::view('/offline', 'offline');

@@ -117,7 +117,7 @@ class extends Component
         $newPost->pin = $this->pin;
         $newPost->save();
         $newPost->tags()->sync($this->tags);
-        $this->dispatch("swal.alete", title: 'Success', message: "Post is created successfuly", icon: 'sucess');
+        $this->dispatch("swal.msg", title: 'Success', message: "Post is created successfuly", icon: 'sucess');
         
     }
 
@@ -165,7 +165,7 @@ class extends Component
         $post->pin = $this->pin;
         $post->update();
         $post->tags()->sync($this->tags);
-        $this->dispatch("swal.alete", title: 'Success', message: "Post is update successfuly", icon: 'sucess');
+        $this->dispatch("swal.msg", title: 'Success', message: "Post is update successfuly", icon: 'sucess');
 
     }
 

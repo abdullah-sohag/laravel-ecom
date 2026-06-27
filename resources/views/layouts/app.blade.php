@@ -173,7 +173,7 @@
     <script src="/js/header.js"></script>
     <script src="/js/main.js"></script>
     <script>
-        document.addEventListener('swal.alete', e=>{
+        document.addEventListener('swal.msg', e=>{
             Swal.fire({
                 title: e.detail.title,
                 text: e.detail.message,

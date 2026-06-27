@@ -49,7 +49,7 @@ new class extends Component
 
         $this->ratingCount = 0;
         $this->comment = '';
-        $this->dispatch("swal.alete", title: 'Success', message: "Review is successfuly submited", icon: 'sucess');
+        $this->dispatch("swal.msg", title: 'Success', message: "Review is successfuly submited", icon: 'sucess');
 
         // return redirect()->route('user.order');
     }
@@ -60,7 +60,7 @@ new class extends Component
 
     public function delete($id){
         product_review::find($id)->delete();
-        $this->dispatch("swal.alete", title: 'Success', message: "Review Delete successfuly", icon: 'sucess');
+        $this->dispatch("swal.msg", title: 'Success', message: "Review Delete successfuly", icon: 'sucess');
         
     }
 
@@ -96,7 +96,7 @@ new class extends Component
             $editReview->comment = $this->comment;
             $editReview->save();
             $this->updateCancal();
-            $this->dispatch("swal.alete", title: 'Success', message: "Review Update successfuly", icon: 'sucess');
+            $this->dispatch("swal.msg", title: 'Success', message: "Review Update successfuly", icon: 'sucess');
         }
     }
     

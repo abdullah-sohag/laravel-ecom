@@ -26,7 +26,7 @@ class extends Component
             }
         }
         
-        $this->dispatch("swal.alete", title: 'Success', message: "Google Auth configration is Updated", icon: 'sucess');
+        $this->dispatch("swal.msg", title: 'Success', message: "Google Auth configration is Updated", icon: 'sucess');
         \Artisan::call('config:clear');
     }
 

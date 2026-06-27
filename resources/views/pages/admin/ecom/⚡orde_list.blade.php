@@ -33,19 +33,19 @@ class extends Component
         $order = order::where('uuid',$uid)->first();
         $order->status = 'pending';
         $order->save();
-        $this->dispatch("swal.alete", title: 'Success', message: "Order Status is Updated successfuly", icon: 'sucess');
+        $this->dispatch("swal.msg", title: 'Success', message: "Order Status is Updated successfuly", icon: 'sucess');
     }
     public function updateProcessing($uid){
         $order = order::where('uuid',$uid)->first();
         $order->status = 'processing';
         $order->save();
-        $this->dispatch("swal.alete", title: 'Success', message: "Order Status is Updated successfuly", icon: 'sucess');
+        $this->dispatch("swal.msg", title: 'Success', message: "Order Status is Updated successfuly", icon: 'sucess');
     }
     public function updateShipped($uid){
         $order = order::where('uuid',$uid)->first();
         $order->status = 'shipped';
         $order->save();
-        $this->dispatch("swal.alete", title: 'Success', message: "Order Status is Updated successfuly", icon: 'sucess');
+        $this->dispatch("swal.msg", title: 'Success', message: "Order Status is Updated successfuly", icon: 'sucess');
     }
 
     public function updateCanceled($uid){
@@ -53,14 +53,14 @@ class extends Component
         $order->status = 'canceled';         
         $order->cancel_date = DB::raw('CURRENT_DATE');        
         $order->save();
-        $this->dispatch("swal.alete", title: 'Success', message: "Order Status is Updated successfuly", icon: 'sucess');        
+        $this->dispatch("swal.msg", title: 'Success', message: "Order Status is Updated successfuly", icon: 'sucess');        
     }
     public function updateDelivered($uid){
         $order = order::where('uuid',$uid)->first();        
         $order->status = 'delivered';        
         $order->delivered_date = DB::raw('CURRENT_DATE');        
         $order->save();
-        $this->dispatch("swal.alete", title: 'Success', message: "Order Status is Updated successfuly", icon: 'sucess');        
+        $this->dispatch("swal.msg", title: 'Success', message: "Order Status is Updated successfuly", icon: 'sucess');        
     }
 
     

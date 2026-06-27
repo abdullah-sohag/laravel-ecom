@@ -44,7 +44,7 @@ class extends Component
         $newCountry->save();
 
         $this->refresh();
-        $this->dispatch("swal.alete", title: 'Success', message: "Country is Added", icon: 'sucess');
+        $this->dispatch("swal.msg", title: 'Success', message: "Country is Added", icon: 'sucess');
     }
 
     public function edit($id){
@@ -71,13 +71,13 @@ class extends Component
         $update_country->status = $this->status;
         $update_country->update();
         $this->refresh();
-        $this->dispatch("swal.alete", title: 'Success', message: "Country is updated", icon: 'sucess');
+        $this->dispatch("swal.msg", title: 'Success', message: "Country is updated", icon: 'sucess');
     }
 
     public function delete($id){
         $delete_cuntry = service_country::where('id',$id)->first();
         $delete_cuntry->delete();
-        $this->dispatch("swal.alete", title: 'Success', message: "Country Delete successfuly", icon: 'sucess');
+        $this->dispatch("swal.msg", title: 'Success', message: "Country Delete successfuly", icon: 'sucess');
     }
 
     public function CountryList(){

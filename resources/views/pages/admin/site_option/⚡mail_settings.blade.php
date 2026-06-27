@@ -31,7 +31,7 @@ class extends Component
         }
 
         \Artisan::call('config:clear');
-        $this->dispatch("swal.alete", title: 'Success', message: "Email configration is Updated", icon: 'sucess');
+        $this->dispatch("swal.msg", title: 'Success', message: "Email configration is Updated", icon: 'sucess');
     }
 
     public function mount(){

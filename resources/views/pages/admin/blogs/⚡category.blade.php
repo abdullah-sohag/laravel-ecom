@@ -71,7 +71,7 @@ class extends Component
         $this->popup = false;
         $this->refresh();
         // $this->parent_id = null;
-        $this->dispatch("swal.alete", title: 'Success', message: "Category is created successfuly", icon: 'sucess');
+        $this->dispatch("swal.msg", title: 'Success', message: "Category is created successfuly", icon: 'sucess');
 
     }
 
@@ -81,7 +81,7 @@ class extends Component
             unlink(base_path("storage/app/private/images/".$category->image));
         }
         $category->delete();
-        $this->dispatch("swal.alete", title: 'Success', message: "category Delete successfuly", icon: 'sucess');
+        $this->dispatch("swal.msg", title: 'Success', message: "category Delete successfuly", icon: 'sucess');
     }
 
     public function edit($id){
@@ -127,7 +127,7 @@ class extends Component
         $this->popup = false;
         $this->update_id = '';
         $this->refresh();
-        $this->dispatch("swal.alete", title: 'Success', message: "Category is updated successfuly", icon: 'sucess');
+        $this->dispatch("swal.msg", title: 'Success', message: "Category is updated successfuly", icon: 'sucess');
     }
 
     public function selectParent($id){

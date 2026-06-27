@@ -28,7 +28,7 @@ class extends Component
                 'status' => $this->status,
             ]);
         }
-        $this->dispatch("swal.alete", title: 'Success', message: "On Sale is update successfuly", icon: 'sucess');
+        $this->dispatch("swal.msg", title: 'Success', message: "On Sale is update successfuly", icon: 'sucess');
     }
 
     public function mount(){

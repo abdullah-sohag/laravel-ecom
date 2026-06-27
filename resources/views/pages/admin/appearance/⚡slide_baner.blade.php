@@ -56,7 +56,7 @@ class extends Component
         
         $this->reseter();
         $this->popup = false;
-        $this->dispatch("swal.alete", title: 'Success', message: "Slider is created successfuly", icon: 'sucess');
+        $this->dispatch("swal.msg", title: 'Success', message: "Slider is created successfuly", icon: 'sucess');
         
     }
 
@@ -95,7 +95,7 @@ class extends Component
         $this->reseter();
         $this->popup = false;
         $this->update = false;
-        $this->dispatch("swal.alete", title: 'Success', message: "Slider is update successfuly", icon: 'sucess');
+        $this->dispatch("swal.msg", title: 'Success', message: "Slider is update successfuly", icon: 'sucess');
     }
 
     public function deleteSlide($id){
@@ -104,7 +104,7 @@ class extends Component
                 unlink(base_path("storage/app/private/images/".$slide->img));
             }
         $slide->delete();
-        $this->dispatch("swal.alete", title: 'Success', message: "Slide Delete successfuly", icon: 'sucess');
+        $this->dispatch("swal.msg", title: 'Success', message: "Slide Delete successfuly", icon: 'sucess');
         }
     }
 

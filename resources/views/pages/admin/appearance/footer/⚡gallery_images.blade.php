@@ -67,7 +67,7 @@ class extends Component
 
         $this->popup = false;
         $this->refresh();
-        $this->dispatch("swal.alete", title: 'Success', message: "Footer Images is Added", icon: 'sucess');
+        $this->dispatch("swal.msg", title: 'Success', message: "Footer Images is Added", icon: 'sucess');
 
     }
 
@@ -112,7 +112,7 @@ class extends Component
         $this->popup = false;
         $this->update_id = '';
         $this->refresh();
-        $this->dispatch("swal.alete", title: 'Success', message: "Footer Images is updated", icon: 'sucess');
+        $this->dispatch("swal.msg", title: 'Success', message: "Footer Images is updated", icon: 'sucess');
     }
 
     public function deleteFooterImage($id){
@@ -121,7 +121,7 @@ class extends Component
                 unlink(base_path("storage/app/private/images/".$footerImg->img));
             }
             $footerImg->delete();
-            $this->dispatch("swal.alete", title: 'Success', message: "footerImg Delete successfuly", icon: 'sucess');
+            $this->dispatch("swal.msg", title: 'Success', message: "footerImg Delete successfuly", icon: 'sucess');
         }
     }
 

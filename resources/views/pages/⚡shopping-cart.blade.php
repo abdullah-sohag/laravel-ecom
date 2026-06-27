@@ -33,12 +33,12 @@ new class extends Component
             $itemQty = $item->qty;
             $itemQty++;
             if ($itemQty > $getSku->quantity) {
-                $this->dispatch("swal.alete", title: '!', message: "the product quantity is limit cross", icon: 'error');
+                $this->dispatch("swal.msg", title: '!', message: "the product quantity is limit cross", icon: 'error');
             } else {
                 ShoppingCart::instance('default')->update($rId,$itemQty);
             }            
         } else {
-            $this->dispatch("swal.alete", title: '!', message: "the product is not abailable", icon: 'error');
+            $this->dispatch("swal.msg", title: '!', message: "the product is not abailable", icon: 'error');
         }  
         
         if (session()->has('coupon_')) {
@@ -55,7 +55,7 @@ new class extends Component
         $itemQty--;
 
         if ($itemQty < 1) {
-            $this->dispatch("swal.alete", title: '!', message: "the product quantity is not select liss then one", icon: 'error');
+            $this->dispatch("swal.msg", title: '!', message: "the product quantity is not select liss then one", icon: 'error');
         } else {
             ShoppingCart::instance('default')->update($rId,$itemQty);
         }
@@ -90,16 +90,16 @@ new class extends Component
                             $getDiscount = (ShoppingCart::instance('default')->total()*($coupon->coupon_value/100));
                             $this->discount_session($coupon->coupon_code,$coupon->coupon_type,$coupon->coupon_value,$coupon->cart_value,$getDiscount);
                         }
-                        $this->dispatch("swal.alete", title: 'Success', message: "coupon added", icon: 'success');
+                        $this->dispatch("swal.msg", title: 'Success', message: "coupon added", icon: 'success');
                     } else {
-                        $this->dispatch("swal.alete", title: 'Opps', message: "Update your Cart", icon: 'error');
+                        $this->dispatch("swal.msg", title: 'Opps', message: "Update your Cart", icon: 'error');
                     }
                     
                 } else {
-                    $this->dispatch("swal.alete", title: 'Opps', message: "Coupon is expire", icon: 'error');
+                    $this->dispatch("swal.msg", title: 'Opps', message: "Coupon is expire", icon: 'error');
                 }                
             } else {
-                $this->dispatch("swal.alete", title: 'Opps', message: "Invalid Coupon", icon: 'error');
+                $this->dispatch("swal.msg", title: 'Opps', message: "Invalid Coupon", icon: 'error');
             }
             
         }
@@ -110,7 +110,7 @@ new class extends Component
         $this->discount = '';
         $this->couponCode = '';
         $this->useCoupon = false;
-        $this->dispatch("swal.alete", title: 'Opps', message: "Removed coupon", icon: 'error');
+        $this->dispatch("swal.msg", title: 'Opps', message: "Removed coupon", icon: 'error');
     }
 
     public function CountryList(){

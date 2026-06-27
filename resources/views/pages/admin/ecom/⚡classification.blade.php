@@ -55,7 +55,7 @@ class extends Component
         
         $this->popup = false;
         $this->refresh();
-        $this->dispatch("swal.alete", title: 'Success', message: "class is created successfuly", icon: 'sucess');
+        $this->dispatch("swal.msg", title: 'Success', message: "class is created successfuly", icon: 'sucess');
     }
 
     public function editclass($id){
@@ -85,14 +85,14 @@ class extends Component
         $this->popup = false;
         $this->update_id = '';
         $this->refresh();
-        $this->dispatch("swal.alete", title: 'Success', message: "Class is updated successfuly", icon: 'sucess');
+        $this->dispatch("swal.msg", title: 'Success', message: "Class is updated successfuly", icon: 'sucess');
     
     }
 
     public function deleteClass($id){
         $class = classproduct::where('id',$id)->first();
         $class->delete();
-        $this->dispatch("swal.alete", title: 'Success', message: "Class Delete successfuly", icon: 'sucess');
+        $this->dispatch("swal.msg", title: 'Success', message: "Class Delete successfuly", icon: 'sucess');
     }
 
     #[Computed]

@@ -31,10 +31,10 @@ new class extends Component
                 } else {
                     ShoppingCart::instance('wishlist')->store(Auth::user()->email);
                     }
-                    $this->dispatch("swal.alete", title: 'Success', message: "Save successfully", icon: 'sucess');
+                    $this->dispatch("swal.msg", title: 'Success', message: "Save successfully", icon: 'sucess');
                 
             }else {
-                $this->dispatch("swal.alete", title: 'Ops', message: "please login", icon: 'sucess');
+                $this->dispatch("swal.msg", title: 'Ops', message: "please login", icon: 'sucess');
         }
     }
 
@@ -47,7 +47,7 @@ new class extends Component
             } else {
                 ShoppingCart::instance('wishlist')->restore(Auth::user()->email);
             }
-            $this->dispatch("swal.alete", title: 'Ops', message: "Restore success", icon: 'sucess');
+            $this->dispatch("swal.msg", title: 'Ops', message: "Restore success", icon: 'sucess');
         }
     }
 

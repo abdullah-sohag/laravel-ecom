@@ -91,7 +91,7 @@ class extends Component
         $this->skuRefresh();
         $this->reset('SKU');
         $this->skuPopup = false;
-        $this->dispatch("swal.alete", title: 'Success', message: "Sku is created successfuly", icon: 'sucess');
+        $this->dispatch("swal.msg", title: 'Success', message: "Sku is created successfuly", icon: 'sucess');
     }
     #[Computed]
     public function skuList(){
@@ -141,7 +141,7 @@ class extends Component
         $this->skuUpdate = false;
         $this->skuPopup = false;
         $this->skuRefresh();
-        $this->dispatch("swal.alete", title: 'Success', message: "Sku is update successfuly", icon: 'sucess');
+        $this->dispatch("swal.msg", title: 'Success', message: "Sku is update successfuly", icon: 'sucess');
     }
 
     public function skuDelete($id){
@@ -150,7 +150,7 @@ class extends Component
             unlink(base_path("storage/app/private/images/".$sku->img));
             }
             $sku->delete();
-            $this->dispatch("swal.alete", title: 'Success', message: "Sku is Deleted successfuly", icon: 'sucess');
+            $this->dispatch("swal.msg", title: 'Success', message: "Sku is Deleted successfuly", icon: 'sucess');
         }
     }
     // -/sku
@@ -192,7 +192,7 @@ class extends Component
 
          $this->att_name = '';
          $this->attributePopup = false;
-         $this->dispatch("swal.alete", title: 'Success', message: "Attribute is created successfuly", icon: 'sucess');
+         $this->dispatch("swal.msg", title: 'Success', message: "Attribute is created successfuly", icon: 'sucess');
     }
 
     public function att_Edit($id){
@@ -214,13 +214,13 @@ class extends Component
         $this->attributePopup = false;
         $this->attributeUpdate = false;
 
-        $this->dispatch("swal.alete", title: 'Success', message: "Attribute is Update successfuly", icon: 'sucess');
+        $this->dispatch("swal.msg", title: 'Success', message: "Attribute is Update successfuly", icon: 'sucess');
     }
 
     public function att_del($id){
         $upAtt = Product_attribute::where('id',$id)->first();
         $upAtt->delete();
-        $this->dispatch("swal.alete", title: 'Success', message: "Attribute is Delate successfuly", icon: 'sucess');
+        $this->dispatch("swal.msg", title: 'Success', message: "Attribute is Delate successfuly", icon: 'sucess');
     }
 
     #[Computed]
@@ -272,7 +272,7 @@ class extends Component
         $this->select_sku = '';
         $this->select_attr = '';
         $this->sku_attr_popup = false;
-        $this->dispatch("swal.alete", title: 'Success', message: "Attribute Value created successfuly", icon: 'sucess');;
+        $this->dispatch("swal.msg", title: 'Success', message: "Attribute Value created successfuly", icon: 'sucess');;
         
     }
 
@@ -304,12 +304,12 @@ class extends Component
         $this->select_attr = '';
         $this->sku_attr_popup = false;
         $this->sku_attr_update_id = '';
-        $this->dispatch("swal.alete", title: 'Success', message: "Attribute Value is Update successfuly", icon: 'sucess');
+        $this->dispatch("swal.msg", title: 'Success', message: "Attribute Value is Update successfuly", icon: 'sucess');
     }
 
     public function sku_att_del($id){
         Product_attribute_sku::where('id',$id)->first()->delete();
-        $this->dispatch("swal.alete", title: 'Success', message: "Attribute Value is Delete successfuly", icon: 'sucess');
+        $this->dispatch("swal.msg", title: 'Success', message: "Attribute Value is Delete successfuly", icon: 'sucess');
     }
 
     #[Computed]
@@ -353,7 +353,7 @@ class extends Component
                 'photo'=>$imgName,
                 'product_id'=>$this->product->id
             ]);
-            $this->dispatch("swal.alete", title: 'Success', message: "Photo Add successfuly", icon: 'sucess');
+            $this->dispatch("swal.msg", title: 'Success', message: "Photo Add successfuly", icon: 'sucess');
         }
         $this->gelary_popup = false;
         $this->gelary_img = '';
@@ -365,7 +365,7 @@ class extends Component
                 unlink(base_path("storage/app/private/images/".$photo->img));
             }
         $photo->delete();
-        $this->dispatch("swal.alete", title: 'Success', message: "Photo Delete successfuly", icon: 'sucess');
+        $this->dispatch("swal.msg", title: 'Success', message: "Photo Delete successfuly", icon: 'sucess');
         }
     }
 
@@ -382,7 +382,7 @@ class extends Component
 
     public function delete_review($id){
         product_review::find($id)->delete();
-        $this->dispatch("swal.alete", title: 'Success', message: "Review Delete successfuly", icon: 'sucess');
+        $this->dispatch("swal.msg", title: 'Success', message: "Review Delete successfuly", icon: 'sucess');
     
     }
 
@@ -390,7 +390,7 @@ class extends Component
         $reviewStats = product_review::find($id);
         $reviewStats->is_active = !$reviewStats->is_active;
         $reviewStats->save();
-        $this->dispatch("swal.alete", title: 'Success', message: "stus is change successfuly", icon: 'sucess');
+        $this->dispatch("swal.msg", title: 'Success', message: "stus is change successfuly", icon: 'sucess');
     }
 
     public function setRating($r){
@@ -425,7 +425,7 @@ class extends Component
         $this->ratingCount = 0;
         $this->commenter = '';
         $this->reviewComment = '';
-        $this->dispatch("swal.alete", title: 'Success', message: "Review is successfuly submited", icon: 'sucess');
+        $this->dispatch("swal.msg", title: 'Success', message: "Review is successfuly submited", icon: 'sucess');
 
     }
 

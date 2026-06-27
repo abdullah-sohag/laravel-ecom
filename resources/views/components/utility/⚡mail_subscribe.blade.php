@@ -29,9 +29,9 @@ new class extends Component
                 $this->mail = '';
         
                 if ($MailChimp->success()) {
-                    $this->dispatch("swal.alete", title: 'Success', message: "Awesome! Check your inbox.", icon: 'success');
+                    $this->dispatch("swal.msg", title: 'Success', message: "Awesome! Check your inbox.", icon: 'success');
                 }else {
-                    $this->dispatch("swal.alete", title: 'Faill', message: "subscribe is faill", icon: 'success');
+                    $this->dispatch("swal.msg", title: 'Faill', message: "subscribe is faill", icon: 'success');
                 }
         } catch (\Exception $e) {
             Log::error('Mailchamp: ' . $e->getMessage());

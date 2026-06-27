@@ -47,7 +47,7 @@ new class extends Component
         $newComment->save();
         $this->comment = '';
         $this->popup = false;
-        $this->dispatch("swal.alete", title: 'Success', message: "Comments is added successfuly", icon: 'sucess');
+        $this->dispatch("swal.msg", title: 'Success', message: "Comments is added successfuly", icon: 'sucess');
     }
 
     public function editComments($id){
@@ -74,12 +74,12 @@ new class extends Component
         $this->updateId = '';
         $this->comment = '';
         $this->popup = false;
-        $this->dispatch("swal.alete", title: 'Success', message: "Comments is updated successfuly", icon: 'sucess');
+        $this->dispatch("swal.msg", title: 'Success', message: "Comments is updated successfuly", icon: 'sucess');
     }
 
     public function deleteComment($id){
         postcomment::find($id)->delete();
-        $this->dispatch("swal.alete", title: 'Success', message: "Comments is delete successfuly", icon: 'sucess');
+        $this->dispatch("swal.msg", title: 'Success', message: "Comments is delete successfuly", icon: 'sucess');
     }
 
     public function replayPopup($id){
@@ -110,7 +110,7 @@ new class extends Component
         $this->comment = '';
         $this->replayId = '';
         $this->popup = false;
-        $this->dispatch("swal.alete", title: 'Success', message: "Replay is added successfuly", icon: 'sucess');
+        $this->dispatch("swal.msg", title: 'Success', message: "Replay is added successfuly", icon: 'sucess');
     }
 
     public function comments(){

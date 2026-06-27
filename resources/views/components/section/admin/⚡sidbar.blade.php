@@ -28,7 +28,7 @@ new class extends Component
         
     <hr class="hr-line text-white-50">
         
-    <livewire:utility.admin.side_options title="Configaration"  :items="[ ['name'=>'Appearance', 'icon'=>'controle.svg', 'options'=>[['slider.baner','Baner'],['promotion.baner','Promotions'],['footer.gallery','Footer Images'],['footer.contact','Footer Contacts']]],['name'=>'Site Options', 'icon'=>'controle.svg', 'options'=>[['admin.mailconfigure','Mail'],['google.auth','Google Auth'],['stripe','Stripe'],['mailchimp','Mailchimp']]] ]" />
+    <livewire:utility.admin.side_options title="Configaration"  :items="[ ['name'=>'Appearance', 'icon'=>'controle.svg', 'options'=>[['slider.baner','Baner'],['promotion.baner','Promotions'],['footer.gallery','Footer Images'],['footer.contact','Footer Contacts']]],['name'=>'Site Options', 'icon'=>'controle.svg', 'options'=>[['admin.mailconfigure','Mail'],['google.auth','Google Auth'],['sslc','SSL'],['mailchimp','Mailchimp']]] ]" />
         
     <hr class="hr-line text-white-50">
 

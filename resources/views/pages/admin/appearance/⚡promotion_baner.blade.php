@@ -57,7 +57,7 @@ class extends Component
         
         $this->reseter();
         $this->popup = false;
-        $this->dispatch("swal.alete", title: 'Success', message: "Promotion is Add successfuly", icon: 'sucess');
+        $this->dispatch("swal.msg", title: 'Success', message: "Promotion is Add successfuly", icon: 'sucess');
         
     }
 
@@ -96,7 +96,7 @@ class extends Component
         $this->reseter();
         $this->popup = false;
         $this->update = false;
-        $this->dispatch("swal.alete", title: 'Success', message: "Promotion is update successfuly", icon: 'sucess');
+        $this->dispatch("swal.msg", title: 'Success', message: "Promotion is update successfuly", icon: 'sucess');
     }
 
     public function deletePromotion($id){
@@ -105,7 +105,7 @@ class extends Component
                 unlink(base_path("storage/app/private/images/".$promotion->img));
             }
         $promotion->delete();
-        $this->dispatch("swal.alete", title: 'Success', message: "Promotion Delete successfuly", icon: 'sucess');
+        $this->dispatch("swal.msg", title: 'Success', message: "Promotion Delete successfuly", icon: 'sucess');
         }
     }
 

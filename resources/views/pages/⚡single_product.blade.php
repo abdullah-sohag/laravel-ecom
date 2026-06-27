@@ -75,7 +75,7 @@ new class extends Component
                 ShoppingCart::update($this->shoppingCart,$this->quantity);
             }
         }else {
-            $this->dispatch("swal.alete", title: '!', message: "Please select fetures and attributs", icon: 'error');
+            $this->dispatch("swal.msg", title: '!', message: "Please select fetures and attributs", icon: 'error');
         }
         
     }
@@ -93,7 +93,7 @@ new class extends Component
             }
 
         } else {
-            $this->dispatch("swal.alete", title: '!', message: "Please select fetures and attributs", icon: 'error');
+            $this->dispatch("swal.msg", title: '!', message: "Please select fetures and attributs", icon: 'error');
         }
         
     }
@@ -179,7 +179,7 @@ new class extends Component
                 $this->dispatch('cart-counter');
             }
         } else {
-            $this->dispatch("swal.alete", title: '!', message: "Please select fetures and attributs", icon: 'error');
+            $this->dispatch("swal.msg", title: '!', message: "Please select fetures and attributs", icon: 'error');
         }
         
         

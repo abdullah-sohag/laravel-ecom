@@ -24,7 +24,7 @@ Route::livewire('/admin/footer-contacts', 'pages::admin.appearance.footer.contac
 
 Route::livewire('/admin/mail-configure', 'pages::admin.site_option.mail_settings')->name('admin.mailconfigure');
 Route::livewire('/admin/google-auth', 'pages::admin.site_option.google_auth')->name('google.auth');
-Route::livewire('/admin/stripe', 'pages::admin.site_option.stripe')->name('stripe');
+Route::livewire('/admin/ssl_commerce', 'pages::admin.site_option.sslcomerce')->name('sslc');
 Route::livewire('/admin/mailchimp', 'pages::admin.site_option.mailchimp')->name('mailchimp');
 
 Route::livewire('/admin/blog/category', 'pages::admin.blogs.category')->name('post.category');
