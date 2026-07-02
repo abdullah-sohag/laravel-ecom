@@ -21,7 +21,7 @@ class extends Component
         $order->status = 'pending';
         $order->save();
         $this->order();
-        $this->dispatch("swal.msg", title: 'Success', message: "Order Status is Updated successfuly", icon: 'sucess');
+        $this->dispatch("swal.msg", title: 'Success', message: "Order Status has been updated successfully", icon: 'sucess');
         
     }
     public function updateProcessing($uid){
@@ -29,7 +29,7 @@ class extends Component
         $order->status = 'processing';
         $order->save();
         $this->order();
-        $this->dispatch("swal.msg", title: 'Success', message: "Order Status is Updated successfuly", icon: 'sucess');
+        $this->dispatch("swal.msg", title: 'Success', message: "Order Status has been updated successfully", icon: 'sucess');
         
     }
     public function updateShipped($uid){
@@ -37,7 +37,7 @@ class extends Component
         $order->status = 'shipped';
         $order->save();
         $this->order();
-        $this->dispatch("swal.msg", title: 'Success', message: "Order Status is Updated successfuly", icon: 'sucess');
+        $this->dispatch("swal.msg", title: 'Success', message: "Order Status has been updated successfully", icon: 'sucess');
         
     }
     
@@ -47,7 +47,7 @@ class extends Component
         $order->cancel_date = DB::raw('CURRENT_DATE');
         $order->save();
         $this->order();
-        $this->dispatch("swal.msg", title: 'Success', message: "Order Status is Updated successfuly", icon: 'sucess');
+        $this->dispatch("swal.msg", title: 'Success', message: "Order Status has been updated successfully", icon: 'sucess');
         
     }
 
@@ -65,7 +65,7 @@ class extends Component
         }
 
         $this->order();
-        $this->dispatch("swal.msg", title: 'Success', message: "Order Status is Updated successfuly", icon: 'sucess');
+        $this->dispatch("swal.msg", title: 'Success', message: "Order Status has been updated successfully", icon: 'sucess');
         
     }
 
@@ -344,18 +344,38 @@ class extends Component
             </div>
 
             <div class=" card-footer">
-                <div class=" d-flex gap-1 flex-wrap">
+                <div class=" d-flex gap-1 flex-wrap flex-column">
                     @if ($order->status !== 'delivered')                        
                         <button class="btn border border-1 border-info btn-secondary"
-                            wire:click="updatePending('{{$order->uuid}}')">Pending</button>
+                            wire:loading.attr="disabled"
+                            wire:click="updatePending('{{$order->uuid}}')">
+                            <span wire:loading.remove>Pending</span>
+                            <span wire:loading>...</span>
+                        </button>
                         <button class="btn border border-1 border-info btn-primary"
-                            wire:click="updateProcessing('{{$order->uuid}}')">Processing</button>
+                            wire:loading.attr="disabled"
+                            wire:click="updateProcessing('{{$order->uuid}}')">
+                            <span wire:loading.remove>Processing</span>
+                            <span wire:loading>...</span>
+                        </button>
                         <button class="btn border border-1 border-info btn-info"
-                            wire:click="updateShipped('{{$order->uuid}}')">Shipped</button>
+                            wire:loading.attr="disabled"
+                            wire:click="updateShipped('{{$order->uuid}}')">
+                            <span wire:loading.remove>Shipped</span>
+                            <span wire:loading>...</span>
+                        </button>
                         <button class="btn border border-1 border-info btn-success"
-                            wire:click="updateDelivered('{{$order->uuid}}')">Delivery</button>
+                            wire:loading.attr="disabled"
+                            wire:click="updateDelivered('{{$order->uuid}}')">
+                            <span wire:loading.remove>Delivery</span>
+                            <span wire:loading>...</span>
+                        </button>
                         <button class="btn border border-1 border-info btn-danger"
-                            wire:confirm='Are you sure you want to calcle this Order?' wire:click="updateCanceled('{{$order->uuid}}')">cancle</button>
+                            wire:loading.attr="disabled"
+                            wire:confirm='Are you sure you want to calcle this Order?' wire:click="updateCanceled('{{$order->uuid}}')">
+                            <span wire:loading.remove>cancle</span>
+                            <span wire:loading>...</span>
+                        </button>
                     @endif
                 </div>
             </div>

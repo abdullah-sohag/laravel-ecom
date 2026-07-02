@@ -18,7 +18,7 @@ new class extends Component
 };
 ?>
 
-<main class="secondary-bg pb-5 pb-lg-0 default">
+<main class="secondary-bg pb-5 pb-lg-0 default after_bg">
     
     <!-- brand promotion baner -->
     <livewire:utility.promotion_baner />
@@ -96,4 +96,5 @@ new class extends Component
     
 
 </main>
+
 

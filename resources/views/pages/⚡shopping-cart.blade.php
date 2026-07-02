@@ -283,7 +283,7 @@ new class extends Component
                                         </span>
                                         <div>
                                             <span>coupon code: {{$this->couponCode}}</span>
-                                            <button wire:click='remove_coupon' class="btn kodchasan-regular primary-color">Remove coupon</button>
+                                            <button wire:loading.attr="disabled" wire:click='remove_coupon' class="btn kodchasan-regular primary-color">Remove coupon</button>
                                         </div>
                                     </div>
                                     <span class="amount">{{number_format($this->discount,2)}}</span>
@@ -304,7 +304,7 @@ new class extends Component
                                         </span>
                                         <div wire:show="useCoupon">
                                             <input wire:model.live.blur="couponCode" type="text" placeholder="coupon code">
-                                            <button class="btn primary-color kodchasan-regular" wire:click='coupon_applay'>Applay</button>
+                                            <button wire:loading.attr="disabled" class="btn primary-color kodchasan-regular" wire:click='coupon_applay'>Applay</button>
                                         </div>
                                     </div>
                                     
@@ -425,9 +425,14 @@ new class extends Component
                             </div>
         
                             <div class=" d-flex justify-content-between kodchasan-medium fs-18 ">
-                                <button wire:click='procide_to_checkout'
-                                    class="btn kodchasan-bold fs-18 border border-1 border-success primary-bg secondary-color mt-2">Proceed
-                                    To Checkout</button>
+                                <button wire:loading.attr="disabled" wire:click='procide_to_checkout'
+                                    class="btn kodchasan-bold fs-18 border border-1 border-success primary-bg secondary-color mt-2">
+                                    <span wire:loading.remove>
+                                        Proceed
+                                        To Checkout
+                                    </span>
+                                    <span wire:loading>...</span>
+                                </button>
                             </div>
         
                         </div>

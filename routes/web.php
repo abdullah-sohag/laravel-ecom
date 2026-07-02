@@ -52,5 +52,5 @@ require __DIR__.'/authenticate/admin.php';
 
 
 Route::fallback(function () {
-    return 'Request not found';
+    return view('404');
 })->name('backto');

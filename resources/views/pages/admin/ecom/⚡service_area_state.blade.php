@@ -54,7 +54,7 @@ class extends Component
         $newState->save();
 
         $this->refresh();
-        $this->dispatch("swal.msg", title: 'Success', message: "State is Added", icon: 'sucess');
+        $this->dispatch("swal.msg", title: 'Success', message: "State has been created successfully", icon: 'sucess');
     }
 
     public function edit($id){
@@ -87,13 +87,13 @@ class extends Component
         $update_state->cod = $this->cod;
         $update_state->update();
         $this->refresh();
-        $this->dispatch("swal.msg", title: 'Success', message: "State is updated", icon: 'sucess');
+        $this->dispatch("swal.msg", title: 'Success', message: "State has been updated successfully", icon: 'sucess');
     }
 
     public function delete($id){
         $delete_state = service_country_state::where('id',$id)->first();
         $delete_state->delete();
-        $this->dispatch("swal.msg", title: 'Success', message: "State Delete successfuly", icon: 'sucess');
+        $this->dispatch("swal.msg", title: 'Success', message: "State has been Delete successfully", icon: 'sucess');
     }
 
     public function StateList(){

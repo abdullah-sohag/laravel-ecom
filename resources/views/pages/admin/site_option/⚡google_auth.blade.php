@@ -26,7 +26,7 @@ class extends Component
             }
         }
         
-        $this->dispatch("swal.msg", title: 'Success', message: "Google Auth configration is Updated", icon: 'sucess');
+        $this->dispatch("swal.msg", title: 'Success', message: "Google Auth configration has been Updated successfully", icon: 'sucess');
         \Artisan::call('config:clear');
     }
 
@@ -63,7 +63,10 @@ class extends Component
                 </div>
 
                 <div class=" form-group mt-2">
-                    <button wire:click='google_auth_setup' class=" btn btn-primary">Save Change</button>
+                    <button wire:click='google_auth_setup' wire:loading.attr="disabled" class=" btn btn-primary">
+                        <span wire:loading.remove>Save Change</span>
+                        <span wire:loading>...</span>
+                    </button>
                 </div>
 
             </div>

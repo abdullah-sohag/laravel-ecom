@@ -56,7 +56,7 @@ class extends Component
         
         $this->reseter();
         $this->popup = false;
-        $this->dispatch("swal.msg", title: 'Success', message: "Slider is created successfuly", icon: 'sucess');
+        $this->dispatch("swal.msg", title: 'Success', message: "Slider has been created successfuly", icon: 'sucess');
         
     }
 
@@ -95,7 +95,7 @@ class extends Component
         $this->reseter();
         $this->popup = false;
         $this->update = false;
-        $this->dispatch("swal.msg", title: 'Success', message: "Slider is update successfuly", icon: 'sucess');
+        $this->dispatch("swal.msg", title: 'Success', message: "Slider has been update successfuly", icon: 'sucess');
     }
 
     public function deleteSlide($id){
@@ -104,7 +104,7 @@ class extends Component
                 unlink(base_path("storage/app/private/images/".$slide->img));
             }
         $slide->delete();
-        $this->dispatch("swal.msg", title: 'Success', message: "Slide Delete successfuly", icon: 'sucess');
+        $this->dispatch("swal.msg", title: 'Success', message: "Slide has been Deleted successfuly", icon: 'sucess');
         }
     }
 
@@ -175,12 +175,12 @@ class extends Component
                             
         
                             <div class="form-group">
-                                <button @if ($this->update)
+                                <button wire:loading.attr="disabled" @if ($this->update)
                                     wire:click='update_slider'
                                     @else
                                     wire:click='slider_add'
                                     @endif
-                                    class="btn btn-primary form-control"> <span>Submit</span> <span
+                                    class="btn btn-primary form-control"> <span wire:loading.remove>Submit</span> <span
                                         wire:loading>....</span></button>
                             </div>
 

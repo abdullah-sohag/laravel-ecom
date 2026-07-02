@@ -71,7 +71,7 @@ class extends Component
         $this->popup = false;
         $this->refresh();
         // $this->parent_id = null;
-        $this->dispatch("swal.msg", title: 'Success', message: "Category is created successfuly", icon: 'sucess');
+        $this->dispatch("swal.msg", title: 'Success', message: "Category has been created successfuly", icon: 'sucess');
 
     }
 
@@ -81,7 +81,7 @@ class extends Component
             unlink(base_path("storage/app/private/images/".$category->image));
         }
         $category->delete();
-        $this->dispatch("swal.msg", title: 'Success', message: "category Delete successfuly", icon: 'sucess');
+        $this->dispatch("swal.msg", title: 'Success', message: "category has been Deleted successfuly", icon: 'sucess');
     }
 
     public function edit($id){
@@ -127,7 +127,7 @@ class extends Component
         $this->popup = false;
         $this->update_id = '';
         $this->refresh();
-        $this->dispatch("swal.msg", title: 'Success', message: "Category is updated successfuly", icon: 'sucess');
+        $this->dispatch("swal.msg", title: 'Success', message: "Category has been updated successfuly", icon: 'sucess');
     }
 
     public function selectParent($id){
@@ -255,12 +255,12 @@ class extends Component
                         </div>
             
                         <div class="form-group">
-                            <button @if ($this->update)
+                            <button wire:loading.attr="disabled" @if ($this->update)
                                 wire:click='update_category'
                                 @else
                                 wire:click='add_category'
                                 @endif
-                                class="btn btn-primary form-control"> <span>Submit</span> <span wire:loading>....</span></button>
+                                class="btn btn-primary form-control"> <span wire:loading.remove>Submit</span> <span wire:loading>....</span></button>
                         </div>
             
                     </div>

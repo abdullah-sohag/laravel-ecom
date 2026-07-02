@@ -37,7 +37,7 @@ class extends Component
             }
         }
         
-        $this->dispatch("swal.msg", title: 'Success', message: "ssl configration is Updated", icon: 'sucess');
+        $this->dispatch("swal.msg", title: 'Success', message: "ssl configration has been Updated", icon: 'sucess');
         
         \Artisan::call('config:clear');
 
@@ -98,8 +98,12 @@ class extends Component
         </div>
 
         <div class=" row justify-content-center mt-2">
-            <div class=" col-6 center-flex"> <button wire:click='ssl_config' class=" btn btn-primary">Save
-                    Change</button> </div>
+            <div class=" col-6 center-flex"> 
+                <button wire:loading.attr="disabled" wire:click='ssl_config' class=" btn btn-primary">
+                    <span wire:loading.remove>Save Change</span>
+                    <span wire:loading>...</span>
+                </button> 
+                </div>
         </div>
     </div>
 

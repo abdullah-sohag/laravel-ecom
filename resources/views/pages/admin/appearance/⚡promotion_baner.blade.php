@@ -57,7 +57,7 @@ class extends Component
         
         $this->reseter();
         $this->popup = false;
-        $this->dispatch("swal.msg", title: 'Success', message: "Promotion is Add successfuly", icon: 'sucess');
+        $this->dispatch("swal.msg", title: 'Success', message: "Promotion has been Added successfuly", icon: 'sucess');
         
     }
 
@@ -96,7 +96,7 @@ class extends Component
         $this->reseter();
         $this->popup = false;
         $this->update = false;
-        $this->dispatch("swal.msg", title: 'Success', message: "Promotion is update successfuly", icon: 'sucess');
+        $this->dispatch("swal.msg", title: 'Success', message: "Promotion has been updated successfuly", icon: 'sucess');
     }
 
     public function deletePromotion($id){
@@ -105,7 +105,7 @@ class extends Component
                 unlink(base_path("storage/app/private/images/".$promotion->img));
             }
         $promotion->delete();
-        $this->dispatch("swal.msg", title: 'Success', message: "Promotion Delete successfuly", icon: 'sucess');
+        $this->dispatch("swal.msg", title: 'Success', message: "Promotion has been Delete successfuly", icon: 'sucess');
         }
     }
 
@@ -176,12 +176,12 @@ class extends Component
 
 
                         <div class="form-group">
-                            <button @if ($this->update)
+                            <button wire:loading.attr="disabled" @if ($this->update)
                                 wire:click='update_promotion'
                                 @else
                                 wire:click='promotion_add'
                                 @endif
-                                class="btn btn-primary form-control"> <span>Submit</span> <span
+                                class="btn btn-primary form-control"> <span wire:loading.remove>Submit</span> <span
                                     wire:loading>....</span></button>
                         </div>
 

@@ -31,7 +31,7 @@ class extends Component
         }
 
         \Artisan::call('config:clear');
-        $this->dispatch("swal.msg", title: 'Success', message: "Email configration is Updated", icon: 'sucess');
+        $this->dispatch("swal.msg", title: 'Success', message: "Email configration has been Updated Successfully", icon: 'sucess');
     }
 
     public function mount(){
@@ -109,7 +109,10 @@ class extends Component
         </div>
 
         <div class=" row justify-content-center mt-2">
-            <div class=" col-6 center-flex"> <button wire:click='mail_smtp_config' class=" btn btn-primary">Save Change</button> </div>
+            <div class=" col-6 center-flex"> <button wire:loading.attr="disabled" wire:click='mail_smtp_config' class=" btn btn-primary">
+                <spa wire:loading.remove>Save Change</spa>
+                <span wire:loading>...</span>
+            </button> </div>
         </div>
     </div>
 </section>

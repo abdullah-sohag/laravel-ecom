@@ -212,8 +212,10 @@ new
                         </div>
 
                         <div class="form-group">
-                            <button type="submit" class="btn btn-primary form-control"> <span>Submit</span> <span
-                                    wire:loading>....</span></button>
+                            <button type="submit" class="btn btn-primary form-control" wire:loading.attr="disabled"> 
+                                <span wire:loading.remove>Submit</span> 
+                                <span wire:loading>....</span>
+                            </button>
                         </div>
 
                     </form>

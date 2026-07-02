@@ -17,7 +17,7 @@ class extends Component
 
     public function delete_post($uid){
         post::where('uuid',$uid)->delete();
-        $this->dispatch("swal.msg", title: 'Success', message: "Post is delete successfuly", icon: 'sucess');
+        $this->dispatch("swal.msg", title: 'Success', message: "Post has been delete successfuly", icon: 'sucess');
     }
     
     public function posts(){

@@ -38,6 +38,7 @@
 </head>
 
 <style>
+
     .amount::before {
         content: 'TK ';
         color: var(--primary-color)

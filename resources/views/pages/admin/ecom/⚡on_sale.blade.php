@@ -28,7 +28,7 @@ class extends Component
                 'status' => $this->status,
             ]);
         }
-        $this->dispatch("swal.msg", title: 'Success', message: "On Sale is update successfuly", icon: 'sucess');
+        $this->dispatch("swal.msg", title: 'Success', message: "On Sale has been updated successfully", icon: 'sucess');
     }
 
     public function mount(){
@@ -78,7 +78,10 @@ class extends Component
                         </div>
 
                         <div class="form-group mb-2">
-                            <button wire:click='setup' class="form-control btn btn-primary">Submit</button>
+                            <button wire:click='setup' wire:loading.attr="disabled" class="form-control btn btn-primary">
+                                <span wire:loading.remove>Submit</span>
+                                <span wire:loading>...</span>
+                            </button>
                         </div>
                     </div>
 

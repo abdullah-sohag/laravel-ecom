@@ -112,7 +112,7 @@ class extends Component
         $this->popup = false;
         $this->update_id = '';
         $this->refresh();
-        $this->dispatch("swal.msg", title: 'Success', message: "Footer Images is updated", icon: 'sucess');
+        $this->dispatch("swal.msg", title: 'Success', message: "Footer Images has been updated Successfully", icon: 'sucess');
     }
 
     public function deleteFooterImage($id){
@@ -121,7 +121,7 @@ class extends Component
                 unlink(base_path("storage/app/private/images/".$footerImg->img));
             }
             $footerImg->delete();
-            $this->dispatch("swal.msg", title: 'Success', message: "footerImg Delete successfuly", icon: 'sucess');
+            $this->dispatch("swal.msg", title: 'Success', message: "footer Image has been Deleted successfuly", icon: 'sucess');
         }
     }
 
@@ -211,12 +211,12 @@ class extends Component
             
             
                         <div class="form-group">
-                            <button @if ($this->update)
+                            <button wire:loading.attr="disabled" @if ($this->update)
                                 wire:click='updateFooterImage'
                                 @else
                                 wire:click='add_footer_img'
                                 @endif
-                                class="btn btn-primary form-control"> <span>Submit</span> <span wire:loading>....</span></button>
+                                class="btn btn-primary form-control"> <span wire:loading.remove>Submit</span> <span wire:loading>....</span></button>
                         </div>
             
                     </div>

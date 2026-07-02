@@ -417,7 +417,7 @@ class extends Component
 
 
                         <div class="form-group">
-                            <button type="submit" class="btn btn-primary form-control"> <span>Submit</span> <span
+                            <button type="submit" wire:loading.attr="disabled" class="btn btn-primary form-control"> <span wire:loading.remove>Submit</span> <span
                                     wire:loading>....</span></button>
                         </div>
 

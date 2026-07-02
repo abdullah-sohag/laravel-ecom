@@ -55,7 +55,7 @@ class extends Component
         
         $this->popup = false;
         $this->refresh();
-        $this->dispatch("swal.msg", title: 'Success', message: "class is created successfuly", icon: 'sucess');
+        $this->dispatch("swal.msg", title: 'Success', message: "class has been created successfully", icon: 'sucess');
     }
 
     public function editclass($id){
@@ -85,14 +85,14 @@ class extends Component
         $this->popup = false;
         $this->update_id = '';
         $this->refresh();
-        $this->dispatch("swal.msg", title: 'Success', message: "Class is updated successfuly", icon: 'sucess');
+        $this->dispatch("swal.msg", title: 'Success', message: "Class has been updated successfully", icon: 'sucess');
     
     }
 
     public function deleteClass($id){
         $class = classproduct::where('id',$id)->first();
         $class->delete();
-        $this->dispatch("swal.msg", title: 'Success', message: "Class Delete successfuly", icon: 'sucess');
+        $this->dispatch("swal.msg", title: 'Success', message: "Class has been Delete successfully", icon: 'sucess');
     }
 
     #[Computed]
@@ -151,7 +151,12 @@ class extends Component
                                 @else
                                 wire:click='add_class'
                                 @endif
-                                class="btn btn-primary form-control"> <span>Submit</span> <span wire:loading>....</span></button>
+                                wire:loading.attr="disabled"
+                                class="btn btn-primary form-control"
+                                > 
+                                <span wire:loading.remove>Submit</span> 
+                                <span wire:loading>....</span>
+                            </button>
                         </div>
             
                     </div>

@@ -33,19 +33,19 @@ class extends Component
         $order = order::where('uuid',$uid)->first();
         $order->status = 'pending';
         $order->save();
-        $this->dispatch("swal.msg", title: 'Success', message: "Order Status is Updated successfuly", icon: 'sucess');
+        $this->dispatch("swal.msg", title: 'Success', message: "Order Status has been updated successfully", icon: 'sucess');
     }
     public function updateProcessing($uid){
         $order = order::where('uuid',$uid)->first();
         $order->status = 'processing';
         $order->save();
-        $this->dispatch("swal.msg", title: 'Success', message: "Order Status is Updated successfuly", icon: 'sucess');
+        $this->dispatch("swal.msg", title: 'Success', message: "Order Status has been updated successfully", icon: 'sucess');
     }
     public function updateShipped($uid){
         $order = order::where('uuid',$uid)->first();
         $order->status = 'shipped';
         $order->save();
-        $this->dispatch("swal.msg", title: 'Success', message: "Order Status is Updated successfuly", icon: 'sucess');
+        $this->dispatch("swal.msg", title: 'Success', message: "Order Status has been updated successfully", icon: 'sucess');
     }
 
     public function updateCanceled($uid){
@@ -53,14 +53,14 @@ class extends Component
         $order->status = 'canceled';         
         $order->cancel_date = DB::raw('CURRENT_DATE');        
         $order->save();
-        $this->dispatch("swal.msg", title: 'Success', message: "Order Status is Updated successfuly", icon: 'sucess');        
+        $this->dispatch("swal.msg", title: 'Success', message: "Order Status has been updated successfully", icon: 'sucess');        
     }
     public function updateDelivered($uid){
         $order = order::where('uuid',$uid)->first();        
         $order->status = 'delivered';        
         $order->delivered_date = DB::raw('CURRENT_DATE');        
         $order->save();
-        $this->dispatch("swal.msg", title: 'Success', message: "Order Status is Updated successfuly", icon: 'sucess');        
+        $this->dispatch("swal.msg", title: 'Success', message: "Order Status has been updated successfully", icon: 'sucess');        
     }
 
     
@@ -145,13 +145,13 @@ class extends Component
                             <td>{{$item->status}}</td>
                             <td>{{$item->created_at}}</td>
                             <td>
-                                <div class=" d-flex gap-1 flex-wrap">
+                                <div class=" d-flex gap-1 flex-wrap flex-column">
                                     @if ($item->status !== 'delivered')
-                                        <button class="btn border border-1 border-info btn-secondary" wire:click="updatePending('{{$item->uuid}}')">Pending</button>
-                                        <button class="btn border border-1 border-info btn-primary" wire:click="updateProcessing('{{$item->uuid}}')">Processing</button>
-                                        <button class="btn border border-1 border-info btn-info" wire:click="updateShipped('{{$item->uuid}}')">Shipped</button>
+                                        <button wire:loading.attr="disabled" class="btn border border-1 border-info btn-secondary" wire:click="updatePending('{{$item->uuid}}')"><span wire:loading.remove>Pending</span> <span wire:loading>...</span></button>
+                                        <button wire:loading.attr="disabled" class="btn border border-1 border-info btn-primary" wire:click="updateProcessing('{{$item->uuid}}')"><span wire:loading.remove>Processing</span> <span wire:loading>...</span></button>
+                                        <button wire:loading.attr="disabled" class="btn border border-1 border-info btn-info" wire:click="updateShipped('{{$item->uuid}}')"><span wire:loading.remove>Shipped</span> <span wire:loading>...</span></button>
                                         {{-- <button class="btn border border-1 border-info btn-success" wire:click="updateDelivered('{{$item->uuid}}')">Delivery</button> --}}
-                                        <button class="btn border border-1 border-info btn-danger" wire:confirm='Are you sure you want to calcle this Order?' wire:click="updateCanceled('{{$item->uuid}}')" >cancle</button>
+                                        <button wire:loading.attr="disabled" class="btn border border-1 border-info btn-danger" wire:confirm='Are you sure you want to calcle this Order?' wire:click="updateCanceled('{{$item->uuid}}')" ><span wire:loading.remove>cancle</span> <span wire:loading>...</span></button>
                                     @endif
                                 </div>
                                 <div>

@@ -53,7 +53,7 @@ class extends Component
         $new_tag->save();
         $this->name = '';
         $this->popup = false;
-        $this->dispatch("swal.msg", title: 'Success', message: "Tag is created successfuly", icon: 'sucess');
+        $this->dispatch("swal.msg", title: 'Success', message: "Tag has been created successfuly", icon: 'sucess');
     }
 
     public function editTag($id){
@@ -84,14 +84,14 @@ class extends Component
         $this->popup = false;
         $this->update_id = '';
         $this->name = '';
-        $this->dispatch("swal.msg", title: 'Success', message: "Tag is updated successfuly", icon: 'sucess');
+        $this->dispatch("swal.msg", title: 'Success', message: "Tag has been updated successfuly", icon: 'sucess');
     
     }
 
     public function deleteTag($id){
         $tag = tag::where('id',$id)->first();
         $tag->delete();
-        $this->dispatch("swal.msg", title: 'Success', message: "Tag Delete successfuly", icon: 'sucess');
+        $this->dispatch("swal.msg", title: 'Success', message: "Tag has been Delete successfuly", icon: 'sucess');
     }
 
     #[Computed]
@@ -145,12 +145,12 @@ class extends Component
                         
     
                         <div class="form-group">
-                            <button @if ($this->update)
+                            <button wire:loading.attr="disabled" @if ($this->update)
                                 wire:click='update_tag'
                                 @else
                                 wire:click='add_tag'
                                 @endif
-                                class="btn btn-primary form-control"> <span>Submit</span> <span
+                                class="btn btn-primary form-control"> <span wire:loading.remove>Submit</span> <span
                                     wire:loading>....</span></button>
                         </div>
     

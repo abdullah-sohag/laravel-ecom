@@ -92,7 +92,7 @@ class extends Component
 
         $this->popup = false;
         $this->refresh();
-        $this->dispatch("swal.msg", title: 'Success', message: "Contacts is updated", icon: 'sucess');
+        $this->dispatch("swal.msg", title: 'Success', message: "Contacts has been updated Successfully", icon: 'sucess');
 
     }
 
@@ -132,7 +132,7 @@ class extends Component
         $this->update = false;
         $this->popup = false;
         $this->refresh();
-        $this->dispatch("swal.msg", title: 'Success', message: "Footer Address is updated", icon: 'sucess');
+        $this->dispatch("swal.msg", title: 'Success', message: "Footer Address has been updated successfully", icon: 'sucess');
     }
 
     public function address(){
@@ -244,12 +244,12 @@ class extends Component
             
             
                         <div class="form-group">
-                            <button @if ($this->update)
+                            <button wire:loading.attr="disabled" @if ($this->update)
                                 wire:click='updateFooterContacts'
                                 @else
                                 wire:click='add_footer_contacts'
                                 @endif
-                                class="btn btn-primary form-control"> <span>Submit</span> <span wire:loading>....</span></button>
+                                class="btn btn-primary form-control"> <span wire:loading.remove>Submit</span> <span wire:loading>....</span></button>
                         </div>
             
                     </div>

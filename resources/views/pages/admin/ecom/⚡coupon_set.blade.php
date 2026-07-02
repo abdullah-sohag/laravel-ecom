@@ -79,7 +79,7 @@ class extends Component
 
         $this->popup = false;
         $this->refresh();
-        $this->dispatch("swal.msg", title: 'Success', message: "Coupon is created successfuly", icon: 'sucess');
+        $this->dispatch("swal.msg", title: 'Success', message: "Coupon has been created successfully", icon: 'sucess');
     }
 
     public function editCoupon($id){
@@ -131,14 +131,14 @@ class extends Component
         $this->popup = false;
         $this->update_id = '';
         $this->refresh();
-        $this->dispatch("swal.msg", title: 'Success', message: "Coupon is updated successfuly", icon: 'sucess');
+        $this->dispatch("swal.msg", title: 'Success', message: "Coupon has been updated successfully", icon: 'sucess');
 
     }
 
     public function deleteCoupon($id){
         $update_coupon = coupon::where('id',$id)->first();
         $update_coupon->delete();
-        $this->dispatch("swal.msg", title: 'Success', message: "Coupon Delete successfuly", icon: 'sucess');
+        $this->dispatch("swal.msg", title: 'Success', message: "Coupon has been Delete successfully", icon: 'sucess');
     }
 
     #[Computed]
@@ -240,13 +240,18 @@ class extends Component
     
     
                         <div class="form-group">
-                            <button @if ($this->update)
+                            <button 
+                                @if ($this->update)
                                 wire:click='update_coupon'
                                 @else
                                 wire:click='add_coupon'
                                 @endif
-                                class="btn btn-primary form-control"> <span>Submit</span> <span
-                                    wire:loading>....</span></button>
+                                wire:loading.attr="disabled"
+                                class="btn btn-primary form-control"
+                                > 
+                                <span wire:loading.remove>Submit</span> 
+                                <span  wire:loading>....</span>
+                            </button>
                         </div>
     
                     </div>
