@@ -2,12 +2,14 @@
 
 namespace App\Providers;
 
+use App\Models\User;
 use Carbon\CarbonImmutable;
+use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
-use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
 
 
 class AppServiceProvider extends ServiceProvider
@@ -25,6 +27,22 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+
+        Gate::define('user', function (User $user) {
+            return $user->role === 'u' || $user->role === 's' || $user->role === 'e' || $user->role === 'a';
+        });
+
+        Gate::define('admin', function (User $user) {
+            return $user->role === 'a' || $user->role === 's' || $user->role === 'e';
+        });
+
+        Gate::define('editor', function (User $user) {
+            return $user->role === 'e' || $user->role === 's';
+        });
+
+        Gate::define('superAdmin', function (User $user) {
+            return $user->role === 's';
+        });
         
         $this->configureDefaults();
 

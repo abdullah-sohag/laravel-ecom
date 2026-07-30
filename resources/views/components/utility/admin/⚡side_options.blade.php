@@ -24,7 +24,7 @@ new class extends Component
             class="position-relative position-md-static center-flex flex-column gap-md-2 pointer menu-container">
             <div class=" center-flex flex-column flex-md-row gap-2">
                 <div class="side_option_icon">
-                    <img class=" img-full" src="/img/icon/{{$item['icon']}}" alt="">
+                    <img class=" img-full" src="/img/icon/{{$item['icon']}}" alt="{{$item['name']}}">
                 </div>
                 <span class=" kodchasan-regular text-white-50 fs-15">{{$item['name']}}</span>
             </div>
@@ -36,8 +36,10 @@ new class extends Component
                     
                         @foreach ($item['options'] as $i)
                             @if (Route::has($i[0]))
-                            <a class=" un-link secondary-color kodchasan-medium fs-18 p-2" href="{{route($i[0])}}"
-                                wire:navigate> {{$i[1]}} </a>
+                                @can($i[2])                                    
+                                    <a class=" un-link secondary-color kodchasan-medium fs-18 p-2" href="{{route($i[0])}}"
+                                        wire:navigate> {{$i[1]}} </a>
+                                @endcan
                             @endif
                         @endforeach
                     

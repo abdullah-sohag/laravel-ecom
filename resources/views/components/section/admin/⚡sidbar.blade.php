@@ -24,15 +24,70 @@ new class extends Component
         <div class=" kodchasan-regular fs-16 fw-bold">Dashboard</div>
     </div>
 
-    <livewire:utility.admin.side_options title='Ecommerce' :items="[ ['name'=>'Ecommerce', 'icon'=>'setting.svg', 'options'=>[['orders','Order List'],['category','Category'],['brand','Brand'],['class','Classification'],['product','Product'],['on.sale','On Sale'],['coupon.set','Coupon'],['service.area','Servce Area']]] ]" />
+    <livewire:utility.admin.side_options 
+    title='Ecommerce' 
+    :items="[ 
+        [
+            'name'=>'Ecommerce', 
+            'icon'=>'setting.svg', 
+            'options'=>[
+                ['orders','Order List','admin'],
+                ['category','Category','editor'],
+                ['brand','Brand','editor'],
+                ['class','Classification','editor'],
+                ['product','Product','admin'],
+                ['on.sale','On Sale','editor'],
+                ['coupon.set','Coupon','editor'],
+                ['service.area','Servce Area','editor']
+                ]
+            ]
+         ]"
+         />
         
     <hr class="hr-line text-white-50">
         
-    <livewire:utility.admin.side_options title="Configaration"  :items="[ ['name'=>'Appearance', 'icon'=>'controle.svg', 'options'=>[['slider.baner','Baner'],['promotion.baner','Promotions'],['footer.gallery','Footer Images'],['footer.contact','Footer Contacts']]],['name'=>'Site Options', 'icon'=>'controle.svg', 'options'=>[['admin.mailconfigure','Mail'],['google.auth','Google Auth'],['sslc','SSL'],['mailchimp','Mailchimp']]] ]" />
+    <livewire:utility.admin.side_options 
+    title="Configaration"  
+    :items="[ 
+                [
+                    'name'=>'Appearance', 
+                    'icon'=>'controle.svg', 
+                    'options'=>[
+                        ['slider.baner','Baner','editor'],
+                        ['promotion.baner','Promotions','editor'],
+                        ['footer.gallery','Footer Images','editor'],
+                        ['footer.contact','Footer Contacts','editor']
+                        ]
+                    ],
+                [
+                    'name'=>'Site Options', 
+                    'icon'=>'controle.svg', 
+                    'options'=>[
+                        ['admin.mailconfigure','Mail','superAdmin'],
+                        ['google.auth','Google Auth','superAdmin'],
+                        ['sslc','SSL','superAdmin'],
+                        ['mailchimp','Mailchimp','superAdmin']
+                        ]
+                ]
+         ]" 
+    />
         
     <hr class="hr-line text-white-50">
 
-    <livewire:utility.admin.side_options title="Blog"  :items="[ ['name'=>'Posts', 'icon'=>'controle.svg', 'options'=>[ ['post.category','Category'],['tags','Tag'],['post.list','Posts'] ]] ]" />
+    <livewire:utility.admin.side_options 
+    title="Blog"  
+    :items="[
+            [
+                'name'=>'Posts', 
+                'icon'=>'controle.svg', 
+                'options'=>[ 
+                    ['post.category','Category','editor'],
+                    ['tags','Tag','editor'],
+                    ['post.list','Posts','editor']
+                    ]
+            ] 
+         ]" 
+    />
     
     
 

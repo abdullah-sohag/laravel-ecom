@@ -177,7 +177,12 @@ new class extends Component
 
                     <div class=" pt-3">
                         <div>
-                            <button id="installBtn" class="d-hide">Install App</button>
+                            <button id="installBtn" class="d-hide btn text-white kodchasan-regular border border-1 border-white fs-24">
+                                <span class="pwa_img d-inline-block">
+                                    <img class=" img-full" src="/img/icon/pwa-icon.png" alt="">
+                                </span>
+                                <span>Install App</span>
+                            </button>
                         </div>
                     </div>
                 </div>

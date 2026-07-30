@@ -669,6 +669,10 @@ footer {
 .footer_divider:not([size]) {
   height: 1px;
 }
+.pwa_img{
+  width: 50px;
+  height: 40px;
+}
 /* -/ footer */
 
 /* up-layer */
@@ -812,11 +816,19 @@ footer {
   min-height: 70vh !important;
 }
 .pwa_prompt{
-  height: 150px;
+  height: 250px;
   margin-left: 50%;
   transform: translateX(-50%);
   top: 74px;
   opacity: 70%;
+}
+.tkp_pwa_icon{
+  width: 100px;
+  height: 80px;
+}
+.close_btn_prompt{
+  width: 35px;
+  height: 35px;
 }
 /* thenkyou page */
 

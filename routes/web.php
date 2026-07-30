@@ -28,12 +28,13 @@ Route::get('/invoice/{id}',[jenarate_pdf::class, 'invoice_pdf']);
 
 Route::view('/offline', 'offline');
 
-Route::livewire('/post/{slug}', 'pages::single-post')->name('single.post');
-Route::livewire('/blogs', 'pages::blogs')->name('blogs');
-Route::livewire('/tag', 'pages::admin.tags')->name('tags');
+
 
 // shop
-require __DIR__.'/shop/basic.php';
+require __DIR__.'/shop/index.php';
+
+// blog
+require __DIR__.'/blog/index.php';
 
 Route::get('/user', function () {
     return view('users.user');
