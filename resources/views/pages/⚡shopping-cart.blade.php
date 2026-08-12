@@ -120,7 +120,8 @@ new class extends Component
         return service_country_state::where('status','1')->where('service_country_id',$this->country)->get();
     }
 
-    public function procide_to_checkout(){
+    public function procide_to_checkout($browserId = null){
+        session()->put('browserId_',$browserId);
         $valid_check = Validator::make(
             [
                 'country' => $this->country,
@@ -425,7 +426,7 @@ new class extends Component
                             </div>
         
                             <div class=" d-flex justify-content-between kodchasan-medium fs-18 ">
-                                <button wire:loading.attr="disabled" wire:click='procide_to_checkout'
+                                <button wire:loading.attr="disabled" wire:click="procide_to_checkout(`${userUId}`)"
                                     class="btn kodchasan-bold fs-18 border border-1 border-success primary-bg secondary-color mt-2">
                                     <span wire:loading.remove>
                                         Proceed

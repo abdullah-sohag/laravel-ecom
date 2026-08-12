@@ -33,12 +33,15 @@ route::middleware(['auth','verified','can:admin'])->prefix('/admin')->group(func
     
     Route::livewire('/orders', 'pages::admin.ecom.orde_list')->name('orders');
     Route::livewire('/orders-details/{uid}', 'pages::admin.ecom.orde_details')->name('orders.details');
+
+    Route::livewire('/notification-sent', 'pages::admin.ecom.notification')->name('notify');
     
     route::middleware(['password.confirm','can:superAdmin'])->group(function(){
         Route::livewire('/mail-configure', 'pages::admin.site_option.mail_settings')->name('admin.mailconfigure');
         Route::livewire('/google-auth', 'pages::admin.site_option.google_auth')->name('google.auth');
         Route::livewire('/ssl_commerce', 'pages::admin.site_option.sslcomerce')->name('sslc');
         Route::livewire('/mailchimp', 'pages::admin.site_option.mailchimp')->name('mailchimp');
+        Route::livewire('/onesignal-setup', 'pages::admin.site_option.onesignal')->name('onesignal');
     });
     
 

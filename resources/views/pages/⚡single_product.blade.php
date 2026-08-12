@@ -23,6 +23,7 @@ new class extends Component
     
     public $displayPhoto;
     public $sales_price;
+    public $video;
     public $regular_price;
     public $selected_p_attr = [];
     public $product_sku_id = '';
@@ -120,6 +121,7 @@ new class extends Component
             }
             $this->regular_price = $product_attr?->regular_price;
             $this->sales_price = $product_attr?->sales_price;
+            $this->video = $product_attr?->video;
             $this->available = $product_attr?->quantity;
             
             $hasCart = ShoppingCart::search(function($cartItem,$rowId){return $cartItem->id == $this->product_sku_id;});
@@ -133,6 +135,7 @@ new class extends Component
             $this->product_sku = '';
             $this->regular_price = '00.0';
             $this->sales_price = '00.0';
+            $this->video = '';
             $this->available = null;
             $this->shoppingCart ='';
            }
@@ -205,6 +208,7 @@ new class extends Component
             }
             $this->regular_price = $F_sku?->regular_price;
             $this->sales_price = $F_sku?->sales_price;
+            $this->video = $F_sku?->video;
             $this->available = $F_sku?->quantity;
 
             $hasCart = ShoppingCart::search(function($cartItem,$rowId){return $cartItem->id == $this->product_sku_id;});
@@ -224,6 +228,7 @@ new class extends Component
             }
             $this->regular_price = $selectedSku?->regular_price;
             $this->sales_price = $selectedSku?->sales_price;
+            $this->video = $selectedSku?->video;
             $this->available = $selectedSku?->quantity;
 
             $hasCart = ShoppingCart::search(function($cartItem,$rowId){return $cartItem->id == $this->product_sku_id;});
@@ -296,8 +301,8 @@ new class extends Component
         </script>    
     @endpush
 
-    <!--  product details -->
-    <section class=" py-2">
+    <!--  product details section -->
+    <section class=" py-2 position-relative">
         <div class="container">
             <div class="row">
                 <!-- product img -->
@@ -349,77 +354,77 @@ new class extends Component
                 <!-- product img -->
     
                 @push('scripts')
-                <script>
+                    <script>
 
-                    const swiper_gellary = new Swiper('#swiper_product_img', {
-                    slidesPerView: 3,
-                    spaceBetween: 4,
-                    speed: 600,
-                    centerInsufficientSlides: true,
-                    normalizeSlideIndex: false,
-                    loop: true,
-                    navigation: {
-                        nextEl: "#product_img_swiper_button_next",
-                        prevEl: "#product_img_swiper_button_prev"
-                    },
-                    pagination: {
-                        el: "#product_img_swiper_pagination",
-                        clickable: true
-                    },
-                    autoplay: {
-                        delay: 2800,
-                        pauseOnMouseEnter: true
-                    },
-                    
-                });
-
-
-
-                    const img = document.querySelector("#img");
-                    
-                    const preview = document.querySelector("#preview");
-                    
-                    let x, y;                    
-    
-                  img.addEventListener("mouseover", (e) => {
-                      x = img.clientWidth / 100;
-                      y = img.clientHeight / 100;
-                      let el;
-                      
-                      el = e.srcElement.currentSrc;
-                      
-                      preview.style.backgroundImage = `url('${el}')`;
-                      preview.style.visibility = `visible`;
-                      
-                  });
-    
-                  img.addEventListener("mousemove", (e) => {
-                    preview.style.width = `${img.clientWidth}px`;
-                    preview.style.height = `${img.clientHeight}px`;
-                    preview.style.backgroundSize = `${e.target.clientWidth * x}px ${e.target.clientHeight * y}px`;
-                    preview.style.backgroundPosition = `-${e.offsetX * x - 10}px -${e.offsetY * y - 10}px`;
-                  });
-    
-                  img.addEventListener("mouseout", (e) => {
-                    preview.style.visibility = `hidden`;
-                    preview.style.backgroundImage = `none`;
-                  });
-    
-                  
-
-                  document.addEventListener('livewire:navigated',()=>{
-                      
-                    })
-
-    
-                  let clickedImg = document.querySelectorAll(".product_img_holde");
-                  clickedImg.forEach((e) => {
-                    e.children[0].addEventListener("click", (f) => {
-                      document.querySelector("#displayImg").src = f.target.src;
+                        const swiper_gellary = new Swiper('#swiper_product_img', {
+                        slidesPerView: 3,
+                        spaceBetween: 4,
+                        speed: 600,
+                        centerInsufficientSlides: true,
+                        normalizeSlideIndex: false,
+                        loop: true,
+                        navigation: {
+                            nextEl: "#product_img_swiper_button_next",
+                            prevEl: "#product_img_swiper_button_prev"
+                        },
+                        pagination: {
+                            el: "#product_img_swiper_pagination",
+                            clickable: true
+                        },
+                        autoplay: {
+                            delay: 2800,
+                            pauseOnMouseEnter: true
+                        },
+                        
                     });
-                  });
 
-                </script>
+
+
+                        const img = document.querySelector("#img");
+                        
+                        const preview = document.querySelector("#preview");
+                        
+                        let x, y;                    
+        
+                    img.addEventListener("mouseover", (e) => {
+                        x = img.clientWidth / 100;
+                        y = img.clientHeight / 100;
+                        let el;
+                        
+                        el = e.srcElement.currentSrc;
+                        
+                        preview.style.backgroundImage = `url('${el}')`;
+                        preview.style.visibility = `visible`;
+                        
+                    });
+        
+                    img.addEventListener("mousemove", (e) => {
+                        preview.style.width = `${img.clientWidth}px`;
+                        preview.style.height = `${img.clientHeight}px`;
+                        preview.style.backgroundSize = `${e.target.clientWidth * x}px ${e.target.clientHeight * y}px`;
+                        preview.style.backgroundPosition = `-${e.offsetX * x - 10}px -${e.offsetY * y - 10}px`;
+                    });
+        
+                    img.addEventListener("mouseout", (e) => {
+                        preview.style.visibility = `hidden`;
+                        preview.style.backgroundImage = `none`;
+                    });
+        
+                    
+
+                    document.addEventListener('livewire:navigated',()=>{
+                        
+                        })
+
+        
+                    let clickedImg = document.querySelectorAll(".product_img_holde");
+                    clickedImg.forEach((e) => {
+                        e.children[0].addEventListener("click", (f) => {
+                        document.querySelector("#displayImg").src = f.target.src;
+                        });
+                    });
+
+                    </script>
                 @endpush
                 
                 <!-- pridct details -->
@@ -469,6 +474,29 @@ new class extends Component
                                         {{$product?->brand?->brand}}
                                     </td>
                                 </tr>
+                                @if ($this->video)
+                                    <tr>
+                                        <td>  <button onclick="playVideo()" id="video_btn" data-src="https://www.youtube.com/embed/{{$this->video}}?autoplay=1&mute=1" class="btn p-0 d-inline-block vp_btn"> <img class=" img-full" src="/img/icon/play-button.png" alt=""> </button> </td>
+                                    </tr>
+                                    @push('scripts')
+                                        <script>
+                                            const video_btn = document.querySelector('#video_btn');
+                                            const video_popup = document.querySelector('#video_popup');
+                                            const product_vedio = document.querySelector('#product_vedio');
+                                            const play_src = video_btn.dataset.src;
+                                            
+                                            function playVideo(){
+                                                video_popup.classList.remove('d-none')
+                                                product_vedio.src = play_src;
+                                            }
+
+                                            function closeVideo(){
+                                                video_popup.classList.add('d-none')
+                                                product_vedio.src = ''
+                                            }
+                                        </script>
+                                    @endpush
+                                @endif
                                 <tr>
                                     <th class="primary-color kodchasan-bold fs-18">
                                         Product Code :
@@ -758,11 +786,24 @@ new class extends Component
                     </div>
     
                 </div>
-                <!-- pridct details -->
+                <!-- -/ pridct details -->
             </div>
         </div>
+        <!-- pop up -->
+        <div id="video_popup" class=" position-absolute w-100 video-popup d-none">
+            <div class=" center-flex"><button class="btn btn_hide_video d-inline-block p-0" onclick="closeVideo()"><img class=" img-full" src="/img/icon/hiden.png" alt="hide"></button></div>
+            <div class=" w-100 h-100 d-flex justify-content-center">
+                <iframe id="product_vedio" class="iframe_video" width="100%" height="100%" src="" title="YouTube video player"
+                    frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowfullscreen>
+                </iframe>
+            </div>
+        </div>
+        <!-- -/ pop up -->
     </section>
-    <!-- -/ product details -->
+    <!-- -/ product details section -->
+
+    
     
     
     <!-- product discription -->

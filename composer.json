@@ -13,6 +13,7 @@
         "barryvdh/laravel-dompdf": "*",
         "cviebrock/eloquent-sluggable": "*",
         "drewm/mailchimp-api": "*",
+        "guzzlehttp/guzzle": "*",
         "laravel/fortify": "*",
         "laravel/framework": "^12.0",
         "laravel/socialite": "*",

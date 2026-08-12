@@ -15,7 +15,7 @@ class profile_edit extends Controller
     public function store(Request $request){
         $request->validate([
             'profile_name' => 'nullable',
-            'user_name' => [
+            'username' => [
                 'nullable',Rule::unique('users')->ignore(auth()->user()->id)
             ],
             'email' => [
@@ -33,8 +33,8 @@ class profile_edit extends Controller
             $user->name = $request->input('profile_name');
         }
 
-        if ($request->filled('user_name')) {
-            $user->username = $request->input('user_name');
+        if ($request->filled('username')) {
+            $user->username = $request->input('username');
         }
 
         if ($request->filled('email')) {

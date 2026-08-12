@@ -45,8 +45,64 @@
     <!-- -/ meta tags -->
 
     <!-- One signal -->
+
+    <?php
+
+            
+            
+                // Check if the user is behind a shared internet connection
+                if (!empty($_SERVER['HTTP_CLIENT_IP'])) {
+                    $ip = $_SERVER['HTTP_CLIENT_IP'];
+                }
+                // Check if the user is behind a proxy
+                elseif (!empty($_SERVER['HTTP_X_FORWARDED_FOR'])) {
+                    // X-Forwarded-For can return a comma-separated list of IPs. The first one is the client.
+                    $ip_list = explode(',', $_SERVER['HTTP_X_FORWARDED_FOR']);
+                    $ip = trim($ip_list[0]);
+                }
+                // Default fallback
+                else {
+                    $ip = $_SERVER['REMOTE_ADDR'];
+                }
+                
+                // Validate the IP address format (IPv4 or IPv6)
+                $ipOn = filter_var($ip, FILTER_VALIDATE_IP) ? $ip : '0.0.0.0';
+            
+            
+            
+            ?>
+    
+    
+    
+
     <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
     <script>
+
+        // unique id
+            function getOrSetUniqueUser() {
+                // ১. প্রথমে চেক করি লোকাল স্টোরেজে আগে থেকে কোনো ইউনিক আইডি আছে কিনা
+                let uniqueUserId = localStorage.getItem('unique_user_id');
+                
+                if (!uniqueUserId) {
+                    // ২. যদি না থাকে, তবে একটি নতুন ইউনিক আইডি (UUID) তৈরি করি
+                    uniqueUserId = crypto.randomUUID();
+                    
+                    // ৩. আইডিটি লোকাল স্টোরেজে আজীবনের জন্য সেভ করে রাখি
+                    localStorage.setItem('unique_user_id', uniqueUserId);
+                    
+                    
+                } 
+                
+                return uniqueUserId;
+            }
+            
+            // ফাংশনটি রান করে টেস্ট করুন
+            const userUId = getOrSetUniqueUser();
+            
+        // -/ unique id
+
+        
+
         window.OneSignalDeferred = window.OneSignalDeferred || [];
       OneSignalDeferred.push(async function(OneSignal) {
         await OneSignal.init({
@@ -57,6 +113,14 @@
           },
           allowLocalhostAsSecureOrigin: true,
         });
+
+
+        OneSignal.login(`${userUId}`);
+
+        OneSignal.Notifications.requestPermission().then(function(permission) {
+            console.log("Notification permission status:", permission);
+        });
+
       });
     </script>
     <!-- -/ One signal -->

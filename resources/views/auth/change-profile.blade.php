@@ -5,7 +5,7 @@
 @section('content')
 
 <main>
-    <section class=" container">
+    <section class=" container mt-4 profile_edit">
         <div class=" row">
             <div class=" col">
                 <form action="{{route('update.profile')}}" method="POST" enctype="multipart/form-data">
@@ -21,8 +21,8 @@
 
                     <div class="form-group">
                         <label class=" kodchasan-regular fs-18">User Name</label>
-                        <input type="text" class="form-control" name="user_name" value="{{old('user_name')}}" placeholder="{{auth()->user()->username}}">
-                        @error('user_name')
+                        <input type="text" class="form-control" name="username" value="{{old('username')}}" placeholder="{{auth()->user()->username}}">
+                        @error('username')
                         <p class=" text-danger fs-16 kodchasan-bold"> {{$message}} </p>
                         @enderror
                     </div>
@@ -50,6 +50,8 @@
                         <p class=" text-danger fs-16 kodchasan-bold"> {{$message}} </p>
                         @enderror
                     </div>
+
+                    <br>
 
                     <div class="form-group">
                         <input type="submit" value="Update">

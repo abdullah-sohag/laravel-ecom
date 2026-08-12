@@ -38,7 +38,8 @@ new class extends Component
                 ['product','Product','admin'],
                 ['on.sale','On Sale','editor'],
                 ['coupon.set','Coupon','editor'],
-                ['service.area','Servce Area','editor']
+                ['service.area','Servce Area','editor'],
+                ['notify','Notification','editor'],
                 ]
             ]
          ]"
@@ -56,7 +57,7 @@ new class extends Component
                         ['slider.baner','Baner','editor'],
                         ['promotion.baner','Promotions','editor'],
                         ['footer.gallery','Footer Images','editor'],
-                        ['footer.contact','Footer Contacts','editor']
+                        ['footer.contact','Footer Contacts','editor'],
                         ]
                     ],
                 [
@@ -66,7 +67,8 @@ new class extends Component
                         ['admin.mailconfigure','Mail','superAdmin'],
                         ['google.auth','Google Auth','superAdmin'],
                         ['sslc','SSL','superAdmin'],
-                        ['mailchimp','Mailchimp','superAdmin']
+                        ['mailchimp','Mailchimp','superAdmin'],
+                        ['onesignal','Onesignal','superAdmin'],
                         ]
                 ]
          ]" 
@@ -83,7 +85,7 @@ new class extends Component
                 'options'=>[ 
                     ['post.category','Category','editor'],
                     ['tags','Tag','editor'],
-                    ['post.list','Posts','editor']
+                    ['post.list','Posts','editor'],
                     ]
             ] 
          ]" 

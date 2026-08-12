@@ -31,11 +31,34 @@ new class extends Component
     public $billing_name, $billing_mail, $billing_phone, $billing_address, $billing_zip, $billing_country, $billing_state, $billing_city;
     public $shippingMethod,$cartAmontFree,$shippingWeightClass,$unitChargeShipping,$shippingCharge;
     public $mode;
+    public $userIp;
 
     public $ssl_name, $ssl_email, $ssl_phone, $ssl_amount;
 
     public function shippingAddressChange(){
         return redirect()->route('shopping.cart');
+    }
+
+    public function getUserIPOrer() {
+        // Check if the user is behind a shared internet connection
+        if (!empty($_SERVER['HTTP_CLIENT_IP'])) {
+            $ip = $_SERVER['HTTP_CLIENT_IP'];
+        }
+        // Check if the user is behind a proxy
+        elseif (!empty($_SERVER['HTTP_X_FORWARDED_FOR'])) {
+            // X-Forwarded-For can return a comma-separated list of IPs. The first one is the client.
+            $ip_list = explode(',', $_SERVER['HTTP_X_FORWARDED_FOR']);
+            $ip = trim($ip_list[0]);
+        }
+        // Default fallback
+        else {
+            $ip = $_SERVER['REMOTE_ADDR'];
+        }
+        
+        // Validate the IP address format (IPv4 or IPv6)
+        // return filter_var($ip, FILTER_VALIDATE_IP) ? $ip : '0.0.0.0';
+
+        $this->userIp = filter_var($ip, FILTER_VALIDATE_IP) ? $ip : '0.0.0.0';
     }
 
     
@@ -76,7 +99,9 @@ new class extends Component
                 if (auth()->user()) {
                     $order->user_id = auth()->user()->id;
                 }
-                $order->user_ip = Request::ip();
+                // $order->user_ip = Request::ip();
+                $order->user_ip = $this->userIp;
+                $order->browser_uid = session()->get('browserId_');
                 $order->subtotal = ShoppingCart::instance('default')->subtotal();
                 $order->discount = $this->discount;
                 $order->tax = ShoppingCart::instance('default')->tax();
@@ -225,7 +250,9 @@ new class extends Component
             $order->user_id = auth()->user()->id;
         }
 
-        $order->user_ip = Request::ip();
+        // $order->user_ip = Request::ip();
+        $order->user_ip = $this->userIp;
+        $order->browser_uid = session()->get('browserId_');
         $order->subtotal = ShoppingCart::instance('default')->subtotal();
         $order->discount = $this->discount;
         $order->tax = ShoppingCart::instance('default')->tax();
@@ -331,6 +358,8 @@ new class extends Component
     
 
     public function mount(){
+
+        $this->getUserIPOrer();
 
         if (!session()->has('shippingAddress_') || ShoppingCart::instance('default')->count()<1) {
             return redirect()->route('shopping.cart');

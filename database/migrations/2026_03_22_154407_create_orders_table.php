@@ -16,6 +16,7 @@ return new class extends Migration
             $table->string('uuid')->unique();
             $table->bigInteger('user_id')->unsigned()->nullable();
             $table->string('user_ip')->nullable();
+            $table->string('browser_uid')->nullable();
             $table->decimal('subtotal');
             $table->decimal('discount')->default(0);
             $table->decimal('tax');

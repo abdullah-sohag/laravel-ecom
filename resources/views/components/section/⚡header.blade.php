@@ -331,14 +331,15 @@ new class extends Component
 
                     <div class=" position-absolute navigat_menu border border-1 border-primary secondary-bg p-1">
 
+                        <a class="un-link d-inline-block primary-color fs-18 shadow my-1" href="{{route('admin')}}" >Dashboard</a>
+                        <a class="un-link d-inline-block primary-color fs-18 shadow my-1 btn" href="{{route('user.order')}}">Orders</a>
+                        <a class="un-link d-inline-block primary-color fs-18 shadow my-1 btn" href="{{route('change.profile')}}">profile</a>
                         <form class=" shadow my-1" action="{{route('logout')}}" method="POST">
                             @csrf
                             <button class="btn p-0 primary-color fs-18" type="submit">
                                 Log out
                             </button>
                         </form>
-                        <a class="un-link d-inline-block primary-color fs-18 shadow my-1" href="{{route('admin')}}" >Dashboard</a>
-                        <a class="un-link d-inline-block primary-color fs-18 shadow my-1 btn" href="{{route('user.order')}}">Orders</a>
                     </div>
                     @endguest
                 </div>

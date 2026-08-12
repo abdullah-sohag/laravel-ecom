@@ -633,6 +633,35 @@ hr.h-line:not([size]) {
 }
 /* -/ section 10 */
 
+/* video pop up */
+.video-popup{
+  z-index: 10;
+  top: 0;
+  bottom: 0;
+}
+.iframe_video{
+  max-width: 560px !important;
+  max-height: 315px !important;
+}
+.btn_hide_video{
+  height: 50px;
+  width: 80px;
+}
+.vp_btn{
+  width: 50px;
+  height: 50px;
+}
+/* -/ video pop up */
+
+/* profile_edit */
+  .profile_edit{
+    background-image: url('/img/fingerprint.png');
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: contain;
+  }
+/* -/  profile_edit */
+
 /* -/ main */
 
 /* footer */

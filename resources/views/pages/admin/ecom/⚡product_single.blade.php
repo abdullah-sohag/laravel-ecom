@@ -48,6 +48,8 @@ class extends Component
     public $quantity = '';
     #[Validate('image|max:1024')]
     public $img = '';
+    #[Validate('nullable',onUpdate:true)]
+    public $video = '';
 
     
 
@@ -58,6 +60,7 @@ class extends Component
         $this->product_weight='';
         $this->quantity='';
         $this->img='';
+        $this->video='';
         $this->skuUpdateImg = '';
         $this->skuUpdateId = '';
         $this->skuUpdate = false;
@@ -81,6 +84,7 @@ class extends Component
         $newSku->weight = $this->product_weight;
         $newSku->quantity = $this->quantity;
         $newSku->product_id = $this->product->id;
+        $newSku->video = $this->video;
         if ($this->img) {
             $imgName = 'Sku-'.time().'-'.$this->img->getClientOriginalName();
             $imgPath = $this->img->storeAs('images',$imgName);
@@ -107,14 +111,15 @@ class extends Component
         $this->product_weight=$sku->weight;
         $this->quantity=$sku->quantity;
         $this->skuUpdateImg=$sku->img;
+        $this->video=$sku->video;
         $this->skuPopup = true;
         $this->skuUpdate = true;
     }
 
     public function sku_validate($id){
         $validated = Validator::make(
-            ['SKU'=>$this->SKU,'regular_price'=>$this->regular_price,'sales_price'=>$this->sales_price,'weight'=>$this->product_weight,'quantity'=>$this->quantity,'img'=>$this->img,],
-            ['SKU'=>['required',Rule::unique('skus')->ignore($id)],'regular_price'=>'required','sales_price'=>'required','weight'=>'numeric','quantity'=>'required','img'=>'image|max:1024',],
+            ['SKU'=>$this->SKU,'regular_price'=>$this->regular_price,'sales_price'=>$this->sales_price,'weight'=>$this->product_weight,'quantity'=>$this->quantity,'img'=>$this->img, 'video'=>$this->video,],
+            ['SKU'=>['required',Rule::unique('skus')->ignore($id)],'regular_price'=>'required','sales_price'=>'required','weight'=>'numeric','quantity'=>'required','img'=>'image|max:1024', 'video'=>'nullable'],
         )->validate();
     }
 
@@ -126,6 +131,7 @@ class extends Component
         $upSku->sales_price = $this->sales_price;
         $upSku->weight = $this->product_weight;
         $upSku->quantity = $this->quantity;
+        $upSku->video = $this->video;
 
         if ($this->img) {
             if ($upSku->img && Storage::exists("/images/".$upSku->img)) {
@@ -469,7 +475,7 @@ class extends Component
                             @error('SKU')
                             <p class=" text-danger fs-16 kodchasan-bold"> {{$message}} </p>
                             @enderror
-                        </div>
+                        </div>                        
 
                         <div class="form-group">
                             <label class=" kodchasan-regular fs-18">Product Regular Price</label>
@@ -539,6 +545,16 @@ class extends Component
                         </div>
 
                         <div class="form-group">
+                            <label class=" kodchasan-regular fs-18">Product video url</label>
+                            <input type="text" class="form-control" wire:model.live.blur='video' placeholder="Product video url">
+                            @error('video')
+                            <p class=" text-danger fs-16 kodchasan-bold"> {{$message}} </p>
+                            @enderror
+                        </div>
+
+                        <br>
+
+                        <div class="form-group">
                             <button
                              @if ($this->skuUpdate)
                                  wire:click='skuupdate'
@@ -565,6 +581,7 @@ class extends Component
                         <th scope="col">Weight (kg)</th>
                         <th scope="col">Quantity</th>
                         <th scope="col">Img</th>
+                        <th scope="col">video</th>
                         <th scope="col">Action</th>
                     </tr>
                 </thead>
@@ -586,6 +603,7 @@ class extends Component
                                 @endif
                             </div>
                         </td>
+                        <td><a href="https://www.youtube.com/watch?v={{$item->video}}" target="_blank" rel="noopener noreferrer">show</a></td>
                         <td class=" primary-color">
                             <button wire:click="skuEdit('{{$item->id}}')">Edit</button>
                             <button wire:click="skuDelete('{{$item->id}}')" wire:confirm='Are you sure you want to delete this Product SKU?'>Delete</button>
