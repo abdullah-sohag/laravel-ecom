@@ -640,8 +640,9 @@ hr.h-line:not([size]) {
   bottom: 0;
 }
 .iframe_video{
-  max-width: 560px !important;
-  max-height: 315px !important;
+  /* max-width: 800px !important;
+  max-height: 650px !important;
+  margin-top: 50% !important; */
 }
 .btn_hide_video{
   height: 50px;

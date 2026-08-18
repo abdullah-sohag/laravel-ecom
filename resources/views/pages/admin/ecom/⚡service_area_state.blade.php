@@ -18,7 +18,7 @@ class extends Component
     use WithPagination, WithoutUrlPagination;
     protected $paginationTheme = 'bootstrap';
 
-    public $country_name,$service_country_id,$update_id,$state,$status,$cod;
+    public $country_name,$service_country_id,$update_id,$state,$status,$cod,$payShipping;
 
     #[Url(history: true)]
     public $search = '';
@@ -29,6 +29,7 @@ class extends Component
             'status',
             'cod',
             'update_id',
+            'payShipping',
         ]);
     }
 
@@ -38,10 +39,12 @@ class extends Component
                 'state'=>$this->state,
                 'status'=>$this->status,
                 'cod'=>$this->cod,
+                'payShipping'=>$this->payShipping,
                 ],[
                 'state'=>'required|unique:service_country_states',
                 'status'=>'required',
-                'cod'=>'required'
+                'cod'=>'required',
+                'payShipping'=>'required',
                 ]
             );
 
@@ -50,6 +53,7 @@ class extends Component
         $newState->state = $this->state;
         $newState->status = $this->status;
         $newState->cod = $this->cod;
+        $newState->payShipping = $this->payShipping;
         $newState->service_country_id = $this->service_country_id;
         $newState->save();
 
@@ -62,6 +66,7 @@ class extends Component
         $edit_state = service_country_state::where('id',$id)->first();
         $this->state = $edit_state->state;
         $this->cod = $edit_state->cod;
+        $this->payShipping = $edit_state->payShipping;
         $this->status = $edit_state->status;
         
     }
@@ -71,11 +76,13 @@ class extends Component
             [
                 'state'=>$this->state,
                 'status'=>$this->status,
-                'cod'=>$this->status,
+                'cod'=>$this->cod,
+                'payShipping'=>$this->payShipping,
             ],[
                 'state'=>['required',Rule::unique('service_country_states')->ignore($this->update_id)],
                 'status'=>'required',
-                'cod'=>'required'
+                'cod'=>'required',
+                'payShipping'=>'required',
             ]
         );
         $valid_check->validate();
@@ -85,6 +92,7 @@ class extends Component
         $update_state->state = $this->state;
         $update_state->status = $this->status;
         $update_state->cod = $this->cod;
+        $update_state->payShipping = $this->payShipping;
         $update_state->update();
         $this->refresh();
         $this->dispatch("swal.msg", title: 'Success', message: "State has been updated successfully", icon: 'sucess');
@@ -159,6 +167,18 @@ class extends Component
                         </div>
 
 
+                        <div>
+                            <select class="w-100 p-2 fs-16 kodchasan-regular" wire:model.live='payShipping'>
+                                <option>payShipping</option>
+                                <option value="1">Enable</option>
+                                <option value="0">Disable</option>
+                            </select>
+                            @error('payShipping')
+                            <p class=" text-danger fs-16 kodchasan-bold"> {{$message}} </p>
+                            @enderror
+                        </div>
+
+
                         @if ($this->update_id)
                         <button wire:click='update' class="btn btn-primary">Update</button>
                         @else
@@ -182,6 +202,7 @@ class extends Component
                         <th>State Name</th>
                         <th>Status</th>
                         <th>COD</th>
+                        <th>payShipping</th>
                         <th>Add Shippings</th>
                         <th>Action</th>
                     </tr>
@@ -204,6 +225,14 @@ class extends Component
                         </td>
                         <td>
                             @if ($item->cod)
+                            <span>Active</span>
+                            @else
+                            <span>Deactive</span>
+                            @endif
+                        </td>
+
+                        <td>
+                            @if ($item->payShipping)
                             <span>Active</span>
                             @else
                             <span>Deactive</span>

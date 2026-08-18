@@ -431,9 +431,34 @@ new class extends Component
                 <div class="col-md-7">
                     <div>
                         <div>
-                            <h2 class="h1 kodchasan-bold text-uppercase primary-color">
-                                {{$product->name}}
-                            </h2>
+                            <div class=" d-flex align-items-center gap-3">
+                                <h2 class="h1 kodchasan-bold text-uppercase primary-color">
+                                    {{$product->name}}
+                                </h2>
+                                @if ($this->video)
+                                    <div>
+                                        <button onclick="playVideo()" id="video_btn" data-src="https://www.youtube.com/embed/{{$this->video}}?autoplay=1&mute=1" class="btn p-0 d-inline-block vp_btn"> <img class=" img-full" src="/img/icon/play-button.png" alt=""> </button>
+                                        @push('scripts')
+                                            <script>
+                                                const video_btn = document.querySelector('#video_btn');
+                                                const video_popup = document.querySelector('#video_popup');
+                                                const product_vedio = document.querySelector('#product_vedio');
+                                                const play_src = video_btn.dataset.src;
+                                                
+                                                function playVideo(){
+                                                    video_popup.classList.remove('d-none')
+                                                    product_vedio.src = play_src;
+                                                }
+
+                                                function closeVideo(){
+                                                    video_popup.classList.add('d-none')
+                                                    product_vedio.src = ''
+                                                }
+                                            </script>
+                                        @endpush
+                                    </div>
+                                @endif
+                            </div>
                             @if ($this->avgRaging())                                
                                 <div>
                                     <div class=" d-flex">
@@ -474,29 +499,7 @@ new class extends Component
                                         {{$product?->brand?->brand}}
                                     </td>
                                 </tr>
-                                @if ($this->video)
-                                    <tr>
-                                        <td>  <button onclick="playVideo()" id="video_btn" data-src="https://www.youtube.com/embed/{{$this->video}}?autoplay=1&mute=1" class="btn p-0 d-inline-block vp_btn"> <img class=" img-full" src="/img/icon/play-button.png" alt=""> </button> </td>
-                                    </tr>
-                                    @push('scripts')
-                                        <script>
-                                            const video_btn = document.querySelector('#video_btn');
-                                            const video_popup = document.querySelector('#video_popup');
-                                            const product_vedio = document.querySelector('#product_vedio');
-                                            const play_src = video_btn.dataset.src;
-                                            
-                                            function playVideo(){
-                                                video_popup.classList.remove('d-none')
-                                                product_vedio.src = play_src;
-                                            }
-
-                                            function closeVideo(){
-                                                video_popup.classList.add('d-none')
-                                                product_vedio.src = ''
-                                            }
-                                        </script>
-                                    @endpush
-                                @endif
+                                
                                 <tr>
                                     <th class="primary-color kodchasan-bold fs-18">
                                         Product Code :
@@ -790,7 +793,7 @@ new class extends Component
             </div>
         </div>
         <!-- pop up -->
-        <div id="video_popup" class=" position-absolute w-100 video-popup d-none">
+        <div id="video_popup" class="w-100 video-popup d-none position-fixed">
             <div class=" center-flex"><button class="btn btn_hide_video d-inline-block p-0" onclick="closeVideo()"><img class=" img-full" src="/img/icon/hiden.png" alt="hide"></button></div>
             <div class=" w-100 h-100 d-flex justify-content-center">
                 <iframe id="product_vedio" class="iframe_video" width="100%" height="100%" src="" title="YouTube video player"

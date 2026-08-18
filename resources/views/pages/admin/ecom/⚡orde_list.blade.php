@@ -26,7 +26,9 @@ class extends Component
         ->when($this->search,function($q){
             $q->where('uuid','like','%'.$this->search.'%');        
         })
-        ->with('shipping')->paginate(6);
+        ->with('shipping')
+        ->with('transaction')
+        ->paginate(6);
     }
 
     public function updatePending($uid){
@@ -83,6 +85,7 @@ class extends Component
                     <th scope="col">Order Details</th>
                     <th scope="col">Shipping Address</th>
                     <th scope="col">Billing Address</th>
+                    <th scope="col">Mode</th>
                     <th scope="col">Status</th>
                     <th scope="col">Order Date</th>
                     <th scope="col">Action</th>
@@ -141,6 +144,9 @@ class extends Component
                                     <b>UserName:</b> <span>{{$item?->user?->username}}</span><br>
 
                                 </div>
+                            </td>
+                            <td>
+                                {{$item->transaction->mode}}
                             </td>
                             <td>{{$item->status}}</td>
                             <td>{{$item->created_at}}</td>

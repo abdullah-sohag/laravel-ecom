@@ -98,6 +98,8 @@
             
             // ফাংশনটি রান করে টেস্ট করুন
             const userUId = getOrSetUniqueUser();
+
+            
             
         // -/ unique id
 
@@ -109,7 +111,7 @@
           appId: "{{ env('ONESIGNAL_APP_ID') }}",
           safari_web_id: "{{ env('ONESIGNAL_SAFARI_WEB_ID') }}",
           notifyButton: {
-            enable: true,
+            enable: false,
           },
           allowLocalhostAsSecureOrigin: true,
         });
@@ -122,6 +124,24 @@
         });
 
       });
+
+      
+      async function getData() {
+          let uuidB = localStorage.getItem('unique_user_id');
+            if (uuidB) {
+                try {
+                    let path = "{{route('uniqueUser')}}";
+                    const response = await fetch(`${path}/${uuidB}`);
+                } catch (error) {
+                    console.error('Fetch error:', error);
+                }
+            }
+        }
+
+        getData();
+
+      
+      
     </script>
     <!-- -/ One signal -->
 

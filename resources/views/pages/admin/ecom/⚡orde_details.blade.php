@@ -338,8 +338,13 @@ class extends Component
             </div>
 
             <div class=" card-body">
+                
                 @if ($order->transaction->mode == 'cod')
                     Cash on Dalivery
+                @elseif($order->transaction->mode == 'cod_pd')
+                    cash on Dalivery paid by dalivery charge
+                @elseif($order->transaction->mode == 'ssl')
+                    paid with ssl
                 @endif
             </div>
 

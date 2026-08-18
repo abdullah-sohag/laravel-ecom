@@ -16,7 +16,7 @@ return new class extends Migration
             $table->string('uuid')->unique();
             $table->bigInteger('user_id')->unsigned()->nullable();
             $table->bigInteger('order_id')->unsigned();
-            $table->enum('mode',['cod','ssl','paypal','binance']);
+            $table->enum('mode',['cod','ssl','paypal','binance','cod_pd']);
             $table->enum('status',['pending','approved','declined','refunded','fail'])->default('pending');
             $table->string('id_transaction')->nullable();
             $table->string('val_id')->nullable();

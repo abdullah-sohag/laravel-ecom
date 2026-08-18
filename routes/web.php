@@ -3,6 +3,7 @@
 use App\Http\Controllers\ControleFile;
 use App\Http\Controllers\jenarate_pdf;
 use App\Http\Controllers\PaymentController;
+use App\Http\Controllers\uniqueUid;
 use Illuminate\Support\Facades\Route;
 
 
@@ -14,6 +15,8 @@ Route::prefix('/assets')->group(function(){
         Route::get('/{e?}','iageReturn')->name('img');
     });
 });
+
+Route::get('unique-user/{id?}',[uniqueUid::class, 'getuid'])->name('uniqueUser');
 
 
 // payment

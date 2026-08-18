@@ -15,6 +15,7 @@ return new class extends Migration
             $table->id();
             $table->string('state');
             $table->boolean('status')->default(true);
+            $table->boolean('payShipping')->default(true);
             $table->boolean('cod')->default(true);
             $table->bigInteger('service_country_id')->unsigned();
             $table->timestamps();
