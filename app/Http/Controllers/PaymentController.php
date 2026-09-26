@@ -41,14 +41,12 @@ class PaymentController extends Controller
                 
         
         $order = order::where('id',$tranId)->with('orderItems')->first();
-        
+        $difrentShip = shipping_address::where('order_id',$order->id)->first();
         $data=[
-            'name'=>$order->name,
-            'subtotal'=>$order->subtotal,
-            'discount'=>$order->discount,
-            'tax'=>$order->tax,
-            'total'=>$order->total,
+            'order'=>$order,
             'item'=>$order->orderItems,
+            'mode'=>$transaction->mode,
+            'difrentShip'=>$difrentShip,
             ];
             $sub='Order Invoice form Nandhonik';
             

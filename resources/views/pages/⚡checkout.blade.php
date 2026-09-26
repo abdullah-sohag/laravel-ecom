@@ -35,6 +35,24 @@ new class extends Component
 
     public $ssl_name, $ssl_email, $ssl_phone, $ssl_amount;
 
+    public function mailInvoice($order=[],$item,$mod,$too,$difrentShip=[],$sub='Order Invoice form Nandhonik'){
+        
+        $data=[
+                'order'=>$order,
+                'item'=>$item,
+                'mode'=>$mod,
+                'difrentShip'=>$difrentShip,
+                ];
+                
+                
+                try {      
+                    Mail::to($too)->send(new confirm_order($data,$sub));
+                                  
+                } catch (Throwable $e) {
+                    Log::error('Mail send problem: ' . $e->getMessage());
+                }
+    }
+
     public function shippingAddressChange(){
         return redirect()->route('shopping.cart');
     }
@@ -67,10 +85,14 @@ new class extends Component
 
         if ($this->mode) {
         
-            if (!$this->state_cod && $this->mode == 'cod' && $this->payShipping) {
+            if (!$this->state_cod && $this->mode == 'cod') {
                 Log::alert('payment method select');
                 $this->dispatch("swal.alete", title: 'Warning', message: "something is worng", icon: 'error');
-            }else{
+            }elseif ($this->payShipping) {
+                Log::alert('payment method select');
+                $this->dispatch("swal.alete", title: 'Warning', message: "something is worng", icon: 'error');
+            }
+            else{
 
                 $valid_check_biling = Validator::make(
                     [
@@ -124,6 +146,7 @@ new class extends Component
                     $order->is_shipping_different = true;
 
                     $to=[$this->billing_mail];
+                    $nameM = $this->billing_name;
                 } else {
                     $order->name = $this->shipping_name;
                     $order->phone = $this->shipping_contactNo;
@@ -136,6 +159,7 @@ new class extends Component
                     $order->is_shipping_different = false;
 
                     $to=[$this->shipping_email];
+                    $nameM = $this->shipping_name;
                 }        
                 $order->status = 'pending';
 
@@ -150,7 +174,9 @@ new class extends Component
                     $orderItem->qty = $item->qty;
                     $orderItem->save();
                 }
-    
+                
+                    $shipping_address = [];
+                
                 if ($this->isBillingAddress) {
                     $shipping_address = new shipping_address();
     
@@ -180,25 +206,13 @@ new class extends Component
                 $transaction->save();
 
                 
+                $this->mailInvoice($order,ShoppingCart::instance('default')->content(),$transaction->mode,$to,$shipping_address);
                 
-                $data=[
-                'name'=>$this->billing_name,
-                'subtotal'=>$order->subtotal,
-                'discount'=>$order->discount,
-                'tax'=>$order->tax,
-                'total'=>$order->total,
-                'item'=>ShoppingCart::instance('default')->content(),
-                ];
-                $sub='Order Invoice form Nandhonik';
                 
                 ShoppingCart::instance('default')->destroy();
                 session()->forget('shippingAddress_');
                 session()->forget('coupon_');
-                try {                    
-                    Mail::to($to)->send(new confirm_order($data,$sub));
-                } catch (Throwable $e) {
-                    Log::error('Mail send problem: ' . $e->getMessage());
-                }
+                
                 return redirect()->route('thenkyou');
             }
 
@@ -271,7 +285,10 @@ new class extends Component
             $order->zip = $this->billing_zip;
             $order->state = $this->billing_state;
             $order->country = $this->billing_country;
-            $order->is_shipping_different = true;            
+            $order->is_shipping_different = true;
+            
+            $to=[$this->billing_mail];
+            $nameM = $this->billing_name;
             
         }else {
             $order->name = $this->shipping_name;
@@ -283,6 +300,10 @@ new class extends Component
             $order->state = $this->shipping_state;
             $order->country = $this->shipping_country;
             $order->is_shipping_different = false;
+
+            $to=[$this->shipping_email];
+            $nameM = $this->shipping_name;
+
         }
         $order->status = 'pending';
         $order->save();
@@ -348,6 +369,7 @@ new class extends Component
         
         if ($responseData['status'] == 'SUCCESS') {
             // dd($responseData);
+            // $this->mailInvoice($nameM,$order->subtotal,$order->discount,$order->tax,$order->total,ShoppingCart::instance('default')->content(),$to);
             return redirect($responseData['GatewayPageURL']);
         } else {
             return back()->with('error', $responseData['failed_reason'] ?? 'Payment failed');
@@ -781,17 +803,19 @@ new class extends Component
                                     
                                     @if ($state_cod)  
                                         
-                                        @if ($this->shippingCharge > 0 && $this->payShipping)
-                                            <div class=" kodchasan-bold fs-16">
-                                                <input wire:model.live='mode' type="radio" name="payment_method" value="cod_pd">
-                                                <label>Cash on Delivery By confirm delivery cost</label>
-                                            </div>
-                                        @else
-                                            <div class=" kodchasan-bold fs-16">
-                                                <input wire:model.live='mode' type="radio" name="payment_method" value="cod">
-                                                <label>Cash on Delivery </label>
-                                            </div>
-                                        @endif
+                                        <div wire:show='!isBillingAddress'>
+                                            @if ($this->shippingCharge > 0 && $this->payShipping)
+                                                <div class=" kodchasan-bold fs-16">
+                                                    <input wire:model.live='mode' type="radio" name="payment_method" value="cod_pd">
+                                                    <label>Cash on Delivery By confirm delivery cost</label>
+                                                </div>
+                                            @else
+                                                <div class=" kodchasan-bold fs-16">
+                                                    <input wire:model.live='mode' type="radio" name="payment_method" value="cod">
+                                                    <label>Cash on Delivery </label>
+                                                </div>
+                                            @endif
+                                        </div>
                                     
                                         
                                     @endif
@@ -815,21 +839,23 @@ new class extends Component
 
                                         </div>
 
-                                        @if ($this->shippingCharge > 0 && $this->payShipping)
-                                            <div class=" pt-2" wire:show="mode == 'cod_pd'">
-                                                <button wire:click='checkOutPd' class="btn btn-primary" wire:loading.attr="disabled">
-                                                    <span wire:loading.remove>Pay & Check Out</span>
-                                                    <span wire:loading>...</span>
-                                                </button>
-                                            </div>
-                                        @else
-                                            <div class=" pt-2" wire:show="mode == 'cod'">
-                                                <button wire:click='checkOut' class="btn btn-primary" wire:loading.attr="disabled">
-                                                    <span wire:loading.remove>Check Out</span>
-                                                    <span wire:loading>...</span>
-                                                </button>
-                                            </div>
-                                        @endif
+                                        <div wire:show='!isBillingAddress'>
+                                            @if ($this->shippingCharge > 0 && $this->payShipping)
+                                                <div class=" pt-2" wire:show="mode == 'cod_pd'">
+                                                    <button wire:click='checkOutPd' class="btn btn-primary" wire:loading.attr="disabled">
+                                                        <span wire:loading.remove>Pay & Check Out</span>
+                                                        <span wire:loading>...</span>
+                                                    </button>
+                                                </div>
+                                            @else
+                                                <div class=" pt-2" wire:show="mode == 'cod'">
+                                                    <button wire:click='checkOut' class="btn btn-primary" wire:loading.attr="disabled">
+                                                        <span wire:loading.remove>Check Out</span>
+                                                        <span wire:loading>...</span>
+                                                    </button>
+                                                </div>
+                                            @endif
+                                        </div>
                                                                         
                                         
 
