@@ -86,7 +86,7 @@ new class extends Component
                             <td>Product Sku</td>
                             <td>Price</td>
                             <td>Qty</td>
-                            <td>action</td>
+                            
                         </tr>
                     </thead>
                     <tbody>
@@ -271,6 +271,9 @@ new class extends Component
                 @endif
             </div>
         
+            <div class=" card-footer">
+                <a href="{{route('order-invoice',$uid)}}">PDF</a>
+            </div>
             
         
         </div>

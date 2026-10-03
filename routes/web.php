@@ -26,7 +26,7 @@ Route::match(['GET', 'POST'], '/payment/cancel', [PaymentController::class, 'can
 Route::post('/payment/ipn', [PaymentController::class, 'ipn'])->name('payment.ipn');
 
 // pdf
-Route::get('/invoice/{id}',[jenarate_pdf::class, 'invoice_pdf']);
+Route::get('/invoice/{id}',[jenarate_pdf::class, 'invoice_pdf'])->name('order-invoice');
 
 
 Route::view('/offline', 'offline');
