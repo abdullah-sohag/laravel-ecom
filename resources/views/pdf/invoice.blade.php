@@ -27,7 +27,7 @@
                     <tr>
                         <td>#</td>
                         <td>Product Name</td>
-                        {{-- <td>Product Image</td> --}}
+                        <td>Product Image</td>
                         <td>Product Sku</td>
                         <td>Price</td>
                         <td>Qty</td>
@@ -39,20 +39,28 @@
                     <tr wire:key="{{$item->id}}">
                         <td>{{$loop->index+1}}</td>
                         <td>{{$item->product->name}}</td>
-                        {{-- <td>
-                            <div class="product-img">
-                                <img class="img-full" src="data:image/png;base64,{{ base64_encode(file_get_contents(route('img',$item->product?->img))) }}"
-                                    alt="{{$item->product->name}}">
+                        <td>
+
+                            @php
+                            $path = public_path('/img/404.png');
+                            $type = pathinfo($path, PATHINFO_EXTENSION);
+                            $data_img = file_get_contents($path);
+                            $base64 = 'data:image/' . $type . ';base64,' . base64_encode($data_img);
+                            @endphp
+                            <div>
+                                <img src="{{ $base64 }}" alt="Logo" style="width: 150px;">
                             </div>
-                        </td> --}}
+
+                            
+                        </td>
                         <td>{{$item->sku->SKU}}</td>
                         <td>{{$item->price}}</td>
                         <td>{{$item->qty}}</td>
-                        <td>
+                        {{-- <td>
                             @if ($data->status == 'delivered')
                             <a href="{{route('product.review',[$item->product_id,$item->id])}}">Review</a>
                             @endif
-                        </td>
+                        </td> --}}
                     </tr>
                     @endforeach
                 </tbody>
@@ -64,10 +72,10 @@
                 <b>Order Summery</b>
                 <div>
                     <strong>Subtotal : </strong> <span>{{$data->subtotal}}</span><br>
-                    <strong>Discount : </strong> <span>{{$data->discount}}</span><br>
-                    <strong>Tax : </strong> <span>{{$data->tax}}</span><br>
-                    <strong>Shipping cost : </strong> <span>{{$data->shipping_cost}}</span><br>
-                    <strong>Totla : </strong> <span>{{$data->total}}</span><br>
+                    <strong>Discount : </strong> <span>{{$data?->discount}}</span><br>
+                    <strong>Tax : </strong> <span>{{$data?->tax}}</span><br>
+                    <strong>Shipping cost : </strong> <span>{{$data?->shipping_cost}}</span><br>
+                    <strong>Totla : </strong> <span>{{$data?->total}}</span><br>
                 </div>
             </div>
         </div>

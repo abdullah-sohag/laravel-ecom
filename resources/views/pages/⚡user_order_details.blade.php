@@ -272,7 +272,7 @@ new class extends Component
             </div>
         
             <div class=" card-footer">
-                <a href="{{route('order-invoice',$uid)}}">PDF</a>
+                <a href="{{route('order-invoice',$uid)}}" target="_blank" >PDF</a>
             </div>
             
         
