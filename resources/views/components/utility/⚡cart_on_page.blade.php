@@ -53,13 +53,11 @@ new class extends Component
                 <!-- product items -->
                 <div class=" secondary-bg">
 
-
-
                     @forelse ($this->cartItems() as $item)
                     <div class=" d-flex align-items-center gap-1 my-1">
                         <div class="on_cart_img">
-                            {{-- <img class=" img-full" src="{{asset('storage/'.$item->options->img)}}" alt=""> --}}
-                            <img class=" img-full" src="{{ asset($item->options->img)}}" alt="">
+                            <img class=" img-full" src="{{asset('storage/'.$item->options->img)}}" alt="">
+                            {{-- <img class=" img-full" src="{{ asset($item->options->img)}}" alt=""> --}}
                         </div>
                         <div>
                             <p class="m-0 p-0 kodchasan-regular primary-color">{{$item->name}}</p>

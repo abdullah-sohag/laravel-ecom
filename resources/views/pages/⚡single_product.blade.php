@@ -713,10 +713,12 @@ new class extends Component
                             </div>
     
                             @if (count($this->get_sku)==1 || $this->shoppingCart)
-                            <div class="my-3">
-                                <button wire:click='orderBtn' class="btn primary-bg secondary-color kodchasan-bold fs-16 px-4">
-                                    Buy Now
-                                </button>
+                                @if ($this->available != null && $this->available > 0)                                    
+                                    <div class="my-3">
+                                        <button wire:click='orderBtn' class="btn primary-bg secondary-color kodchasan-bold fs-16 px-4">
+                                        Buy Now
+                                    </button>
+                                @endif
                             </div>
                             @endif
 
@@ -798,7 +800,7 @@ new class extends Component
         </div>
         <!-- pop up -->
         <div id="video_popup" class="w-100 video-popup d-none position-fixed">
-            <div class=" center-flex"><button class="btn btn_hide_video d-inline-block p-0" onclick="closeVideo()"><img class=" img-full" src="/img/icon/hiden.png" alt="hide"></button></div>
+            <div class=" center-flex bg-warning"><button class="btn btn_hide_video d-inline-block p-0" onclick="closeVideo()"><img class=" img-full" src="/img/icon/hiden.png" alt="hide"></button></div>
             <div class=" w-100 h-100 d-flex justify-content-center">
                 <iframe id="product_vedio" class="iframe_video" width="100%" height="100%" src="" title="YouTube video player"
                     frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"

@@ -297,7 +297,7 @@ new class extends Component
                     href="{{route('product.details',$product->slug)}}">shop
                     now</a>
             
-                @if ($product->product2sku && count($product->product2sku)==1)
+                @if ($product->product2sku && count($product->product2sku)==1 && !$this->isOnCart)
                     <button class="btn btn-outline-success" wire:click="order_Btn">Buy Now</button>
                 @endif
             </div>

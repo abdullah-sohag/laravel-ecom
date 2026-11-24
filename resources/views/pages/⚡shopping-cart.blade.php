@@ -325,8 +325,8 @@ new class extends Component
 
         
                             <div
-                                class=" d-flex justify-content-between align-items-center kodchasan-medium fs-18 border-bottom border-1 border-info gap-3 pb-1">
-                                <span>Shipping / Dalivery Address</span>
+                                class="d-flex flex-column align-items-center kodchasan-medium fs-18 border-bottom border-1 border-info gap-3 pb-1">
+                                <div class=" mt-3"><b>Shipping / Dalivery Address</b></div>
         
                                 <div class=" d-flex flex-column gap-1">
                                     <p>Chose address</p>
