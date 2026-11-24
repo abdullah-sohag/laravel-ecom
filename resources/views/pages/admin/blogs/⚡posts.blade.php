@@ -16,8 +16,13 @@ class extends Component
     protected $paginationTheme = 'bootstrap';
 
     public function delete_post($uid){
-        post::where('uuid',$uid)->delete();
-        $this->dispatch("swal.msg", title: 'Success', message: "Post has been delete successfuly", icon: 'sucess');
+        if ($post = post::where('uuid',$uid)->first()) {
+            if ($post->photo && Storage::disk('public')->exists($post->photo)) {
+                Storage::disk('public')->delete($post->photo);
+            }
+            $post->delete();
+            $this->dispatch("swal.msg", title: 'Success', message: "Post has been delete successfuly", icon: 'sucess');
+        }
     }
     
     public function posts(){
@@ -53,7 +58,7 @@ class extends Component
                 <div class="col-md-4 col-lg-4">
                     <div class="card-body m-auto">
                         <div class="card-img blog_card_img overflow-hidden position-relative">
-                            <img class="img-full" src="{{route('img',$item->photo)}}" alt="">
+                            <img class="img-full" src="{{asset('storage/'.$item->photo)}}" alt="">
             
                             <div class="blog_card_meta position-absolute secondary-bg primary-color p-2 kodchasan-regular">
                                 <span class="fw-bold fs-18">{{$item->postcategory?->name}}</span>

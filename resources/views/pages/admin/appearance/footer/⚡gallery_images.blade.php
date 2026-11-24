@@ -59,9 +59,11 @@ class extends Component
         $footerImg = new footer_images();
         $footerImg->url = $this->url;
         if ($this->img) {
-            $imgName = 'FooterImg-'.time().'-'.$this->img->getClientOriginalName();
-            $imgPath = $this->img->storeAs('images',$imgName);
-            $footerImg->img = $imgName;
+            // $imgName = 'FooterImg-'.time().'-'.$this->img->getClientOriginalName();
+            // $imgPath = $this->img->storeAs('images',$imgName);
+            // $footerImg->img = $imgName;
+            $imgPath = $this->img->store('images','public');
+            $footerImg->img = $imgPath;
         }
         $footerImg->save();
 
@@ -98,12 +100,19 @@ class extends Component
 
         $update_fImg->url = $this->url;
         if ($this->img) {
-            if ($update_fImg->img && Storage::exists("/images/".$update_fImg->img)) {
-                unlink(base_path("storage/app/private/images/".$update_fImg->img));
+            // if ($update_fImg->img && Storage::exists("/images/".$update_fImg->img)) {
+            //     unlink(base_path("storage/app/private/images/".$update_fImg->img));
+            // }
+            // $imgNameU = 'FooterImg-'.time().'-'.$this->img->getClientOriginalName();
+            // $imgPath = $this->img->storeAs('images',$imgNameU);
+            // $update_fImg->img = $imgNameU;
+
+            if ($update_fImg->img && Storage::disk('public')->exists($update_fImg->img)) {
+                Storage::disk('public')->delete($update_fImg->img);
+                
             }
-            $imgNameU = 'FooterImg-'.time().'-'.$this->img->getClientOriginalName();
-            $imgPath = $this->img->storeAs('images',$imgNameU);
-            $update_fImg->img = $imgNameU;
+            $img_path = $this->img->store('images','public');
+            $update_fImg->img = $img_path;
         }
 
         $update_fImg->update();
@@ -117,9 +126,15 @@ class extends Component
 
     public function deleteFooterImage($id){
         if ($footerImg = footer_images::where('id',$id)->first()) {
-            if ($footerImg->img && Storage::exists("/images/".$footerImg->img)) {
-                unlink(base_path("storage/app/private/images/".$footerImg->img));
+            // if ($footerImg->img && Storage::exists("/images/".$footerImg->img)) {
+            //     unlink(base_path("storage/app/private/images/".$footerImg->img));
+            // }
+
+            if ($footerImg->img && Storage::disk('public')->exists($footerImg->img)) {
+                Storage::disk('public')->delete($footerImg->img);
+            
             }
+
             $footerImg->delete();
             $this->dispatch("swal.msg", title: 'Success', message: "footer Image has been Deleted successfuly", icon: 'sucess');
         }
@@ -195,7 +210,8 @@ class extends Component
                                         @endif
                         
                                     @else
-                                    <img class="up_img" src="{{route('img',$update_footer_img)}}">
+                                    {{-- <img class="up_img" src="{{route('img',$update_footer_img)}}"> --}}
+                                    <img class="up_img" src="{{ asset('storage/'.$update_footer_img) }}">
                                     @endif
                                 </div>
                         
@@ -245,7 +261,8 @@ class extends Component
                         <td class=" primary-color"> 
                             <div class="list_product_img">
                                 @if ($item->img)
-                                    <img class=" img-full" src="{{route('img',$item->img)}}" alt="">
+                                    {{-- <img class=" img-full" src="{{route('img',$item->img)}}" alt=""> --}}
+                                    <img class=" img-full" src="{{ asset('storage/'.$item->img) }}" alt="">
                                 @endif
                             </div>
                         </td>

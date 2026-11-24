@@ -161,7 +161,7 @@ new class extends Component
                     <div class="row g-2">
                         @foreach ($images as $item)                            
                             <div class="col-4">
-                                <a class=" un-link d-inline-block" href="{{$item->url}}"><img class="img-fluid bg-light p-1" src="{{route('img',$item->img)}}" alt="" /></a>
+                                <a class=" un-link d-inline-block" href="{{$item->url}}"><img class="img-fluid bg-light p-1" src="{{asset('storage/'.$item->img)}}" alt="" /></a>
                             </div>
                         @endforeach
 

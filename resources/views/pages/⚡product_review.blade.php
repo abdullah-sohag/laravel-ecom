@@ -120,7 +120,7 @@ new class extends Component
 
         <div class=" d-flex gap-1 align-items-center">
             <div class="product-img">
-                <img class="img-full" src="{{route('img',$this->product()?->img)}}" alt="{{$this->product()->name}}">
+                <img class="img-full" src="{{asset('storage/'.$this->product()?->img)}}" alt="{{$this->product()->name}}">
             </div>
             <div class=" h4">{{$this->product()->name}}</div>
         </div>

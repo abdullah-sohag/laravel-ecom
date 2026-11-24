@@ -28,7 +28,7 @@ new class extends Component
                     @foreach ($this->slide_baner as $item)
                     <div class="swiper-slide center-flex">
                         <a href="{{$item->url}}" class="brand_carosel d-block un-link w-100 h-100">
-                            <img class="img-full" src="{{route('img',$item->img)}}" alt="{{$item->img}}" />
+                            <img class="img-full" src="{{asset('storage/'.$item->img)}}" alt="{{$item->img}}" />
                         </a>
                     </div>
                     @endforeach

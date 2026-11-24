@@ -43,7 +43,7 @@
                     <div class=" center-flex flex-column">
                         <div class=" card-img w-25 h-25">
                             @if (auth()->user()->image)
-                                <img class="img-full rounded-circle" src="{{route('img',auth()->user()->image)}}" alt="">
+                                <img class="img-full rounded-circle" src="{{asset('storage/'.auth()->user()->image)}}" alt="">
                             @else
                                 <img class="img-full rounded-circle" src="/img/undraw_profile.svg" alt="">
                             @endif

@@ -557,14 +557,18 @@ new class extends Component
                     $cartWeight = ShoppingCart::instance('default')->weight();
                     $i = 0;
                     $coutinueLoop = true;
+                    $loopNumber = ($this->shippingWeightClass->count()-1);
                     do {
                         
                         if ($cartWeight <= $this->shippingWeightClass[$i]->weight) {
                             $this->shippingCharge = number_format($this->shippingWeightClass[$i]->charge,2);
                             $coutinueLoop = false;
+                        }else {
+                            $this->shippingCharge = number_format($this->shippingWeightClass[$loopNumber]->charge,2);
                         }
+                        
                         $i++;
-                    } while ($i <= $this->shippingWeightClass->count() && $coutinueLoop);
+                    } while ($i <= $loopNumber && $coutinueLoop);
                 }
             }elseif ($shippingMethod?->cart_amount > 0 && ShoppingCart::instance('default')->subtotal() >= $shippingMethod->cart_amount) {
                 //free shipping condition on order amount
@@ -625,7 +629,7 @@ new class extends Component
                             <div class=" d-flex gap-2 justify-content-between shadow mb-1 p-1 rounded">
                                 <div class=" d-flex gap-1">
                                     <div class="checkout_product_img">
-                                        <img class=" img-full" src="{{route('img',$item->options->img)}}" alt="">
+                                        <img class=" img-full" src="{{asset('storage/'.$item->options->img)}}" alt="">
                                     </div>
                                     <div>
                                         <a class=" un-link kodchasan-bold fs-14 primary-color" href="{{route('product.details',$item->options->slug.'/'.$item->options->sku)}}">{{$item->name}}</a>

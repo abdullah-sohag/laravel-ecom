@@ -86,9 +86,11 @@ class extends Component
         $newSku->product_id = $this->product->id;
         $newSku->video = $this->video;
         if ($this->img) {
-            $imgName = 'Sku-'.time().'-'.$this->img->getClientOriginalName();
-            $imgPath = $this->img->storeAs('images',$imgName);
-            $newSku->img = $imgName;            
+            // $imgName = 'Sku-'.time().'-'.$this->img->getClientOriginalName();
+            // $imgPath = $this->img->storeAs('images',$imgName);
+            // $newSku->img = $imgName;
+            $imgPath = $this->img->store('images','public');
+            $newSku->img = $imgPath;
         } 
         $newSku->save(); 
 
@@ -134,12 +136,20 @@ class extends Component
         $upSku->video = $this->video;
 
         if ($this->img) {
-            if ($upSku->img && Storage::exists("/images/".$upSku->img)) {
-            unlink(base_path("storage/app/private/images/".$upSku->img));
-            }
-        $imgNameU = 'Sku-'.time().'-'.$this->img->getClientOriginalName();
-        $imgPath = $this->img->storeAs('images',$imgNameU);
-        $upSku->img = $imgNameU;
+        //     if ($upSku->img && Storage::exists("/images/".$upSku->img)) {
+        //     unlink(base_path("storage/app/private/images/".$upSku->img));
+        //     }
+        // $imgNameU = 'Sku-'.time().'-'.$this->img->getClientOriginalName();
+        // $imgPath = $this->img->storeAs('images',$imgNameU);
+        // $upSku->img = $imgNameU;
+
+        if ($upSku->img && Storage::disk('public')->exists($upSku->img)) {
+            Storage::disk('public')->delete($upSku->img);
+        }
+        
+        $img_path = $this->img->store('images','public');
+
+        $upSku->img = $img_path;
         }
 
         $upSku->update();
@@ -152,8 +162,11 @@ class extends Component
 
     public function skuDelete($id){
         if ($sku = SKU::where('id',$id)->first()) {
-            if ($sku->img && Storage::exists("/images/".$sku->img)) {
-            unlink(base_path("storage/app/private/images/".$sku->img));
+            // if ($sku->img && Storage::exists("/images/".$sku->img)) {
+            // unlink(base_path("storage/app/private/images/".$sku->img));
+            // }
+            if ($sku->img && Storage::disk('public')->exists($sku->img)) {
+                Storage::disk('public')->delete($sku->img);
             }
             $sku->delete();
             $this->dispatch("swal.msg", title: 'Success', message: "Sku is has been Delete successfully", icon: 'sucess');
@@ -352,11 +365,13 @@ class extends Component
     public function gelary_img_add(){
         $this->gelary_validate();
         if ($this->gelary_img) {
-            $imgName = 'Gelary-'.time().'-'.$this->gelary_img->getClientOriginalName();
-            $imgPath = $this->gelary_img->storeAs('images',$imgName);
+            // $imgName = 'Gelary-'.time().'-'.$this->gelary_img->getClientOriginalName();
+            // $imgPath = $this->gelary_img->storeAs('images',$imgName);
+
+            $imgPath = $this->gelary_img->store('images','public');
 
             Product_photos::create([
-                'photo'=>$imgName,
+                'photo'=>$imgPath,
                 'product_id'=>$this->product->id
             ]);
             $this->dispatch("swal.msg", title: 'Success', message: "Photo Add successfuly", icon: 'sucess');
@@ -367,8 +382,12 @@ class extends Component
 
     public function gelaryImgDelete($id){
         if ($photo = Product_photos::where('id',$id)->first()) {
-            if ($photo->img && Storage::exists("/images/".$photo->img)) {
-                unlink(base_path("storage/app/private/images/".$photo->img));
+            // if ($photo->img && Storage::exists("/images/".$photo->img)) {
+            //     unlink(base_path("storage/app/private/images/".$photo->img));
+            // }
+            if ($photo->photo && Storage::disk('public')->exists($photo->photo)) {
+               
+                Storage::disk('public')->delete($photo->photo);
             }
         $photo->delete();
         $this->dispatch("swal.msg", title: 'Success', message: "Photo has been Delete successfully", icon: 'sucess');
@@ -531,7 +550,7 @@ class extends Component
                                         @endif
                                     
                                     @else
-                                    <img class="up_img" src="{{route('img',$skuUpdateImg)}}">
+                                    <img class="up_img" src="{{asset('storage/'.$skuUpdateImg)}}">
                                     @endif
                                 </div>
 
@@ -599,7 +618,7 @@ class extends Component
                         <td class=" primary-color"> 
                             <div class="list_product_img">
                                 @if ($item->img)
-                                <img class=" img-full" src="{{route('img',$item->img)}}" alt="">
+                                <img class=" img-full" src="{{asset('storage/'.$item->img)}}" alt="">
                                 @endif
                             </div>
                         </td>
@@ -846,7 +865,7 @@ class extends Component
                                         @endif
                                     
                                     @else
-                                    <img class="up_img" src="{{route('img',$skuUpdateImg)}}">
+                                    <img class="up_img" src="{{asset('storage/'.$skuUpdateImg)}}">
                                     @endif
                                 </div>
                         
@@ -889,7 +908,7 @@ class extends Component
                         <td class=" primary-color">
                             <div class="list_product_img">
                                 @if ($item->photo)
-                                <img class=" img-full" src="{{route('img',$item->photo)}}" alt="">
+                                <img class=" img-full" src="{{asset('storage/'.$item->photo)}}" alt="">
                                 @endif
                             </div>
                         </td>
@@ -923,7 +942,7 @@ class extends Component
                 <div class=" d-flex gap-1 mb-2 align-items-center">
                     <div class="review_avatar">
                         @if ($review?->user?->image)
-                        <img class="img-full rounded-circle" src="{{route('img',$review?->user?->image)}}" alt="">
+                        <img class="img-full rounded-circle" src="{{asset('storage/'.$review?->user?->image)}}" alt="">
                         @else
                         <img class="img-full rounded-circle" src="/img/undraw_profile.svg" alt="">
                         @endif

@@ -171,7 +171,7 @@ new class extends Component
                 <div class="card-body m-auto">
 
                     <div class="card-img blog_card_img overflow-hidden position-relative">
-                        <img class=" img-full" src="{{route('img',$post->photo)}}" alt="">
+                        <img class=" img-full" src="{{asset('storage/'.$post->photo)}}" alt="">
 
                         <div class="blog_card_meta position-absolute secondary-bg primary-color p-2 kodchasan-regular">
                             <span class=" fw-bold fs-19">{{$post->postcategory?->name}} </span>
@@ -218,7 +218,7 @@ new class extends Component
 
                                     <div class="abater review_avatar overflow-hidden rounded-circle">
                                         @if ($item->user?->image)                                            
-                                            <img class=" img-full" src="{{route('img',$item->user?->image)}}" alt="">
+                                            <img class=" img-full" src="{{asset('storage/'.$item->user?->image)}}" alt="">
                                         @else                                            
                                             <img class=" img-full" src="/img/undraw_profile.svg" alt="">
                                         @endif
@@ -245,7 +245,7 @@ new class extends Component
 
                                             <div class="abater review_avatar overflow-hidden rounded-circle">
                                                 @if ($replay->user?->image)
-                                                    <img class=" img-full" src="{{route('img',$replay->user?->image)}}" alt="">
+                                                    <img class=" img-full" src="{{asset('storage/'.$replay->user?->image)}}" alt="">
                                                 @else                                                    
                                                     <img class=" img-full" src="/img/undraw_profile.svg" alt="">
                                                 @endif
@@ -295,7 +295,7 @@ new class extends Component
                             <a href="{{route('single.post', $item->slug)}}" class=" d-flex a-link gap-3 my-1">
                     
                                 <div class="r-post-img">
-                                    <img src="{{route('img',$item->photo)}}" alt="" class=" img-full">
+                                    <img src="{{asset('storage/'.$item->photo)}}" alt="" class=" img-full">
                                 </div>
                     
                                 <div class="r-post-content">

@@ -149,7 +149,7 @@ new class extends Component
 
     <div class="product_card primary-color">
         <div class="card_img position-relative">
-            <img class="img-full" src="{{route('img',$product->img)}}" alt="{{$product->name}}" />
+            <img class="img-full" src="{{asset('storage/'.$product->img)}}" alt="{{$product->name}}" />
 
             @if (count($product->product2sku)==1)
             <span class="cart_icon d-inline-block pointer position-absolute">

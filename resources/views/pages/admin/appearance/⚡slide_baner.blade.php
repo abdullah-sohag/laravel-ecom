@@ -47,9 +47,11 @@ class extends Component
         $new_slide_baner = new slide_baner();
         $new_slide_baner->url = $this->url;
         if ($this->img) {
-            $imgName = 'Slider-'.time().'-'.$this->img->getClientOriginalName();
-            $imgPath = $this->img->storeAs('images',$imgName);
-            $new_slide_baner->img = $imgName;
+            // $imgName = 'Slider-'.time().'-'.$this->img->getClientOriginalName();
+            // $imgPath = $this->img->storeAs('images',$imgName);
+            // $new_slide_baner->img = $imgName;
+            $imgPath = $this->img->store('images','public');
+            $new_slide_baner->img = $imgPath;
             
         } 
         $new_slide_baner->save();
@@ -83,12 +85,18 @@ class extends Component
 
 
         if ($this->img) {
-            if ($slide->img && Storage::exists("/images/".$slide->img)) {
-                unlink(base_path("storage/app/private/images/".$slide->img));
+            // if ($slide->img && Storage::exists("/images/".$slide->img)) {
+            //     unlink(base_path("storage/app/private/images/".$slide->img));
+            // }
+            // $imgName = 'Slider-'.time().'-'.$this->img->getClientOriginalName();
+            // $imgPath = $this->img->storeAs('images',$imgName);
+            // $slide->img = $imgName;
+
+            if ($slide->img && Storage::disk('public')->exists($slide->img)) {
+                Storage::disk('public')->delete($slide->img);            
             }
-            $imgName = 'Slider-'.time().'-'.$this->img->getClientOriginalName();
-            $imgPath = $this->img->storeAs('images',$imgName);
-            $slide->img = $imgName;
+            $img_path = $this->img->store('images','public');
+            $slide->img = $img_path;
         }
         $slide->url =  $this->url;
         $slide->update();
@@ -100,9 +108,13 @@ class extends Component
 
     public function deleteSlide($id){
         if ($slide = slide_baner::where('id',$id)->first()) {
-            if ($slide->img && Storage::exists("/images/".$slide->img)) {
-                unlink(base_path("storage/app/private/images/".$slide->img));
+            // if ($slide->img && Storage::exists("/images/".$slide->img)) {
+            //     unlink(base_path("storage/app/private/images/".$slide->img));
+            // }
+            if ($slide->img && Storage::disk('public')->exists($slide->img)) {
+                Storage::disk('public')->delete($slide->img);
             }
+
         $slide->delete();
         $this->dispatch("swal.msg", title: 'Success', message: "Slide has been Deleted successfuly", icon: 'sucess');
         }
@@ -159,7 +171,7 @@ class extends Component
                                             <img class="up_img" src="{{$img?->temporaryUrl()}}">
                                             @endif
                                         @else
-                                            <img class="up_img" src="{{route('img',$update_slide_img)}}">
+                                            <img class="up_img" src="{{asset('storage/'.$update_slide_img)}}">
                                         @endif
                                     </div>
         
@@ -214,7 +226,7 @@ class extends Component
                     <td class=" primary-color">
                         <div class="list_product_img">
                             @if ($item->img)
-                            <img class=" img-full" src="{{route('img',$item->img)}}" alt="">
+                            <img class=" img-full" src="{{asset('storage/'.$item->img)}}" alt="">
                             @endif
                         </div>
                     </td>

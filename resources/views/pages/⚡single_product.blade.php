@@ -64,7 +64,7 @@ new class extends Component
    }
 
     public function quantity_plus(){
-        if ($this->available != null) {
+        if ($this->available != null && $this->available > 0) {
             
             if ($this->available <= $this->quantity) {
                 $this->quantity = $this->available;
@@ -75,7 +75,10 @@ new class extends Component
             if ($this->shoppingCart) {
                 ShoppingCart::update($this->shoppingCart,$this->quantity);
             }
-        }else {
+        } elseif ($this->available <= 0) {
+            $this->dispatch("swal.msg", title: '!', message: "this is not available", icon: 'warning');
+        }
+        else {
             $this->dispatch("swal.msg", title: '!', message: "Please select fetures and attributs", icon: 'error');
         }
         
@@ -197,6 +200,7 @@ new class extends Component
         $this->regular_price = $this->product->product2sku->max('regular_price');
 
         $sku = Sku::where('product_id',$this->product->id)->get();
+        
         $this->get_sku = $sku;
         if (count($sku) == 1) {
             $F_sku = $sku->first();
@@ -310,7 +314,7 @@ new class extends Component
                     <!-- display -->
                     <div class="display_contents position-md-relative">
                         <div class="img" id="img">
-                            <img id="displayImg" class="img-full" src="{{route('img',$displayPhoto)}}" alt="{{$displayPhoto}}" />
+                            <img id="displayImg" class="img-full" src="{{asset('storage/'.$displayPhoto)}}" alt="{{$displayPhoto}}" />
                         </div>
                         <div class="preview d-md-block" id="preview"></div>
                     </div>
@@ -330,7 +334,7 @@ new class extends Component
                                 @foreach ($product->product2photos as $item)
                                 <div wire:key='{{$item->id}}' class="swiper-slide center-flex">
                                     <div class="product_img_holde">
-                                        <img class="img-full pointer" src="{{route('img',$item->photo)}}" alt="{{$item->photo}}" />
+                                        <img class="img-full pointer" src="{{asset('storage/'.$item->photo)}}" alt="{{$item->photo}}" />
                                     </div>
                                 </div>
                                 @endforeach
@@ -837,7 +841,7 @@ new class extends Component
                                         <div class=" d-flex gap-1 mb-2 align-items-center">
                                             <div class="review_avatar">
                                                 @if ($review?->user?->image)
-                                                    <img class="img-full rounded-circle" src="{{route('img',$review?->user?->image)}}" alt="">
+                                                    <img class="img-full rounded-circle" src="{{asset('storage/'.$review?->user?->image)}}" alt="">
                                                 @else
                                                     <img class="img-full rounded-circle" src="/img/undraw_profile.svg" alt="">
                                                 @endif

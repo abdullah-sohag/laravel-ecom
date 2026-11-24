@@ -62,9 +62,11 @@ class extends Component
         }
 
         if ($this->image) {
-            $imgName = 'Blog-category-'.time().'-'.$this->image->getClientOriginalName();
-            $imgPath = $this->image->storeAs('images',$imgName);
-            $category->image = $imgName;
+            // $imgName = 'Blog-category-'.time().'-'.$this->image->getClientOriginalName();
+            // $imgPath = $this->image->storeAs('images',$imgName);
+            // $category->image = $imgName;
+            $imgPath = $this->image->store('images','public');
+            $category->image = $imgPath;
         
         }
         $category->save();
@@ -77,8 +79,11 @@ class extends Component
 
     public function delete($id){
         $category = postcategory::find($id);
-        if ($category->image && Storage::exists("/images/".$category->image)) {
-            unlink(base_path("storage/app/private/images/".$category->image));
+        // if ($category->image && Storage::exists("/images/".$category->image)) {
+        //     unlink(base_path("storage/app/private/images/".$category->image));
+        // }
+        if ($category->image && Storage::disk('public')->exists($category->image)) {
+            Storage::disk('public')->delete($category->image);
         }
         $category->delete();
         $this->dispatch("swal.msg", title: 'Success', message: "category has been Deleted successfuly", icon: 'sucess');
@@ -114,12 +119,17 @@ class extends Component
         $updateCategory->name = $this->name;
 
         if ($this->image) {
-        if ($updateCategory->image && Storage::exists("/images/".$updateCategory->image)) {
-            unlink(base_path("storage/app/private/images/".$updateCategory->image));
-        }
-            $imgNameU = 'Blog-category-'.time().'-'.$this->image->getClientOriginalName();
-            $imgPath = $this->image->storeAs('images',$imgNameU);
-            $updateCategory->image = $imgNameU;
+        // if ($updateCategory->image && Storage::exists("/images/".$updateCategory->image)) {
+        //     unlink(base_path("storage/app/private/images/".$updateCategory->image));
+        // }
+            // $imgNameU = 'Blog-category-'.time().'-'.$this->image->getClientOriginalName();
+            // $imgPath = $this->image->storeAs('images',$imgNameU);
+            // $updateCategory->image = $imgNameU;
+            if ($updateCategory->image && Storage::disk('public')->exists($updateCategory->image)) {
+                Storage::disk('public')->delete($updateCategory->image);
+            }
+            $img_path = $this->image->store('images','public');
+            $updateCategory->image = $img_path;
         }
         $updateCategory->update();
 
@@ -241,7 +251,7 @@ class extends Component
                                     @endif
                         
                                     @else
-                                    <img class="up_img" src="{{route('img',$update_category_img)}}">
+                                    <img class="up_img" src="{{asset('storage/'.$update_category_img)}}">
                                     @endif
                                 </div>
                         
@@ -288,7 +298,7 @@ class extends Component
                         <td class=" primary-color">
                             <div class="list_product_img">
                                 @if ($item->image)
-                                <img class=" img-full" src="{{route('img',$item->image)}}" alt="">
+                                <img class=" img-full" src="{{asset('storage/'.$item->image)}}" alt="">
                                 @endif
                             </div>
                         </td> 

@@ -50,13 +50,20 @@ class profile_edit extends Controller
 
         if (isset($request->profile_img)) {
             // dd('ok');
-            if( $user->image && Storage::exists("/images/".$user->image)){
-                unlink(base_path("storage/app/private/images/".$user->image));
-            }
+            // if( $user->image && Storage::exists("/images/".$user->image)){
+            //     unlink(base_path("storage/app/private/images/".$user->image));
+            // }
 
-            $image = 'profile-'.$user->username.'_'.time().'.'.$request->profile_img->extension();
-            $request->profile_img->storeAs('images',$image);
-            $user->image = $image;
+            // $image = 'profile-'.$user->username.'_'.time().'.'.$request->profile_img->extension();
+            // $request->profile_img->storeAs('images',$image);
+            // $user->image = $image;
+
+            if ($user->image && Storage::disk('public')->exists($user->image)) {
+                    Storage::disk('public')->delete($user->image);
+                }
+
+                $img_path = $request->file('profile_img')->store('images','public');
+            $user->image = $img_path;
         }
 
         $user->save();

@@ -107,9 +107,11 @@ class extends Component
         $newPost->title = $this->title;
 
         if ($this->photo) {
-            $imgName = 'post-thumb-'.time().'-'.$this->photo->getClientOriginalName();
-            $imgPath = $this->photo->storeAs('images',$imgName);
-            $newPost->photo = $imgName;        
+            // $imgName = 'post-thumb-'.time().'-'.$this->photo->getClientOriginalName();
+            // $imgPath = $this->photo->storeAs('images',$imgName);
+            // $newPost->photo = $imgName; 
+            $imgPath = $this->photo->store('images','public');       
+            $newPost->photo = $imgPath;        
         }
         $newPost->excerpt = $this->excerpt;
         $newPost->content = $this->content;
@@ -151,12 +153,19 @@ class extends Component
         $post->title = $this->title;
 
         if ($this->photo) {
-            if ($post->photo && Storage::exists("/images/".$post->photo)) {
-                unlink(base_path("storage/app/private/images/".$post->photo));
+            // if ($post->photo && Storage::exists("/images/".$post->photo)) {
+            //     unlink(base_path("storage/app/private/images/".$post->photo));
+            // }
+            // $imgNameU = 'post-thumb-'.time().'-'.$this->photo->getClientOriginalName();
+            // $imgPath = $this->photo->storeAs('images',$imgNameU);
+            // $post->photo = $imgNameU;
+
+            if ($post->photo && Storage::disk('public')->exists($post->photo)) {
+                Storage::disk('public')->delete($post->photo);
             }
-            $imgNameU = 'post-thumb-'.time().'-'.$this->photo->getClientOriginalName();
-            $imgPath = $this->photo->storeAs('images',$imgNameU);
-            $post->photo = $imgNameU;
+
+            $img_path = $this->photo->store('images','public');
+            $post->photo = $img_path;
         }
 
         $post->excerpt = $this->excerpt;
@@ -262,7 +271,7 @@ class extends Component
                             @endif
                 
                             @else
-                            <img class="up_img" src="{{route('img',$update_thumb_img)}}">
+                            <img class="up_img" src="{{asset('storage/'.$update_thumb_img)}}">
                             @endif
                         </div>
                 

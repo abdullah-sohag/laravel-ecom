@@ -219,7 +219,7 @@ new class extends Component
                     
                         <div class=" center-flex">
                             <div class="single_img_cart">
-                                <img class=" img-full" src="{{route('img',$item->options->img)}}" alt="{{$item->name}}">
+                                <img class=" img-full" src="{{asset('storage/'.$item->options->img)}}" alt="{{$item->name}}">
                             </div>
                         </div>
                     

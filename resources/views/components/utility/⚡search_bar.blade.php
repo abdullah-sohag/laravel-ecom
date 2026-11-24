@@ -50,7 +50,7 @@ new class extends Component
         @foreach ($this->result() as $item)
         <div wire:key="{{$item->id}}" class="single_result d-flex align-items-center gap-2 p-1 shadow">
             <div class="result_img">
-                <img src="{{route('img',$item->img)}}" alt="result" class="img-full" />
+                <img src="{{asset('storage/'.$item->img)}}" alt="result" class="img-full" />
             </div>
             <div class="result_head">
                 <a class="un-link text-dark kodchasan-medium fs-18"

@@ -149,7 +149,7 @@ class extends Component
                             <td>{{$item->product->name}}</td>
                             <td>
                                 <div class="product-img">
-                                    <img class="img-full" src="{{route('img',$item->product?->img)}}" alt="{{$item->product->name}}">
+                                    <img class="img-full" src="{{asset('storage/'.$item->product?->img)}}" alt="{{$item->product->name}}">
                                 </div>
                             </td>
                             <td>{{$item->sku->SKU}}</td>

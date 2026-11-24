@@ -42,12 +42,19 @@ new
             $this->update->name = $this->name;
 
             if ($this->image) {
-                if ($this->update->image && Storage::exists("/images/".$this->update->image)) {
-                    unlink(base_path("storage/app/private/images/".$this->update->image));
+                // if ($this->update->image && Storage::exists("/images/".$this->update->image)) {
+                //     unlink(base_path("storage/app/private/images/".$this->update->image));
+                // }
+                // $imgNameU = 'Category-'.time().'-'.$this->image->getClientOriginalName();
+                // $imgPath = $this->image->storeAs('images',$imgNameU);
+                // $this->update->image = $imgNameU;
+
+                if ($this->update->image && Storage::disk('public')->exists($this->update->image)) {
+                    Storage::disk('public')->delete($this->update->image);
                 }
-                $imgNameU = 'Category-'.time().'-'.$this->image->getClientOriginalName();
-                $imgPath = $this->image->storeAs('images',$imgNameU);
-                $this->update->image = $imgNameU;
+
+                $img_path = $this->image->store('images','public');
+                $this->update->image = $img_path;
             }
 
             $this->update->update();
@@ -57,20 +64,22 @@ new
             if ($this->parent_id) {
 
                 if ($this->image) {
-                    $imgName = 'Category-'.time().'-'.$this->image->getClientOriginalName();
-                    $imgPath = $this->image->storeAs('images',$imgName);
+                    // $imgName = 'Category-'.time().'-'.$this->image->getClientOriginalName();
+                    // $imgPath = $this->image->storeAs('images',$imgName);
+                    $imgPath = $this->image->store('images','public');
 
-                    Category::create(['name'=>$this->name,'parent_id'=> intval($this->parent_id),'image'=>$imgName]);
+                    Category::create(['name'=>$this->name,'parent_id'=> intval($this->parent_id),'image'=>$imgPath]);
                 } else {
                     Category::create(['name'=>$this->name,'parent_id'=> intval($this->parent_id)]);
                 }
                                 
             } else {
                 if ($this->image) {
-                    $imgName = 'Category-'.time().'-'.$this->image->getClientOriginalName();
-                    $imgPath = $this->image->storeAs('images',$imgName);
+                    // $imgName = 'Category-'.time().'-'.$this->image->getClientOriginalName();
+                    // $imgPath = $this->image->storeAs('images',$imgName);
+                    $imgPath = $this->image->store('images','public');
 
-                    Category::create(['name'=>$this->name,'image'=>$imgName]);
+                    Category::create(['name'=>$this->name,'image'=>$imgPath]);
                 } else {
                     Category::create($this->only(['name']));
                 }
@@ -87,8 +96,11 @@ new
     public function category_del($id){
         
         if ($item_category = Category::where('id',$id)->first()) {
-            if ($item_category->image && Storage::exists("/images/".$item_category->image)) {
-                unlink(base_path("storage/app/private/images/".$item_category->image));
+            // if ($item_category->image && Storage::exists("/images/".$item_category->image)) {
+            //     unlink(base_path("storage/app/private/images/".$item_category->image));
+            // }
+            if ($item_category->image && Storage::disk('public')->exists($item_category->image)) {
+                Storage::disk('public')->delete($item_category->image);
             }
             $item_category->delete();
         }
@@ -205,7 +217,7 @@ new
                                     @endif
                                 
                                 @else
-                                <img class="up_img" src="{{route('img',$up_img)}}">
+                                <img class="up_img" src="{{asset('storage/'.$up_img)}}">
                                 @endif
                             </div>
 
@@ -266,7 +278,7 @@ new
                                 <td>
                                     <div class="list_product_img">
                                         @if ($item->image)
-                                        <img class=" img-full" src="{{route('img',$item->image)}}" alt="">
+                                        <img class=" img-full" src="{{asset('storage/'.$item->image)}}" alt="">
                                         @endif
                                     </div>
                                 </td>

@@ -31,7 +31,7 @@ new class extends Component
             <div class="row">
                 @foreach ($category as $item)
                     <div class="col-6 col-sm-3 p-1">
-                        <a class="un-link d-block" href="{{route('category.product',$item->slug)}}"><img class="img-full" src="{{route('img',$item->image)}}"
+                        <a class="un-link d-block" href="{{route('category.product',$item->slug)}}"><img class="img-full" src="{{asset('storage/'.$item->image)}}"
                                 alt="{{$item->name}}" /></a>
                     </div>
                 @endforeach
@@ -48,7 +48,7 @@ new class extends Component
     <section class="py-2">
         <div class="container">
             <a href="" class="baner_img un-link d-block overflow-hidden">
-                <img class=" w-100 h-100" src="{{route('img',$promotion_baner->first()?->img)}}" alt="promotion" />
+                <img class=" w-100 h-100" src="{{asset('storage/'.$promotion_baner->first()?->img)}}" alt="promotion" />
             </a>
         </div>
     </section>

@@ -48,9 +48,12 @@ class extends Component
         $new_promotion_baner->url = $this->url;
 
         if ($this->img) {
-            $imgName = 'Promotion-'.time().'-'.$this->img->getClientOriginalName();
-            $imgPath = $this->img->storeAs('images',$imgName);
-            $new_promotion_baner->img = $imgName;
+            // $imgName = 'Promotion-'.time().'-'.$this->img->getClientOriginalName();
+            // $imgPath = $this->img->storeAs('images',$imgName);
+            // $new_promotion_baner->img = $imgName;
+
+            $imgPath = $this->img->store('images','public');
+            $new_promotion_baner->img = $imgPath;
 
         } 
         $new_promotion_baner->save();
@@ -84,12 +87,19 @@ class extends Component
 
 
         if ($this->img) {
-            if ($promotion->img && Storage::exists("/images/".$promotion->img)) {
-                unlink(base_path("storage/app/private/images/".$promotion->img));
+            // if ($promotion->img && Storage::exists("/images/".$promotion->img)) {
+            //     unlink(base_path("storage/app/private/images/".$promotion->img));
+            // }
+            // $imgName = 'Promotion-'.time().'-'.$this->img->getClientOriginalName();
+            // $imgPath = $this->img->storeAs('images',$imgName);
+            // $promotion->img = $imgName;
+
+            if ($promotion->img && Storage::disk('public')->exists($promotion->img)) {
+                Storage::disk('public')->delete($promotion->img);
+            
             }
-            $imgName = 'Promotion-'.time().'-'.$this->img->getClientOriginalName();
-            $imgPath = $this->img->storeAs('images',$imgName);
-            $promotion->img = $imgName;
+            $img_path = $this->img->store('images','public');
+            $promotion->img = $img_path;
         }
         $promotion->url =  $this->url;
         $promotion->update();
@@ -101,8 +111,11 @@ class extends Component
 
     public function deletePromotion($id){
         if ($promotion = promotion_baner::where('id',$id)->first()) {
-            if ($promotion->img && Storage::exists("/images/".$promotion->img)) {
-                unlink(base_path("storage/app/private/images/".$promotion->img));
+            // if ($promotion->img && Storage::exists("/images/".$promotion->img)) {
+            //     unlink(base_path("storage/app/private/images/".$promotion->img));
+            // }
+            if ($promotion->img && Storage::disk('public')->exists($promotion->img)) {
+                Storage::disk('public')->delete($promotion->img);
             }
         $promotion->delete();
         $this->dispatch("swal.msg", title: 'Success', message: "Promotion has been Delete successfuly", icon: 'sucess');
@@ -160,7 +173,8 @@ class extends Component
                                             <img class="up_img" src="{{$img?->temporaryUrl()}}">
                                         @endif
                                     @else
-                                    <img class="up_img" src="{{route('img',$update_promotion_img)}}">
+                                    {{-- <img class="up_img" src="{{route('img',$update_promotion_img)}}"> --}}
+                                    <img class="up_img" src="{{asset('storage/'.$update_promotion_img)}}">
                                     @endif
                                 </div>
 
@@ -200,7 +214,7 @@ class extends Component
         <thead>
             <tr>
                 <th scope="col">#</th>
-                <th scope="col">Brand Name</th>
+                <th scope="col">Path</th>
                 <th scope="col">Image</th>
                 <th scope="col">action</th>
             </tr>
@@ -215,7 +229,7 @@ class extends Component
                 <td class=" primary-color">
                     <div class="list_product_img">
                         @if ($item->img)
-                        <img class=" img-full" src="{{route('img',$item->img)}}" alt="">
+                        <img class=" img-full" src="{{asset('storage/'.$item->img)}}" alt="">
                         @endif
                     </div>
                 </td>

@@ -27,7 +27,8 @@ new class extends Component
                     <li class="splide__slide">
                         <div class="card-body m-auto">
                             <div class="card-img blog_card_img overflow-hidden position-relative">
-                                <img class="img-full" src="{{route('img',$item->photo)}}" alt="" />
+                                {{-- <img class="img-full" src="{{route('img',$item->photo)}}" alt="" /> --}}
+                                <img class=" img-full" src="{{ asset($item->photo)}}" alt="">
 
                                 <div
                                     class="blog_card_meta position-absolute secondary-bg primary-color p-2 kodchasan-regular">

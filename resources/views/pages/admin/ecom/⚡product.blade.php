@@ -135,9 +135,11 @@ class extends Component
         $product->description = $this->description;
         $product->category_id = $this->category_id;
         if ($this->img) {
-            $imgName = 'product-'.time().'-'.$this->img->getClientOriginalName();
-            $imgPath = $this->img->storeAs('images',$imgName);
-            $product->img = $imgName;
+            // $imgName = 'product-'.time().'-'.$this->img->getClientOriginalName();
+            // $imgPath = $this->img->storeAs('images',$imgName);
+            // $product->img = $imgName;
+            $imgPath = $this->img->store('images','public');
+            $product->img = $imgPath;
         }
         $product->save();
         $product->productClass()->sync($this->class);
@@ -177,12 +179,19 @@ class extends Component
         $product->category_id = $this->set_category_id;
 
         if ($this->img) {
-            if ($product->img && Storage::exists("/images/".$product->img)) {
-                unlink(base_path("storage/app/private/images/".$product->img));
+            // if ($product->img && Storage::exists("/images/".$product->img)) {
+            //     unlink(base_path("storage/app/private/images/".$product->img));
+            // }
+            // $imgNameU = 'product-'.time().'-'.$this->img->getClientOriginalName();
+            // $imgPath = $this->img->storeAs('images',$imgNameU);
+            // $product->img = $imgNameU;
+
+            if ($product->img && Storage::disk('public')->exists($product->img)) {
+                Storage::disk('public')->delete($product->img);
             }
-            $imgNameU = 'product-'.time().'-'.$this->img->getClientOriginalName();
-            $imgPath = $this->img->storeAs('images',$imgNameU);
-            $product->img = $imgNameU;
+            
+            $img_path = $this->img->store('images','public');
+            $product->img = $img_path;
         }
         $product->update();
         $product->productClass()->sync($this->class);
@@ -195,8 +204,12 @@ class extends Component
 
     public function delete($id){
         if ($product = Product::where('id',$id)->first()) {
-            if ($product->img && Storage::exists("/images/".$product->img)) {
-                unlink(base_path("storage/app/private/images/".$product->img));
+            // if ($product->img && Storage::exists("/images/".$product->img)) {
+            //     unlink(base_path("storage/app/private/images/".$product->img));
+            // }
+
+            if ($product->img && Storage::disk('public')->exists($product->img)) {
+                Storage::disk('public')->delete($product->img);
             }
             $product->delete();
             $this->js("alert('Product is Delete success')");
@@ -401,7 +414,7 @@ class extends Component
                                         @endif
                                     
                                     @else
-                                    <img class="up_img" src="{{route('img',$updateImg)}}">
+                                    <img class="up_img" src="{{asset('storage/'.$updateImg)}}">
                                     @endif
                                 </div>
 
@@ -471,7 +484,7 @@ class extends Component
                                 <td class=" primary-color">
                                     <div class="list_product_img">
                                         @if ($item->img)
-                                            <img class=" img-full" src="{{route('img',$item->img)}}" alt="">
+                                            <img class=" img-full" src="{{asset('storage/'.$item->img)}}" alt="">
                                         @endif
                                     </div>
                                         

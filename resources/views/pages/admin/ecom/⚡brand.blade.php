@@ -47,9 +47,12 @@ new
         $new_brand = new Product_Brand();
         $new_brand->brand = $this->brand;
         if ($this->image) {
-            $imgName = 'Brand-'.time().'-'.$this->image->getClientOriginalName();
-            $imgPath = $this->image->storeAs('images',$imgName);
-            $new_brand->image = $imgName;
+            // $imgName = 'Brand-'.time().'-'.$this->image->getClientOriginalName();
+            // $imgPath = $this->image->storeAs('images',$imgName);
+            // $new_brand->image = $imgName;
+
+            $imgPath = $this->image->store('images','public');
+            $new_brand->image = $imgPath;
             
         } 
         $new_brand->save();
@@ -86,12 +89,19 @@ new
         $brand->brand = $this->brand;
 
         if ($this->image) {
-            if ($brand->image && Storage::exists("/images/".$brand->image)) {
-                unlink(base_path("storage/app/private/images/".$brand->image));
+            // if ($brand->image && Storage::exists("/images/".$brand->image)) {
+            //     unlink(base_path("storage/app/private/images/".$brand->image));
+            // }
+            // $imgNameU = 'Brand-'.time().'-'.$this->image->getClientOriginalName();
+            // $imgPath = $this->image->storeAs('images',$imgNameU);
+            // $brand->image = $imgNameU;
+
+            if ($brand->image && Storage::disk('public')->exists($brand->image)) {
+                Storage::disk('public')->delete($brand->image);
             }
-            $imgNameU = 'Brand-'.time().'-'.$this->image->getClientOriginalName();
-            $imgPath = $this->image->storeAs('images',$imgNameU);
-            $brand->image = $imgNameU;
+            
+            $img_path = $this->image->store('images','public');
+            $brand->image = $img_path;
         }
 
         $brand->update();
@@ -103,8 +113,11 @@ new
 
     public function deleteBrand($id){
         if ($brand = Product_Brand::where('id',$id)->first()) {
-            if ($brand->image && Storage::exists("/images/".$brand->image)) {
-                unlink(base_path("storage/app/private/images/".$brand->image));
+            // if ($brand->image && Storage::exists("/images/".$brand->image)) {
+            //     unlink(base_path("storage/app/private/images/".$brand->image));
+            // }
+            if ($brand->image && Storage::disk('public')->exists($brand->image)) {
+                Storage::disk('public')->delete($brand->image);
             }
             $brand->delete();
             $this->dispatch("swal.msg", title: 'Success', message: "Brand has been Delete successfuly", icon: 'sucess');
@@ -177,7 +190,7 @@ new
                                         @endif
                                     
                                     @else
-                                    <img class="up_img" src="{{route('img',$update_brand_img)}}">
+                                    <img class="up_img" src="{{asset('storage/'.$update_brand_img)}}">
                                     @endif
                                 </div>
             
@@ -230,7 +243,7 @@ new
                         <td class=" primary-color">
                             <div class="list_product_img">
                                 @if ($item->image)
-                                <img class=" img-full" src="{{route('img',$item->image)}}" alt="">
+                                <img class=" img-full" src="{{asset('storage/'.$item->image)}}" alt="">
                                 @endif
                             </div>
                         </td>
