@@ -43,7 +43,8 @@ class googleController extends Controller
                 $user = User::where('email', $googleUser-> getEmail())->first();
             }
             Auth::login($user);
-            return redirect('/user');
+            // return redirect('/user');
+            return redirect('/');
         } catch (\Exception $e) {
             Log::error('google socialate auth: ' . $e->getMessage());
         }

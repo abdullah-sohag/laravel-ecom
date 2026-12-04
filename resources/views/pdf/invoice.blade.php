@@ -10,10 +10,10 @@
     <h1>NanDhonik</h1>
     <p>invoice</p>
 
-    <h5>Buyer Name = {{$data->name}}</h5>
-    <h5>Phone = {{$data->phone}}</h5>
-    <h5>mail = {{$data->email}}</h5>
-    <h5>date = {{$data->created_at}}</h5>
+    <h5>Buyer Name: {{$data->name}}</h5>
+    <h5>Phone: {{$data->phone}}</h5>
+    <h5>mail: {{$data->email}}</h5>
+    <h5>date: {{$data->created_at}}</h5>
 
     <div class=" card mt-2">
     
@@ -21,8 +21,8 @@
             <span>Order Items</span>
         </div>
     
-        <div class=" card-body">
-            <table class=" table">
+        <div class=" card-body w-100">
+            <table class=" table table-bordered text-center w-100">
                 <thead>
                     <tr>
                         <td>#</td>
@@ -30,8 +30,7 @@
                         <td>Product Image</td>
                         <td>Product Sku</td>
                         <td>Price</td>
-                        <td>Qty</td>
-                        <td>action</td>
+                        <td>Qty</td>                        
                     </tr>
                 </thead>
                 <tbody>
@@ -42,7 +41,7 @@
                         <td>
 
                             @php
-                            $path = public_path('/img/404.png');
+                            $path = public_path('storage/'.$item->product?->img);
                             $type = pathinfo($path, PATHINFO_EXTENSION);
                             $data_img = file_get_contents($path);
                             $base64 = 'data:image/' . $type . ';base64,' . base64_encode($data_img);
@@ -56,11 +55,7 @@
                         <td>{{$item->sku->SKU}}</td>
                         <td>{{$item->price}}</td>
                         <td>{{$item->qty}}</td>
-                        {{-- <td>
-                            @if ($data->status == 'delivered')
-                            <a href="{{route('product.review',[$item->product_id,$item->id])}}">Review</a>
-                            @endif
-                        </td> --}}
+                        
                     </tr>
                     @endforeach
                 </tbody>

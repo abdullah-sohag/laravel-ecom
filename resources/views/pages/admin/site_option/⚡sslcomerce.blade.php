@@ -8,14 +8,25 @@ new
 #[Layout('layouts::admin')]
 class extends Component
 {
-    #[Validate('required')]
+   
     public $SSLC_SANDBOX;
-    #[Validate('required')]
     public $SSLC_STORE_ID;
-    #[Validate('required')]
     public $SSLC_STORE_PASSWORD;
-    #[Validate('required')]
     public $SSLC_STORE_CURRENCY;
+
+    protected $rules = [
+        'SSLC_SANDBOX'=> ['string', 'regex:/^\S*$/u'],
+        'SSLC_STORE_ID'=> ['string', 'regex:/^\S*$/u'],
+        'SSLC_STORE_PASSWORD'=> ['string', 'regex:/^\S*$/u'],
+        'SSLC_STORE_CURRENCY'=> ['string', 'regex:/^\S*$/u']
+    ];
+
+    protected $messages = [
+        'SSLC_SANDBOX.regex' => 'space is not allow',
+        'SSLC_STORE_ID.regex' => 'space is not allow',
+        'SSLC_STORE_PASSWORD.regex' => 'space is not allow',
+        'SSLC_STORE_CURRENCY.regex' => 'space is not allow',
+        ];
 
     public function ssl_config(){
         $this->validate();

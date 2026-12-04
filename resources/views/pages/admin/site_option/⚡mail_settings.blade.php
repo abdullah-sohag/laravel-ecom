@@ -9,7 +9,26 @@ class extends Component
 {
     public $MAIL_MAILER,$MAIL_HOST,$MAIL_PORT,$MAIL_USERNAME,$MAIL_PASSWORD,$MAIL_FROM_ADDRESS;
 
+    protected $rules = [
+        'MAIL_MAILER'=> ['string', 'regex:/^\S*$/u'],
+        'MAIL_HOST'=> ['string', 'regex:/^\S*$/u'],
+        'MAIL_PORT'=> ['string', 'regex:/^\S*$/u'],
+        'MAIL_USERNAME'=> ['string', 'regex:/^\S*$/u'],
+        'MAIL_PASSWORD'=> ['string', 'regex:/^\S*$/u'],
+        'MAIL_FROM_ADDRESS'=> ['string', 'regex:/^\S*$/u']
+    ];
+
+    protected $messages = [
+    'MAIL_MAILER.regex' => 'space is not allow',
+    'MAIL_HOST.regex' => 'space is not allow',
+    'MAIL_PORT.regex' => 'space is not allow',
+    'MAIL_USERNAME.regex' => 'space is not allow',
+    'MAIL_PASSWORD.regex' => 'space is not allow',
+    'MAIL_FROM_ADDRESS.regex' => 'space is not allow',
+    ];
+
     public function mail_smtp_config(){
+        $this->validate();
         $env_data = [
             'MAIL_MAILER' => $this->MAIL_MAILER,
             'MAIL_HOST' => $this->MAIL_HOST,

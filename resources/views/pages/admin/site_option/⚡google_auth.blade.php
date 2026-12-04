@@ -2,14 +2,25 @@
 
 use Livewire\Component;
 use Livewire\Attributes\Layout;
-
+ 
 new
 #[Layout('layouts::admin')]
 class extends Component
 {
     public $GOOGLE_CLIENT_ID, $GOOGLE_CLIENT_SECRET;
 
+    protected $rules = [
+        'GOOGLE_CLIENT_ID'=> ['string', 'regex:/^\S*$/u'],
+        'GOOGLE_CLIENT_SECRET'=> ['string', 'regex:/^\S*$/u']
+    ];
+
+    protected $messages = [
+        'GOOGLE_CLIENT_ID.regex' => 'space is not allow',
+        'GOOGLE_CLIENT_SECRET.regex' => 'space is not allow',
+        ];
+
     public function google_auth_setup(){
+        $this->validate();
         $env_data = [
             'GOOGLE_CLIENT_ID' => $this->GOOGLE_CLIENT_ID,
             'GOOGLE_CLIENT_SECRET' => $this->GOOGLE_CLIENT_SECRET,

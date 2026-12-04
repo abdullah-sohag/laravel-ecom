@@ -9,7 +9,20 @@ class extends Component
 {
     public $app_id, $api_key, $safari_web_id;
 
+    protected $rules = [
+        'app_id'=> ['string', 'regex:/^\S*$/u'],
+        'api_key'=> ['string', 'regex:/^\S*$/u'],
+        'safari_web_id'=> ['string', 'regex:/^\S*$/u']
+    ];
+
+    protected $messages = [
+        'app_id.regex' => 'space is not allow',
+        'api_key.regex' => 'space is not allow',
+        'safari_web_id.regex' => 'space is not allow',
+        ];
+
     public function onesignal_config(){
+        $this->validate();
         $env_data = [
             'ONESIGNAL_APP_ID' => $this->app_id,
             'ONESIGNAL_REST_API_KEY' => $this->api_key,

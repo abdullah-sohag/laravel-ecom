@@ -9,7 +9,18 @@ class extends Component
 {
     public $api_key, $list_id;
 
+    protected $rules = [
+        'api_key'=> ['string', 'regex:/^\S*$/u'],
+        'list_id'=> ['string', 'regex:/^\S*$/u']
+    ];
+
+    protected $messages = [
+        'api_key.regex' => 'space is not allow',
+        'list_id.regex' => 'space is not allow',
+        ];
+
     public function mailchimp_config(){
+        $this->validate();
         $env_data = [
             'MAILCHIMP_API_KEY' => $this->api_key,
             'MAILCHIMP_LIST_ID' => $this->list_id,
