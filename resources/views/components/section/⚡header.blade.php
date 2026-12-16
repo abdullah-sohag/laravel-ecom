@@ -3,12 +3,13 @@
 use Livewire\Component;
 use Soap\ShoppingCart\Facades\ShoppingCart;
 use Livewire\Attributes\On;
+use App\Models\basics;
 
 
 
 new class extends Component
 {
-    public $wishlist_items_num;
+    public $wishlist_items_num, $logo;
 
     // $this->dispatch('cart-items');
 
@@ -19,6 +20,7 @@ new class extends Component
 
     public function mount(){
         $this->wishlist_items_num_get();
+        $this->logo = basics::first();
     }
 
     
@@ -301,7 +303,7 @@ new class extends Component
             <!-- logo -->
             <div class="col-5 col-xl-2 order-xl-0 center-flex">
                 <a class="d-inline-block" href="#">
-                    <img class="img-full" src="./assets/logo-2_d42c63ce-1f56-4af2-a68f-a4cc3a91bd07.png" alt="Logo" />
+                    <img class="img-full" src="{{asset('storage/'.$logo->image)}}" alt="Logo" />
                 </a>
             </div>
             <!-- -/ logo -->

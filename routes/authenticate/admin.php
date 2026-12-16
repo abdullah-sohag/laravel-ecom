@@ -21,6 +21,7 @@ route::middleware(['auth','verified','can:admin'])->prefix('/admin')->group(func
         Route::livewire('/promotion-banner', 'pages::admin.appearance.promotion_baner')->name('promotion.baner');
         Route::livewire('/footer-images', 'pages::admin.appearance.footer.gallery_images')->name('footer.gallery');
         Route::livewire('/footer-contacts', 'pages::admin.appearance.footer.contacts')->name('footer.contact');
+        Route::livewire('/basic-option', 'pages::admin.appearance.basic')->name('basic.option');
 
 
         Route::livewire('/blog/category', 'pages::admin.blogs.category')->name('post.category');
@@ -42,6 +43,8 @@ route::middleware(['auth','verified','can:admin'])->prefix('/admin')->group(func
         Route::livewire('/ssl_commerce', 'pages::admin.site_option.sslcomerce')->name('sslc');
         Route::livewire('/mailchimp', 'pages::admin.site_option.mailchimp')->name('mailchimp');
         Route::livewire('/onesignal-setup', 'pages::admin.site_option.onesignal')->name('onesignal');
+
+
     });
     
 

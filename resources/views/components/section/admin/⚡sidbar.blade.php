@@ -54,6 +54,7 @@ new class extends Component
                     'name'=>'Appearance', 
                     'icon'=>'controle.svg', 
                     'options'=>[
+                        ['basic.option','Basic','editor'],
                         ['slider.baner','Baner','editor'],
                         ['promotion.baner','Promotions','editor'],
                         ['footer.gallery','Footer Images','editor'],
