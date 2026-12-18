@@ -159,9 +159,15 @@ new class extends Component
                                     <!--sub menu label 2-->
                                 </li>
 
+
                                 <li>
                                     <a class="un-link kodchasan-bold fs-19 p-2 ps-3 secondary-color text-decoration-none navlink"
                                         href="{{route('shop')}}">Shop</a>
+                                </li>
+
+                                <li>
+                                    <a class="un-link kodchasan-bold fs-19 p-2 ps-3 secondary-color text-decoration-none navlink"
+                                        href="{{route('blogs')}}">blog</a>
                                 </li>
 
                                 <li class="position-xl-relative">
