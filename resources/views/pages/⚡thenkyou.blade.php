@@ -13,7 +13,7 @@ new class extends Component
         <h2>Thenk You For Your Order</h2>
         {{-- pwainbtn --}}
         <p>A confirmation email was sent</p>
-        <a href="">Continue to Shopping</a>
+        <a href="/">Continue to Shopping</a>
     </div>
 
     <div id="pwa_prompt_thankyoupage" class=" position-absolute w-25 primary-bg secondary-color pwa_prompt border rounded rounded-2 shadow d-hide">
