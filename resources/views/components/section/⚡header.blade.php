@@ -309,7 +309,7 @@ new class extends Component
             <!-- logo -->
             <div class="col-5 col-xl-2 order-xl-0 center-flex">
                 <a class="d-inline-block" href="/">
-                    <img class="img-full" src="{{asset('storage/'.$logo->image)}}" alt="Logo" />
+                    <img class="img-full" src="{{asset('storage/'.$logo?->image)}}" alt="Logo" />
                 </a>
             </div>
             <!-- -/ logo -->
