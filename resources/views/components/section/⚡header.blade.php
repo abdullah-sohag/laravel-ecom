@@ -20,7 +20,7 @@ new class extends Component
 
     public function mount(){
         $this->wishlist_items_num_get();
-        $this->logo = basics::first();
+        $this->logo = basics::where('type', 'logo')->first();
     }
 
     

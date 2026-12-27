@@ -18,6 +18,7 @@ class extends Component
     public $existingImage;
     public $description;
     public $logo;
+    public $type;
     public $set = true;
 
     // Save new post
@@ -26,14 +27,18 @@ class extends Component
         $this->validate([
             'title' => 'required|string|max:255',
             'image' => 'required|image|mimes:jpg,jpeg,png,webp|max:2048',
+            'type' => 'unique:basics|required|string',
             'description' => 'required|string',
         ]);
 
-        $imagePath = $this->image->store('images', 'public');
+        $extension = $this->image->getClientOriginalExtension();
+        $customName = $this->type.'.'.$extension;
+        $imagePath = $this->image->storeAs('images',$customName, 'public');
 
         basics::create([
             'title' => $this->title,
             'image' => $imagePath,
+            'type' => $this->type,
             'description' => $this->description,
         ]);
 
@@ -51,6 +56,7 @@ class extends Component
         $this->title = $logo->title;
         $this->existingImage = $logo->image;
         $this->description = $logo->description;
+        $this->type = $logo->type;
 
         $this->image = null;
 
@@ -60,29 +66,42 @@ class extends Component
     // Update post
     public function update()
     {
-        $logo = basics::findOrFail($this->logoId);
+        $logo = basics::where('id',$this->logoId)->first();
 
-        $this->validate([
+        Validator::make(
+            [
+                'title' => $this->title,
+                'image' => $this->image,
+                'type' => $this->type,
+                'description' => $this->description,
+            ],
+            [
             'title' => 'required|string|max:255',
             'image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+            'type' => ['required',Rule::unique('basics')->ignore($logo->id)],
             'description' => 'required|string',
-        ]);
+        ])->validate();
 
         $imagePath = $logo->image;
 
         // Replace old image if new image selected
         if ($this->image) {
-
-            $imagePath = $this->image->store('images', 'public');
-
             if ($logo->image) {
                 Storage::disk('public')->delete($logo->image);
             }
+
+            $extension = $this->image->getClientOriginalExtension();
+            $customName = $this->type.'.'.$extension;
+            $imagePath = $this->image->storeAs('images',$customName, 'public');
+
+            // $imagePath = $this->image->store('images', 'public');
+
         }
 
         $logo->update([
             'title' => $this->title,
             'image' => $imagePath,
+            'type' => $this->type,
             'description' => $this->description,
         ]);
 
@@ -98,6 +117,7 @@ class extends Component
             'logoId',
             'title',
             'image',
+            'type',
             'existingImage',
             'description',
         ]);
@@ -111,9 +131,7 @@ class extends Component
     }
 
     public function mount(){
-        if ($this->logo = basics::first()) {
-            $this->set = false;
-        }
+        $this->logo = basics::all();
     }
    
 };
@@ -137,7 +155,7 @@ class extends Component
                 </div>
                 @endif
                 
-                @if ($set)                    
+                {{-- @if ($set)                     --}}
                     <form wire:submit="{{ $logoId ? 'update' : 'save' }}">
                 
                         <div class="mb-3">
@@ -179,6 +197,22 @@ class extends Component
                         </div>
                 
                         <div class="mb-3">
+                            <label>Type</label>
+                            
+                            <select wire:model.live="type" class="form-control">
+                                <option value="">Select One</option>
+                                <option value="logo">logo</option>
+                                <option value="favicon">favicon</option>
+                                <option value="apple-favicon">apple-favicon</option>
+                                <option value="32-favicon">32-favicon</option>
+                            </select>
+                
+                            @error('type')
+                            <span class="text-danger">{{ $message }}</span>
+                            @enderror
+                        </div>
+
+                        <div class="mb-3">
                             <label>Description</label>
                 
                             <textarea wire:model="description" class="form-control" rows="4"></textarea>
@@ -199,7 +233,7 @@ class extends Component
                         @endif
                 
                     </form>
-                @endif
+                {{-- @endif --}}
             
                 <hr>
             
@@ -210,31 +244,35 @@ class extends Component
                         <tr>
                             <th>Image</th>
                             <th>Title</th>
+                            <th>Type</th>
                             <th>Description</th>
                             <th>Action</th>
                         </tr>
                     </thead>
             
                     <tbody>
-                        @if ($logo)
-                        <tr wire:key="post-{{ $logo->id }}">
-                            <td>
-                                @if ($logo->image)
-                                <img src="{{ Storage::disk('public')->url($logo->image) }}" width="80">
-                                @endif
-                            </td>
-            
-                            <td>{{ $logo->title }}</td>
-            
-                            <td>{{ $logo->description }}</td>
-            
-                            <td>
-                                <button wire:click="edit({{ $logo->id }})" class="btn btn-sm btn-warning">
-                                    Edit
-                                </button>
-                            </td>
-                        </tr>
-                        @endif
+                        @foreach ($logo as $item)
+                            
+                            <tr wire:key="post-{{ $item->id }}">
+                                <td>
+                                    @if ($item->image)
+                                    <img src="{{ Storage::disk('public')->url($item->image) }}" width="80">
+                                    @endif
+                                </td>
+                
+                                <td>{{ $item->title }}</td>
+                
+                                <td>{{ $item->type }}</td>
+                                <td>{{ $item->description }}</td>
+                
+                                <td>
+                                    <button wire:click="edit({{ $item->id }})" class="btn btn-sm btn-warning">
+                                        Edit
+                                    </button>
+                                </td>
+                            </tr>
+                        @endforeach
+                        
                     </tbody>
                 </table>
             

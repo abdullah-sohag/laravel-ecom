@@ -15,6 +15,7 @@ return new class extends Migration
             $table->id();
             $table->string('title');
             $table->string('image');
+            $table->enum('type',['logo','favicon','apple-favicon','32-favicon'])->unique();
             $table->string('description');
             $table->timestamps();
         });

@@ -5,6 +5,8 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
+    <link rel="icon" href="{{asset('storage/images/favicon.png')}}" type="image/x-icon">
+    <link rel="apple-touch-icon" sizes='180x180' href="{{asset('storage/images/apple-favicon.png')}}" type="image/x-icon">
     <meta name="theme-color" content="#06a3da">
     <link rel="manifest" href="{{ asset('manifest.json')}}">
     <link rel="apple-touch-icon" href="{{ asset('img/icon/192.png') }}">
