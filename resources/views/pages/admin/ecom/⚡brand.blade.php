@@ -39,6 +39,11 @@ new
 
     public function close(){
         $this->popup = false;
+        $this->update = false;
+        $this->image = '';
+        $this->brand = '';
+        $this->update_brand_img = '';
+        $this->update_brand_id = '';
     }
 
     public function brand_add(){
@@ -108,6 +113,12 @@ new
 
         $this->update = false;
         $this->popup = false;
+
+        $this->image = '';
+        $this->brand = '';
+        $this->update_brand_img = '';
+        $this->update_brand_id = '';
+
         $this->dispatch("swal.msg", title: 'Success', message: "Brand has been updated successfuly", icon: 'sucess');
     }
 
