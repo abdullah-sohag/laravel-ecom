@@ -165,7 +165,6 @@ new class extends Component
 };
 ?>
 <div>
-
     
     <div class="product_card primary-color">
         <div class="card_img position-relative">

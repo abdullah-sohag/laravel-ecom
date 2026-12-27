@@ -136,7 +136,7 @@ class extends Component
                         <div class="form-group p-2">
                             <label class=" kodchasan-regular fs-18">Tag name</label>
                             <input type="text" class="form-control" wire:model.live.blur='name'
-                                placeholder="Coupon Code">
+                                placeholder="Tag name">
                             @error('name')
                             <p class=" text-danger fs-16 kodchasan-bold"> {{$message}} </p>
                             @enderror

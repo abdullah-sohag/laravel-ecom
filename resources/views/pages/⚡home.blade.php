@@ -3,17 +3,19 @@
 use Livewire\Component;
 use App\Models\Category;
 use App\Models\promotion_baner;
+use App\Models\Product;
 
 
 new class extends Component
 {   
-    public $category,$promotion_baner;
+    public $category,$promotion_baner,$randomProduct;
 
     
 
     public function mount(){        
         $this->category = Category::where('parent_id',null)->inRandomOrder()->limit(4)->get();
-        $this->promotion_baner = promotion_baner::inRandomOrder()->limit(1)->get();        
+        $this->promotion_baner = promotion_baner::inRandomOrder()->limit(1)->get(); 
+        $this->randomProduct = Product::inRandomOrder()->take(2)->get();    
     }
 };
 ?>
@@ -64,7 +66,7 @@ new class extends Component
     <!-- new aribal -->       
         <livewire:utility.brands_latest_products />
     <!-- -/ new aribal -->
-
+ 
     <!-- collactions -->
     @island
     <section class="primary-color py-3">
@@ -74,12 +76,11 @@ new class extends Component
             </div>
 
             <div class="row g-3">
-                <div class=" col-md-6">
-                    <livewire:utility.shop_now_card img='/img/cat-3.jpg' head="North Star Curated" desc="Here goes the trendiest lifestyle sneakers to redefine all your moves! Ensuring a look brimming with coolness." link='#' />
-                </div>
-                <div class=" col-md-6">
-                    <livewire:utility.shop_now_card img='/img/cat-3.jpg' head="North Star Curated" desc="Here goes the trendiest lifestyle sneakers to redefine all your moves! Ensuring a look brimming with coolness." link='#' />
-                </div>
+                @foreach ($randomProduct as $item)                    
+                    <div class=" col-md-6">
+                        <livewire:utility.shop_now_card img="{{asset('storage/'.$item->img)}}" head="{{$item->name}}" desc="{{$item->short_description}}" link="{{route('product.details',$item->slug)}}" />
+                    </div>
+                @endforeach
             </div>
 
         </div>

@@ -26,7 +26,7 @@ class extends Component
     {
         $this->validate([
             'title' => 'required|string|max:255',
-            'image' => 'required|image|mimes:jpg,jpeg,png,webp|max:2048',
+            'image' => 'required|image|mimes:png|max:2048',
             'type' => 'unique:basics|required|string',
             'description' => 'required|string',
         ]);
@@ -77,7 +77,7 @@ class extends Component
             ],
             [
             'title' => 'required|string|max:255',
-            'image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+            'image' => 'nullable|image|mimes:png|max:2048',
             'type' => ['required',Rule::unique('basics')->ignore($logo->id)],
             'description' => 'required|string',
         ])->validate();

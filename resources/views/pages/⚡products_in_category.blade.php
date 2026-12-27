@@ -171,9 +171,9 @@ new class extends Component
             <div class="col-md-9">
                 <div class=" d-flex flex-wrap gap-2 justify-content-center">
             
-                    @forelse ($this->products() as $item)
+                    @forelse ($this->products() as $item) 
             
-                    <livewire:utility.product_card wire:key='{{$item->id}}' :id="$item->id" :img="route('img',$item->img)"
+                    <livewire:utility.product_card wire:key='{{$item->id}}' :id="$item->id" :img="asset('storage/'.$item->img)"
                         :name="$item->name" product_link="{{route('product.details',$item->slug)}}" :sku="$item->product2sku"
                         :brand="$item->brand" />
                     @empty
